@@ -1,10 +1,9 @@
 /**
  * 網站設定
  * ------------------------------------------------------------
- * 資料存放在 GitHub 倉庫中的 data/db.json：
- * - 一般訪客：直接讀取網站上的 data/db.json（唯讀）
- * - 主辦人：連點頁首 logo 五下並輸入主辦人密碼，解開加密的 GitHub Token，
- *          之後的修改會透過 GitHub API 提交到倉庫
+ * 開啟網站時會先要求登入，同一個登入視窗依密碼判斷身分：
+ * - 玩家：密碼符合 playerAccounts → 只可預覽（我的任務、積分排行榜）
+ * - 主辦人：密碼能解開加密的 GitHub Token → 可編輯，修改透過 GitHub API 提交到倉庫
  *
  * 若倉庫改名或搬到其他帳號，修改 owner / repo 即可。
  */
@@ -35,9 +34,6 @@ export const SITE_CONFIG = {
   playerAccounts: [
     { name: '萊姆', passwordHash: 'dd745bd4519c28cc2132ecda8b8cc4b05abb98efa19aa808fad0304804c9a28c' },
   ],
-
-  /** 連點 logo 幾下開啟主辦人解鎖 */
-  logoTapCount: 5,
 
   /** 訪客模式下自動重新讀取資料的間隔（毫秒） */
   viewerRefreshMs: 60_000,

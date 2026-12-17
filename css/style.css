@@ -193,12 +193,15 @@ textarea.field-input { min-height: 5rem; resize: vertical; line-height: 1.6; }
 /* ---------- 訪客／主辦人模式 ---------- */
 body:not(.is-editor) [data-edit-only] { display: none !important; }
 
+/* ---------- 登入前：只顯示登入視窗 ---------- */
+body.is-locked > header,
+body.is-locked > main { display: none !important; }
+/* 登入視窗背景不透明，看不到網站內容 */
+.modal-backdrop.is-gate { background: #1E3A2F; backdrop-filter: none; }
+
 /* ---------- 玩家模式（只可預覽） ---------- */
 body.is-player [data-player-hide] { display: none !important; }
 body:not(.is-player) [data-player-only] { display: none !important; }
-/* 「玩家登入」按鈕：未登入任何身分時才顯示 */
-body.is-editor [data-guest-only],
-body.is-player [data-guest-only] { display: none !important; }
 /* 玩家模式只有兩個分頁，平均分成兩欄 */
 body.is-player nav[role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 body.is-player .tab-btn { grid-column: auto; }

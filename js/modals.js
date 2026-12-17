@@ -3,8 +3,7 @@
  * - askConfirm ：確認視窗（取消打勾、刪除題目）
  * - openEditor ：新增／編輯題目（欄位依 shared/catalog.js 自動產生）
  * - openCompleter：打勾計分任務時選擇完成者，或修改完成者
- * - openUnlock ：主辦人密碼解鎖（連點 logo 五下開啟）
- * - openPlayerLogin：玩家登入（只可預覽）
+ * - openLogin  ：登入（玩家或主辦人，開啟網站時直接顯示）
  */
 
 import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS, PLAYERS } from './catalog.js';
@@ -27,15 +26,15 @@ function close(modal) {
   if (openModalEl === modal) openModalEl = null;
 }
 
-/** 點擊背景、[data-close] 按鈕或按 Esc 皆可關閉 */
+/** 點擊背景、[data-close] 按鈕或按 Esc 皆可關閉（[data-persistent] 的視窗除外，例如登入） */
 export function initModals() {
-  document.querySelectorAll('.modal-backdrop').forEach(modal => {
+  document.querySelectorAll('.modal-backdrop:not([data-persistent])').forEach(modal => {
     modal.addEventListener('click', e => {
       if (e.target === modal || e.target.closest('[data-close]')) close(modal);
     });
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && openModalEl) close(openModalEl);
+    if (e.key === 'Escape' && openModalEl && !openModalEl.hasAttribute('data-persistent')) close(openModalEl);
   });
 }
 
@@ -288,12 +287,16 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
 // 主辦人解鎖
 // ==========================================
 
-/** 單一密碼輸入的登入視窗（主辦人解鎖、玩家登入共用） */
-function openPasswordForm(modalId, inputId, onSubmit) {
-  const modal = document.getElementById(modalId);
-  const input = document.getElementById(inputId);
+/**
+ * 登入視窗：開啟網站時直接顯示，登入成功前無法關閉
+ * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤或驗證失敗時應丟出錯誤
+ */
+export function openLogin(onSubmit) {
+  const modal = document.getElementById('login-modal');
+  const input = document.getElementById('login-input');
   const form = modal.querySelector('form');
   const submit = form.querySelector('button[type=submit]');
+  const label = field(modal, 'submit-label');
   input.value = '';
   hideError(modal);
 
@@ -301,6 +304,7 @@ function openPasswordForm(modalId, inputId, onSubmit) {
     e.preventDefault();
     if (!input.value) return input.focus();
     submit.disabled = true;
+    label.textContent = '登入中…';
     try {
       await onSubmit(input.value);
       close(modal);
@@ -309,22 +313,9 @@ function openPasswordForm(modalId, inputId, onSubmit) {
       input.select();
     } finally {
       submit.disabled = false;
+      label.textContent = '登入';
     }
   };
 
   open(modal, input);
-}
-
-/**
- * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤或驗證失敗時應丟出錯誤
- */
-export function openUnlock(onSubmit) {
-  openPasswordForm('unlock-modal', 'unlock-input', onSubmit);
-}
-
-/**
- * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤時應丟出錯誤
- */
-export function openPlayerLogin(onSubmit) {
-  openPasswordForm('player-login-modal', 'player-login-input', onSubmit);
 }

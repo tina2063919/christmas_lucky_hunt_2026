@@ -1,10 +1,11 @@
 /**
  * 進入點：初始化、整體渲染、事件分派
  *
- * 兩種模式：
- * - 訪客模式（預設）：讀取網站上的 data/db.json，只能瀏覽與使用計時器、骰子等小工具
- * - 主辦人模式：連點頁首 logo 五下並輸入主辦人密碼，解開加密的 GitHub Token，
- *   即可打勾與新增／編輯／刪除題目，修改直接提交到倉庫
+ * 開啟網站時先顯示登入視窗（登入前不顯示任何內容），依密碼進入：
+ * - 玩家模式：密碼符合 config.js 的 playerAccounts，只可預覽「我的任務」與「積分排行榜」，
+ *   收到新的秘密任務時跳出通知
+ * - 主辦人模式：密碼能解開加密的 GitHub Token，即可打勾與新增／編輯／刪除題目，
+ *   修改直接提交到倉庫
  *
  * 所有按鈕以 data-action 標示行為，由底部的 ACTIONS 表統一處理（事件委派），
  * 因此重新渲染清單後不需要重新綁定事件。
@@ -19,7 +20,8 @@ import { getToken, clearToken, login, loadPublicData, loadRepoData } from './git
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askConfirm, openEditor, openUnlock, openPlayerLogin, openCompleter } from './modals.js';
+import { initModals, askConfirm, openEditor, openLogin, openCompleter } from './modals.js';
+import { initNotifications, takeNewMissions, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
 import { startTimer, pauseTimer, resetTimer, rollDice } from './tools.js';
@@ -99,8 +101,9 @@ function renderAll() {
   renderProgress();
 }
 
-/** 切換訪客／主辦人／玩家模式的顯示（[data-edit-only]、[data-player-*] 由 CSS 控制） */
+/** 切換登入前／主辦人／玩家模式的顯示（[data-edit-only]、[data-player-*] 由 CSS 控制） */
 function renderMode() {
+  document.body.classList.toggle('is-locked', !state.isEditor && !state.player);
   document.body.classList.toggle('is-editor', state.isEditor);
   document.body.classList.toggle('is-player', Boolean(state.player));
   document.querySelectorAll('[data-player-name]').forEach(el => {
@@ -120,15 +123,42 @@ function setSaving(saving) {
 async function loadData() {
   state.shared = state.isEditor ? (await loadRepoData()).data : await loadPublicData();
   renderAll();
+  checkNewMissions();
 }
 
-/** 訪客模式下定期重新讀取，主辦人修改後其他人不用手動重新整理 */
-function startViewerRefresh() {
+/**
+ * 玩家模式下定期重新讀取，主辦人修改後玩家不用手動重新整理。
+ * 切到背景也繼續讀取，才能在收到新的秘密任務時跳出通知（瀏覽器可能放慢或暫停背景分頁）。
+ */
+function startPlayerRefresh() {
   setInterval(() => {
-    if (!state.isEditor && document.visibilityState === 'visible') {
-      loadData().catch(() => {});
-    }
+    if (state.player) loadData().catch(() => {});
   }, SITE_CONFIG.viewerRefreshMs);
+}
+
+/** 玩家：有新發給自己的秘密任務時，跳出系統通知與畫面提示 */
+function checkNewMissions() {
+  if (!state.player) return;
+  const issued = items('secrets').filter(item => issueOf(item.id)?.to === state.player);
+  const fresh = takeNewMissions(state.player, issued);
+  if (fresh.length === 0) return;
+
+  const codes = fresh.map(item => item.code).join('、');
+  const title = '🎄 你收到新的秘密任務！';
+  const body = `${codes}｜打開「我的任務」拆封查看（別被其他人看到喔）`;
+  showSystemNotification(title, body);
+  navigator.vibrate?.([200, 100, 200]);
+  showToast(`你收到新的秘密任務：${codes}`, 'info');
+}
+
+async function enableNotifications() {
+  const result = await requestNotifyPermission();
+  renderMyTasks();
+  if (result === 'granted') {
+    showSystemNotification('🔔 通知已開啟', '收到新的秘密任務時會通知你');
+  } else if (result === 'denied') {
+    showToast('通知已被封鎖，請到瀏覽器的網站設定中允許通知', 'error');
+  }
 }
 
 // ==========================================
@@ -346,66 +376,40 @@ function deleteItem(collection, itemId) {
 }
 
 // ==========================================
-// 主辦人解鎖／登出
+// 登入／登出
 // ==========================================
 
-function startUnlock() {
-  openUnlock(async password => {
-    const token = await decryptToken(SITE_CONFIG.encryptedToken, password);
-    if (!token) throw new Error('密碼錯誤');
-    await login(token); // 確認 Token 仍有效且可寫入倉庫
-    logoutPlayer();
-    state.player = null;
-    state.isEditor = true;
-    renderMode();
-    await loadData();
-    showToast('已切換為主辦人模式，修改會直接儲存到 GitHub', 'success');
-  });
-}
-
-/** 連點 logo：在間隔時間內累計點擊次數，達到設定次數即開啟解鎖 */
-function initLogoTrigger() {
-  const TAP_WINDOW_MS = 1500;
-  let taps = 0;
-  let resetTimer = null;
-
-  document.getElementById('logo-trigger').addEventListener('click', () => {
-    taps += 1;
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => { taps = 0; }, TAP_WINDOW_MS);
-    if (taps < SITE_CONFIG.logoTapCount) return;
-
-    taps = 0;
-    if (state.isEditor) showToast('目前已是主辦人模式', 'info');
-    else startUnlock();
-  });
-}
-
-function startPlayerLogin() {
-  openPlayerLogin(async password => {
-    const name = await loginPlayer(password);
-    if (!name) throw new Error('密碼錯誤');
+/** 依密碼判斷身分：先比對玩家帳號，再嘗試解開主辦人的 GitHub Token */
+async function submitLogin(password) {
+  const name = await loginPlayer(password);
+  if (name) {
     state.player = name;
     renderMode();
-    renderAll();
+    await loadData();
     showToast(`歡迎，${name}！`, 'success');
-  });
+    return;
+  }
+
+  const token = await decryptToken(SITE_CONFIG.encryptedToken, password);
+  if (!token) throw new Error('密碼錯誤');
+  await login(token); // 確認 Token 仍有效且可寫入倉庫
+  state.isEditor = true;
+  renderMode();
+  await loadData();
+  showToast('已進入主辦人模式，修改會直接儲存到 GitHub', 'success');
 }
 
-function playerLogout() {
-  logoutPlayer();
-  state.player = null;
-  renderMode();
-  renderAll();
-  showToast('已登出', 'info');
+function showLogin() {
+  openLogin(submitLogin);
 }
 
 function logout() {
   clearToken();
+  logoutPlayer();
   state.isEditor = false;
+  state.player = null;
   renderMode();
-  renderAll();
-  showToast('已登出，回到瀏覽模式', 'info');
+  showLogin();
 }
 
 // ==========================================
@@ -468,8 +472,7 @@ const ACTIONS = {
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
   logout,
-  'player-login': startPlayerLogin,
-  'player-logout': playerLogout,
+  'enable-notify': enableNotifications,
 };
 
 document.addEventListener('click', e => {
@@ -493,29 +496,29 @@ document.addEventListener('change', e => {
 async function init() {
   initModals();
   initDrawSelect();
-  initLogoTrigger();
-  renderTabs();
+  initNotifications();
 
-  // 之前登入過的主辦人或玩家：沿用這台裝置保存的登入狀態
+  // 之前登入過的主辦人或玩家：沿用這台裝置保存的登入狀態，否則先登入
   state.isEditor = Boolean(getToken());
   state.player = state.isEditor ? null : getPlayer();
   renderMode();
+  startPlayerRefresh();
+
+  if (!state.isEditor && !state.player) {
+    showLogin();
+    return;
+  }
 
   try {
     await loadData();
   } catch (err) {
     if (state.isEditor && [401, 403, 404].includes(err.status)) {
-      showToast(`${err.message}，已切換為瀏覽模式`, 'error');
-      clearToken();
-      state.isEditor = false;
-      renderMode();
-      await loadData().catch(e => showToast(e.message, 'error'));
+      showToast(`${err.message}，請重新登入`, 'error');
+      logout();
     } else {
       showToast(err.message, 'error');
     }
   }
-
-  startViewerRefresh();
 }
 
 init();

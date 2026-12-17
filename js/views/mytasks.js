@@ -5,6 +5,7 @@ import { escapeHtml } from '../utils.js';
 import { state, items, checkOf, issueOf } from '../state.js';
 import { emptyState } from '../components.js';
 import { computeScores } from './scoreboard.js';
+import { notifyStatus } from '../notify.js';
 
 const FALLBACK_THEME = { zh: '', icon: 'fa-star', accentClass: 'bg-forest-800' };
 
@@ -16,6 +17,32 @@ function statusBadge(done, text) {
     : `<span class="px-2.5 py-1 rounded-xl bg-cream-200/70 text-hinoki-700 border border-dashed border-hinoki-500/40 text-xs font-bold flex items-center gap-1.5">
         <i class="fa-regular fa-square"></i> ${escapeHtml(text)}
       </span>`;
+}
+
+/** 通知狀態與開啟按鈕 */
+function notifyPanel() {
+  const status = notifyStatus();
+  const box = (icon, text, extra = '') => `
+    <div class="mt-4 pt-3 border-t border-cream-100/15 flex flex-wrap items-center justify-between gap-2 text-xs text-cream-200">
+      <span class="flex items-center gap-1.5"><i class="fa-solid ${icon} text-hinoki-400"></i> ${text}</span>
+      ${extra}
+    </div>`;
+
+  switch (status) {
+    case 'granted':
+      return box('fa-bell', '已開啟通知：收到新的秘密任務時會提醒你（需開著這個網站）');
+    case 'default':
+      return box('fa-bell-slash', '開啟通知，收到新的秘密任務時就會提醒你', `
+        <button data-action="enable-notify" class="px-3 py-1.5 rounded-lg bg-hinoki-500 hover:bg-hinoki-400 text-forest-900 font-bold transition active:scale-95">
+          <i class="fa-solid fa-bell"></i> 開啟手機通知
+        </button>`);
+    case 'denied':
+      return box('fa-bell-slash', '通知已被封鎖，請到瀏覽器的網站設定中允許通知');
+    case 'ios-install':
+      return box('fa-mobile-screen', 'iPhone 要收到通知：請用 Safari 點「分享」→「加入主畫面」，再從主畫面的圖示開啟');
+    default:
+      return box('fa-bell-slash', '這個瀏覽器不支援通知，新任務會顯示在這一頁');
+  }
 }
 
 function renderSummary(player) {
@@ -33,7 +60,8 @@ function renderSummary(player) {
         <div class="text-xs text-cream-300">累計積分</div>
         <div class="font-display font-bold text-5xl text-cream-50 leading-none mt-1">${total}<span class="text-base text-cream-300 ml-1">分</span></div>
       </div>
-    </div>`;
+    </div>
+    ${notifyPanel()}`;
 }
 
 function renderSecretCard(item, player) {
