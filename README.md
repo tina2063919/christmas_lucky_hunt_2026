@@ -79,6 +79,8 @@ tools/encrypt-token.html  # 產生加密 Token 的工具頁
 
 ### 常見修改
 
+- **修改任何 JS / CSS 之後**：把 `index.html` 裡所有的 `v=…` 版本號換成新的值（例如 `v=20261218-1`）再推送。GitHub Pages 會讓瀏覽器快取檔案 10 分鐘，沒換版本號的話，有人可能會拿到新頁面配舊程式，導致按鈕沒反應。新增 JS 檔案時，也要加進 `index.html` 的 importmap。
+
 - **修改連點次數或倉庫位置**：編輯 `js/config.js`。
 - **修改玩家名單**：編輯 `js/catalog.js` 裡的 `PLAYERS`。
 - **修改計分規則**：Electronic Hunt 順位加分是 `js/catalog.js` 的 `ELECTRONIC_RANK_POINTS`，骰子三同點加分是 `DICE_TRIPLE_BONUS`。
