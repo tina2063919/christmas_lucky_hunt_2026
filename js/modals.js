@@ -4,6 +4,7 @@
  * - openEditor ：新增／編輯題目（欄位依 shared/catalog.js 自動產生）
  * - openCompleter：打勾計分任務時選擇完成者，或修改完成者
  * - openUnlock ：主辦人密碼解鎖（連點 logo 五下開啟）
+ * - openPlayerLogin：玩家登入（只可預覽）
  */
 
 import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS, PLAYERS } from './catalog.js';
@@ -287,12 +288,10 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
 // 主辦人解鎖
 // ==========================================
 
-/**
- * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤或驗證失敗時應丟出錯誤
- */
-export function openUnlock(onSubmit) {
-  const modal = document.getElementById('unlock-modal');
-  const input = document.getElementById('unlock-input');
+/** 單一密碼輸入的登入視窗（主辦人解鎖、玩家登入共用） */
+function openPasswordForm(modalId, inputId, onSubmit) {
+  const modal = document.getElementById(modalId);
+  const input = document.getElementById(inputId);
   const form = modal.querySelector('form');
   const submit = form.querySelector('button[type=submit]');
   input.value = '';
@@ -314,4 +313,18 @@ export function openUnlock(onSubmit) {
   };
 
   open(modal, input);
+}
+
+/**
+ * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤或驗證失敗時應丟出錯誤
+ */
+export function openUnlock(onSubmit) {
+  openPasswordForm('unlock-modal', 'unlock-input', onSubmit);
+}
+
+/**
+ * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤時應丟出錯誤
+ */
+export function openPlayerLogin(onSubmit) {
+  openPasswordForm('player-login-modal', 'player-login-input', onSubmit);
 }

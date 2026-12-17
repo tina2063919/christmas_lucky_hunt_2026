@@ -5,6 +5,7 @@
 **網址：<https://tina2063919.github.io/christmas_lucky_hunt_2026/>**
 
 - **所有人**：可以瀏覽題庫和完成進度，也能用 30 秒計時器、隨機抽題、骰子試擲、複製任務卡文案、匯出報告。
+- **玩家（只可預覽）**：按右上角「玩家登入」並輸入玩家密碼。登入後只看得到「我的任務」（Electronic Hunt 全部任務、主辦人發給自己的秘密任務、自己的分數與排名）和「積分排行榜」，看不到匯出報告與其他分頁。目前帳號：萊姆。
 - **主辦人**：連點 logo 五下並輸入密碼後，可以打勾、新增、編輯、刪除題目，以及登記骰子成績。修改會直接存回這個倉庫的 `data/db.json`。
 
 ## 功能
@@ -65,6 +66,7 @@ python -m http.server 8000
 └── js/
     ├── config.js       # 倉庫位置、加密 Token 等設定
     ├── crypto.js       # Token 加解密（PBKDF2 + AES-GCM）
+    ├── player.js       # 玩家登入（只可預覽）
     ├── catalog.js      # 主題／難度／分數對照、各題庫欄位定義
     ├── app.js          # 進入點：初始化、渲染、事件分派（data-action）
     ├── github.js       # 讀取資料、以 GitHub API 儲存修改
@@ -74,7 +76,7 @@ python -m http.server 8000
     ├── modals.js       # 確認、編輯表單、完成者選單、主辦人解鎖視窗
     ├── tools.js        # 30 秒計時器、骰子
     ├── report.js       # 匯出報告
-    └── views/          # 各分頁的畫面（scoreboard.js 積分排行榜、dice.js 擲骰成績）
+    └── views/          # 各分頁的畫面（scoreboard.js 積分排行榜、dice.js 擲骰成績、mytasks.js 玩家的我的任務）
 tools/encrypt-token.html  # 產生加密 Token 的工具頁
 ```
 
@@ -84,6 +86,7 @@ tools/encrypt-token.html  # 產生加密 Token 的工具頁
 
 - **修改連點次數或倉庫位置**：編輯 `js/config.js`。
 - **修改玩家名單**：編輯 `js/catalog.js` 裡的 `PLAYERS`。
+- **新增玩家登入帳號**：在 `js/config.js` 的 `playerAccounts` 加一筆 `{ name, passwordHash }`。`name` 要和 `PLAYERS` 裡的名字一樣，`passwordHash` 是密碼的 SHA-256，產生方式寫在 `config.js` 的註解裡。玩家密碼只是畫面上的區隔，`data/db.json` 本身仍是公開的。
 - **修改計分規則**：Electronic Hunt 順位加分是 `js/catalog.js` 的 `ELECTRONIC_RANK_POINTS`，骰子三同點加分是 `DICE_TRIPLE_BONUS`。
 - **新增主題或難度**：修改 `js/catalog.js` 裡的 `THEMES`、`CHALLENGE_LEVELS`、`SECRET_LEVELS`。篩選按鈕和編輯表單會自動更新。
 - **新增題目欄位**：在 `js/catalog.js` 的 `COLLECTIONS` 加入欄位定義，再到 `js/views/` 對應的檔案把它顯示出來。

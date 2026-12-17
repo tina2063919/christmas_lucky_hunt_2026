@@ -52,7 +52,7 @@ export function computeScores() {
       const awards = awardsOf(collection, item, record);
       if (awards.length) scoredCount += 1;
       for (const { name, points, note } of awards) {
-        award(name, collection, { label: describeItem(collection, item), note, points, timestamp: record.timestamp });
+        award(name, collection, { collection, label: describeItem(collection, item), note, points, timestamp: record.timestamp });
       }
     }
   }
@@ -76,6 +76,12 @@ export function computeScores() {
   return { players, scoredCount };
 }
 
+/** 玩家模式下，別人的秘密任務只顯示「機密」，避免暴雷 */
+function taskLabel(player, task) {
+  const hidden = state.player && task.collection === 'secrets' && player.name !== state.player;
+  return hidden ? '秘密任務（機密）' : task.label;
+}
+
 function renderRow(player, maxTotal, opened) {
   const rankClass = RANK_STYLES[player.rank - 1] ?? 'bg-cream-200 text-forest-800 border border-hinoki-500/40';
   const pct = maxTotal > 0 ? Math.round((player.total / maxTotal) * 100) : 0;
@@ -94,7 +100,7 @@ function renderRow(player, maxTotal, opened) {
       <ul class="mt-1.5 space-y-1 text-xs text-forest-700">
         ${player.tasks.map(t => `
           <li class="flex items-center justify-between gap-2 border-b border-dashed border-hinoki-500/25 pb-1">
-            <span>${escapeHtml(t.label)}${t.note ? `<span class="text-hinoki-700 ml-1">${escapeHtml(t.note)}</span>` : ''}</span>
+            <span>${escapeHtml(taskLabel(player, t))}${t.note ? `<span class="text-hinoki-700 ml-1">${escapeHtml(t.note)}</span>` : ''}</span>
             <span class="shrink-0 font-display font-bold text-forest-900">+${t.points}</span>
           </li>`).join('')}
       </ul>

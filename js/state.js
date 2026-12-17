@@ -2,6 +2,7 @@
  * 前端狀態
  * - shared：題庫與打勾紀錄（來自 data/db.json）
  * - isEditor：是否已以主辦人身分登入（可編輯）
+ * - player：已登入的玩家名稱（只可預覽：我的任務、積分排行榜）
  * - ui：僅存在本機的畫面狀態（篩選、拆封狀態等）
  */
 
@@ -9,6 +10,8 @@ export const state = {
   /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, number[]>, issues?: Record<string, {timestamp: string, to: string}> } | null} */
   shared: null,
   isEditor: false,
+  /** @type {string|null} */
+  player: null,
 
   ui: {
     activeTab: 'props',

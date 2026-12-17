@@ -1,0 +1,129 @@
+/** 玩家模式：我的任務（Electronic Hunt 全部任務 + 主辦人發給我的秘密任務） */
+
+import { THEMES, SECRET_LEVELS, awardsOf, completersOf } from '../catalog.js';
+import { escapeHtml } from '../utils.js';
+import { state, items, checkOf, issueOf } from '../state.js';
+import { emptyState } from '../components.js';
+import { computeScores } from './scoreboard.js';
+
+const FALLBACK_THEME = { zh: '', icon: 'fa-star', accentClass: 'bg-forest-800' };
+
+function statusBadge(done, text) {
+  return done
+    ? `<span class="px-2.5 py-1 rounded-xl bg-forest-800 text-cream-50 text-xs font-bold flex items-center gap-1.5">
+        <i class="fa-solid fa-square-check text-hinoki-400"></i> ${escapeHtml(text)}
+      </span>`
+    : `<span class="px-2.5 py-1 rounded-xl bg-cream-200/70 text-hinoki-700 border border-dashed border-hinoki-500/40 text-xs font-bold flex items-center gap-1.5">
+        <i class="fa-regular fa-square"></i> ${escapeHtml(text)}
+      </span>`;
+}
+
+function renderSummary(player) {
+  const me = computeScores().players.find(p => p.name === player);
+  const total = me?.total ?? 0;
+  document.querySelector('[data-badge="mytasks"]').textContent = `${total} 分`;
+  document.getElementById('mytasks-summary').innerHTML = `
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-display tracking-widest text-hinoki-400 uppercase">EXPLORER</div>
+        <div class="font-serifTC font-bold text-2xl text-cream-50 mt-0.5">${escapeHtml(player)}</div>
+        <div class="text-xs text-cream-300 mt-1">目前排名：第 <strong class="text-cream-50">${me?.rank ?? '—'}</strong> 名</div>
+      </div>
+      <div class="text-right">
+        <div class="text-xs text-cream-300">累計積分</div>
+        <div class="font-display font-bold text-5xl text-cream-50 leading-none mt-1">${total}<span class="text-base text-cream-300 ml-1">分</span></div>
+      </div>
+    </div>`;
+}
+
+function renderSecretCard(item, player) {
+  const level = SECRET_LEVELS[item.diff] ?? { points: 0, stars: '', badgeClass: 'bg-forest-700 text-cream-50' };
+  const revealed = state.ui.allSecretsRevealed || state.ui.revealedSecrets.has(item.id);
+  const done = checkOf(item.id);
+  const id = escapeHtml(item.id);
+
+  const body = revealed
+    ? `
+      <h4 class="font-serifTC font-bold text-base text-forest-900">${escapeHtml(item.title)}</h4>
+      <p class="text-xs sm:text-sm text-forest-800 mt-1.5 leading-relaxed">${escapeHtml(item.desc)}</p>`
+    : `
+      <button type="button" data-action="toggle-secret" data-id="${id}" class="w-full cursor-pointer py-5 px-3 rounded-xl bg-hinoki-600/15 border border-dashed border-hinoki-600/50 text-center hover:bg-hinoki-600/20 transition">
+        <i class="fa-solid fa-envelope text-hinoki-600 text-xl mb-1"></i>
+        <div class="font-serifTC font-bold text-sm text-forest-800">機密任務已封蠟</div>
+        <div class="text-[11px] text-hinoki-700 mt-0.5">點擊此處拆封檢視任務內容</div>
+      </button>`;
+
+  return `
+    <div class="journal-frame rounded-2xl bg-cream-100 p-4 sm:p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-dashed border-hinoki-500/50">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-display font-bold text-xs px-2 py-0.5 rounded bg-forest-900 text-cream-100">${escapeHtml(item.code)}</span>
+            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${level.badgeClass}">
+              ${level.stars} ${escapeHtml(item.diff)}（${level.points} 分）
+            </span>
+          </div>
+          ${revealed ? `
+            <button data-action="toggle-secret" data-id="${id}" class="text-xs font-bold text-berry-700 hover:underline flex items-center gap-1 shrink-0">
+              <i class="fa-solid fa-eye-slash"></i> 隱藏
+            </button>` : ''}
+        </div>
+        <div class="mt-3">${body}</div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-hinoki-500/25 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-hinoki-700">發放時間：${escapeHtml(issueOf(item.id)?.timestamp ?? '')}</span>
+        ${statusBadge(done, done ? `已完成 +${awardsOf('secrets', item, done).find(a => a.name === player)?.points ?? 0} 分` : '進行中')}
+      </div>
+    </div>`;
+}
+
+function renderElectronicCard(card, player) {
+  const theme = THEMES[card.theme] ?? FALLBACK_THEME;
+  const record = checkOf(card.id);
+  const mine = awardsOf('electronic', card, record).find(a => a.name === player);
+  const reporters = completersOf(record).length;
+
+  return `
+    <article class="journal-frame rounded-2xl bg-cream-50 p-4 flex flex-col justify-between ${mine ? 'ring-2 ring-forest-700/40' : ''}">
+      <div>
+        <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hinoki-500/30">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${theme.accentClass} text-cream-50 text-xs font-bold">
+            <i class="fa-solid ${theme.icon}"></i> ${escapeHtml(card.theme)}
+          </span>
+          <span class="font-display font-bold text-xs px-2.5 py-0.5 rounded-full bg-cream-200 text-forest-900 border border-hinoki-500/40">
+            LEVEL ${card.level} ｜ ${card.points} PTS
+          </span>
+        </div>
+        <div class="mt-3">
+          <div class="text-[11px] text-hinoki-700 font-bold mb-0.5">${escapeHtml(theme.zh)}</div>
+          <h3 class="font-serifTC text-base font-bold text-forest-900">${escapeHtml(card.title)}</h3>
+          <p class="text-xs sm:text-sm text-forest-800 mt-1.5 leading-relaxed">${escapeHtml(card.task)}</p>
+          ${card.hint ? `
+            <div class="mt-2.5 p-2.5 rounded-xl bg-cream-200/70 text-xs text-forest-700 border border-hinoki-500/25">
+              <i class="fa-solid fa-lightbulb text-hinoki-600 mr-1"></i><strong>核定提示：</strong>${escapeHtml(card.hint)}
+            </div>` : ''}
+        </div>
+      </div>
+      <div class="mt-3 pt-2.5 border-t border-hinoki-500/25 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-hinoki-700">${reporters ? `已有 ${reporters} 人完成` : '尚無人完成'}</span>
+        ${statusBadge(Boolean(mine), mine ? `已完成 +${mine.points} 分` : '尚未完成')}
+      </div>
+    </article>`;
+}
+
+export function renderMyTasks() {
+  const player = state.player;
+  if (!player) return;
+
+  renderSummary(player);
+
+  const secrets = items('secrets').filter(item => issueOf(item.id)?.to === player);
+  document.getElementById('mytasks-secrets').innerHTML = secrets.length
+    ? secrets.map(item => renderSecretCard(item, player)).join('')
+    : emptyState('目前還沒有收到秘密任務。');
+
+  const cards = items('electronic');
+  document.getElementById('mytasks-electronic').innerHTML = cards.length
+    ? cards.map(card => renderElectronicCard(card, player)).join('')
+    : emptyState('目前還沒有電子任務。');
+}

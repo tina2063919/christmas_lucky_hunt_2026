@@ -12,7 +12,7 @@ export const CARRIERS = {
 };
 
 /** 玩家名單（打勾時選擇完成者、積分排行榜） */
-export const PLAYERS = ['J', '笨貓', '11', 'Rose', '慷', '岳', '咖咖', 'Amber'];
+export const PLAYERS = ['J', '笨貓', '11', 'Rose', '慷', '岳', '咖咖', 'Amber', '萊姆'];
 
 /** Electronic Hunt 四大主題 */
 export const THEMES = {

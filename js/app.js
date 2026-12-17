@@ -19,7 +19,8 @@ import { getToken, clearToken, login, loadPublicData, loadRepoData } from './git
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askConfirm, openEditor, openUnlock, openCompleter } from './modals.js';
+import { initModals, askConfirm, openEditor, openUnlock, openPlayerLogin, openCompleter } from './modals.js';
+import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
 import { startTimer, pauseTimer, resetTimer, rollDice } from './tools.js';
 import { buildReport, downloadReport } from './report.js';
@@ -28,11 +29,14 @@ import { renderElectronic, buildLineCopy } from './views/electronic.js';
 import { renderChallenges, initDrawSelect, showChallenge, drawRandomChallenge } from './views/challenges.js';
 import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.js';
 import { renderScoreboard } from './views/scoreboard.js';
+import { renderMyTasks } from './views/mytasks.js';
 import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
 
 /** 有打勾清單的分頁（計入總進度） */
 const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
-const TAB_IDS = [...CHECKLIST_TABS, 'scoreboard'];
+const TAB_IDS = [...CHECKLIST_TABS, 'scoreboard', 'mytasks'];
+/** 玩家模式（只可預覽）可看的分頁 */
+const PLAYER_TABS = ['mytasks', 'scoreboard'];
 
 // ==========================================
 // 渲染
@@ -60,6 +64,10 @@ function renderProgress() {
 }
 
 function renderTabs() {
+  // 切換身分後，目前分頁不在可看範圍時，改回該身分的第一個分頁
+  const allowed = state.player ? PLAYER_TABS : TAB_IDS.filter(id => id !== 'mytasks');
+  if (!allowed.includes(state.ui.activeTab)) state.ui.activeTab = allowed[0];
+
   document.querySelectorAll('.tab-btn').forEach(btn => {
     const active = btn.dataset.tab === state.ui.activeTab;
     btn.classList.toggle('bg-forest-800', active);
@@ -87,12 +95,18 @@ function renderAll() {
   renderSecrets();
   renderDiceScores();
   renderScoreboard();
+  renderMyTasks();
   renderProgress();
 }
 
-/** 切換訪客／主辦人模式的顯示（[data-edit-only] 由 CSS 控制） */
+/** 切換訪客／主辦人／玩家模式的顯示（[data-edit-only]、[data-player-*] 由 CSS 控制） */
 function renderMode() {
   document.body.classList.toggle('is-editor', state.isEditor);
+  document.body.classList.toggle('is-player', Boolean(state.player));
+  document.querySelectorAll('[data-player-name]').forEach(el => {
+    el.textContent = state.player ?? '';
+  });
+  renderTabs();
 }
 
 function setSaving(saving) {
@@ -340,6 +354,8 @@ function startUnlock() {
     const token = await decryptToken(SITE_CONFIG.encryptedToken, password);
     if (!token) throw new Error('密碼錯誤');
     await login(token); // 確認 Token 仍有效且可寫入倉庫
+    logoutPlayer();
+    state.player = null;
     state.isEditor = true;
     renderMode();
     await loadData();
@@ -363,6 +379,25 @@ function initLogoTrigger() {
     if (state.isEditor) showToast('目前已是主辦人模式', 'info');
     else startUnlock();
   });
+}
+
+function startPlayerLogin() {
+  openPlayerLogin(async password => {
+    const name = await loginPlayer(password);
+    if (!name) throw new Error('密碼錯誤');
+    state.player = name;
+    renderMode();
+    renderAll();
+    showToast(`歡迎，${name}！`, 'success');
+  });
+}
+
+function playerLogout() {
+  logoutPlayer();
+  state.player = null;
+  renderMode();
+  renderAll();
+  showToast('已登出', 'info');
 }
 
 function logout() {
@@ -400,6 +435,7 @@ const ACTIONS = {
   'toggle-secret': ({ id }) => {
     toggleSecret(id);
     renderSecrets();
+    renderMyTasks();
   },
   'toggle-all-secrets': () => {
     toggleAllSecrets();
@@ -432,6 +468,8 @@ const ACTIONS = {
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
   logout,
+  'player-login': startPlayerLogin,
+  'player-logout': playerLogout,
 };
 
 document.addEventListener('click', e => {
@@ -458,8 +496,9 @@ async function init() {
   initLogoTrigger();
   renderTabs();
 
-  // 之前登入過的主辦人：沿用瀏覽器中保存的 Token
+  // 之前登入過的主辦人或玩家：沿用這台裝置保存的登入狀態
   state.isEditor = Boolean(getToken());
+  state.player = state.isEditor ? null : getPlayer();
   renderMode();
 
   try {

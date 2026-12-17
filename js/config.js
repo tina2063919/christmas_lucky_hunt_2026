@@ -25,6 +25,17 @@ export const SITE_CONFIG = {
     data: 'f0zTSB0OQFxYlRcmd5per2LHocV6EWuZBhKf6SIQVLmpW1+Rsvb69EphDIl2fTaLGmJoRJvJbHKiczIIB1KIadE8I8CGk9oe/X2mEo/2Tl+Z59/kSG4Jz3vFVYCNs3sQov94kQU2MUw+JUiROg==',
   },
 
+  /**
+   * 玩家帳號（只可預覽）：登入後只看得到「我的任務」與「積分排行榜」
+   * - name：顯示名稱，需與 catalog.js 的 PLAYERS 名單一致
+   * - passwordHash：密碼的 SHA-256（不存明文），可在瀏覽器 Console 執行下列指令產生：
+   *   crypto.subtle.digest('SHA-256', new TextEncoder().encode('密碼'))
+   *     .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
+   */
+  playerAccounts: [
+    { name: '萊姆', passwordHash: 'dd745bd4519c28cc2132ecda8b8cc4b05abb98efa19aa808fad0304804c9a28c' },
+  ],
+
   /** 連點 logo 幾下開啟主辦人解鎖 */
   logoTapCount: 5,
 

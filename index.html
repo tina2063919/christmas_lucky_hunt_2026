@@ -8,7 +8,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261217-3"></script>
+  <script src="js/tailwind.config.js?v=20261217-4"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,32 +19,34 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261217-3 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261217-4 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261217-3" />
+  <link rel="stylesheet" href="css/style.css?v=20261217-4" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261217-3",
-      "./js/catalog.js": "./js/catalog.js?v=20261217-3",
-      "./js/components.js": "./js/components.js?v=20261217-3",
-      "./js/config.js": "./js/config.js?v=20261217-3",
-      "./js/crypto.js": "./js/crypto.js?v=20261217-3",
-      "./js/data.js": "./js/data.js?v=20261217-3",
-      "./js/github.js": "./js/github.js?v=20261217-3",
-      "./js/modals.js": "./js/modals.js?v=20261217-3",
-      "./js/report.js": "./js/report.js?v=20261217-3",
-      "./js/state.js": "./js/state.js?v=20261217-3",
-      "./js/tools.js": "./js/tools.js?v=20261217-3",
-      "./js/utils.js": "./js/utils.js?v=20261217-3",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261217-3",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261217-3",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261217-3",
-      "./js/views/props.js": "./js/views/props.js?v=20261217-3",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261217-3",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261217-3"
+      "./js/app.js": "./js/app.js?v=20261217-4",
+      "./js/catalog.js": "./js/catalog.js?v=20261217-4",
+      "./js/components.js": "./js/components.js?v=20261217-4",
+      "./js/config.js": "./js/config.js?v=20261217-4",
+      "./js/crypto.js": "./js/crypto.js?v=20261217-4",
+      "./js/data.js": "./js/data.js?v=20261217-4",
+      "./js/github.js": "./js/github.js?v=20261217-4",
+      "./js/modals.js": "./js/modals.js?v=20261217-4",
+      "./js/player.js": "./js/player.js?v=20261217-4",
+      "./js/report.js": "./js/report.js?v=20261217-4",
+      "./js/state.js": "./js/state.js?v=20261217-4",
+      "./js/tools.js": "./js/tools.js?v=20261217-4",
+      "./js/utils.js": "./js/utils.js?v=20261217-4",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261217-4",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261217-4",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261217-4",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261217-4",
+      "./js/views/props.js": "./js/views/props.js?v=20261217-4",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261217-4",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261217-4"
     }
   }
   </script>
@@ -73,12 +75,12 @@
               <span class="text-xs text-cream-300 hidden sm:inline">2026/12/24 – 12/26 阿里山</span>
             </div>
             <h1 class="font-serifTC text-lg sm:text-2xl font-bold tracking-wide text-cream-50 mt-0.5">
-              阿里山聖誕探險手札｜題庫與執行 Check List
+              阿里山聖誕探險手札<span data-player-hide>｜題庫與執行 Check List</span>
             </h1>
           </div>
         </div>
 
-        <!-- 右側：主辦人模式資訊（登入後顯示）、匯出 -->
+        <!-- 右側：登入狀態、登入／登出、匯出（玩家模式不顯示匯出） -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-forest-900/70 px-3 py-2 rounded-xl border border-hinoki-500/40">
           <span data-edit-only class="text-xs text-cream-50 font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-feather-pointed text-hinoki-400"></i> 主辦人編輯模式
@@ -93,7 +95,18 @@
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>登出</span>
           </button>
-          <button data-action="export-report" class="px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-forest-800 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+          <span data-player-only class="text-xs text-cream-50 font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-user text-hinoki-400"></i> <span data-player-name></span>
+          </span>
+          <button data-player-only data-action="player-logout" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>登出</span>
+          </button>
+          <button data-guest-only data-action="player-login" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            <i class="fa-solid fa-user"></i>
+            <span>玩家登入</span>
+          </button>
+          <button data-player-hide data-action="export-report" class="px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-forest-800 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
             <i class="fa-solid fa-file-export text-hinoki-600"></i>
             <span>匯出紀錄報告</span>
           </button>
@@ -101,7 +114,7 @@
       </div>
 
       <!-- 整體進度條 -->
-      <div class="mt-3 pt-2.5 border-t border-cream-100/15">
+      <div data-player-hide class="mt-3 pt-2.5 border-t border-cream-100/15">
         <div class="flex items-center justify-between text-xs mb-1">
           <span class="text-cream-200 font-medium flex items-center gap-1.5">
             <i class="fa-solid fa-compass text-hinoki-400"></i>
@@ -123,7 +136,18 @@
 
     <!-- 分頁導覽列 -->
     <nav class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 mb-6" role="tablist">
-      <button data-action="switch-tab" data-tab="props" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+      <!-- 玩家模式專用 -->
+      <button data-player-only data-action="switch-tab" data-tab="mytasks" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">MY MISSIONS</span>
+          <span data-badge="mytasks" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0 分</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-scroll text-hinoki-600"></i> 我的任務
+        </div>
+      </button>
+
+      <button data-player-hide data-action="switch-tab" data-tab="props" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-80">PART 01</span>
           <span data-badge="props" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
@@ -133,7 +157,7 @@
         </div>
       </button>
 
-      <button data-action="switch-tab" data-tab="electronic" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+      <button data-player-hide data-action="switch-tab" data-tab="electronic" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 02</span>
           <span data-badge="electronic" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
@@ -143,7 +167,7 @@
         </div>
       </button>
 
-      <button data-action="switch-tab" data-tab="challenges" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+      <button data-player-hide data-action="switch-tab" data-tab="challenges" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 03</span>
           <span data-badge="challenges" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
@@ -153,7 +177,7 @@
         </div>
       </button>
 
-      <button data-action="switch-tab" data-tab="secrets" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+      <button data-player-hide data-action="switch-tab" data-tab="secrets" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 04</span>
           <span data-badge="secrets" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
@@ -439,6 +463,35 @@
     </section>
 
     <!-- ==========================================
+         玩家模式：我的任務
+         ========================================== -->
+    <section id="tab-mytasks" class="tab-panel hidden space-y-5">
+      <div id="mytasks-summary" class="journal-frame bg-forest-800 text-cream-100 rounded-2xl p-5 sm:p-6"></div>
+
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="border-b border-hinoki-500/30 pb-3 mb-4">
+          <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
+            TOP SECRET
+          </div>
+          <h2 class="font-serifTC text-xl font-bold text-forest-800">我的秘密任務</h2>
+          <p class="text-xs sm:text-sm text-forest-700 mt-1">主辦人發給你的秘密任務。別被其他人看到喔！點擊卡片即可拆封查看內容。</p>
+        </div>
+        <div id="mytasks-secrets" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="border-b border-hinoki-500/30 pb-3 mb-4">
+          <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">ELECTRONIC HUNT</span>
+          <h2 class="font-serifTC text-xl font-bold text-forest-800">Electronic Hunt 電子任務</h2>
+          <p class="text-xs sm:text-sm text-forest-700 mt-1">
+            拍照回報給主辦人核定。每關除基本分外，另計有效回報順位加分：<span class="text-berry-700 font-bold" data-rank-bonus></span>。
+          </p>
+        </div>
+        <div id="mytasks-electronic" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
          分頁五：積分排行榜
          ========================================== -->
     <section id="tab-scoreboard" class="tab-panel hidden space-y-5">
@@ -557,7 +610,7 @@
         <fieldset>
           <legend data-field="legend" class="field-label">完成者</legend>
           <p data-field="hint" class="text-[11px] text-hinoki-700 mb-2 empty:hidden"></p>
-          <div data-field="options" class="grid grid-cols-4 gap-2 pt-1"></div>
+          <div data-field="options" class="grid grid-cols-3 gap-2 pt-1"></div>
         </fieldset>
         <p data-field="error" class="text-xs text-berry-700 font-bold hidden">
           <i class="fa-solid fa-circle-exclamation"></i> <span></span>
@@ -568,6 +621,42 @@
           </button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
             <i class="fa-solid fa-square-check"></i> <span data-field="confirm-label">確認打勾</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：玩家登入（只可預覽）
+       ========================================== -->
+  <div id="player-login-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-hinoki-600 text-cream-50 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <div>
+          <div class="inline-block postmark-stamp px-2 py-0.5 text-[10px] font-display font-bold tracking-widest uppercase">PLAYER LOGIN</div>
+          <h3 class="font-serifTC font-bold text-lg text-forest-800 mt-0.5">玩家登入</h3>
+        </div>
+      </div>
+
+      <form class="space-y-3">
+        <div>
+          <label for="player-login-input" class="field-label">請輸入你的玩家密碼</label>
+          <input type="password" id="player-login-input" autocomplete="off" inputmode="numeric"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border-2 border-hinoki-500/50 focus:border-forest-800 focus:outline-none font-display text-center text-lg tracking-widest font-bold text-forest-900" />
+          <p data-field="error" class="text-xs text-berry-700 font-bold mt-1.5 hidden">
+            <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" data-close class="flex-1 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 font-bold text-xs sm:text-sm transition">
+            取消
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
+            <i class="fa-solid fa-right-to-bracket"></i> 登入
           </button>
         </div>
       </form>

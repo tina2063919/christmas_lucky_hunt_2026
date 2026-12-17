@@ -79,7 +79,7 @@ function renderCard(card) {
 
 export function renderElectronic() {
   renderFilters();
-  document.querySelector('[data-rank-bonus]').textContent = ELECTRONIC_RANK_BONUS;
+  document.querySelectorAll('[data-rank-bonus]').forEach(el => { el.textContent = ELECTRONIC_RANK_BONUS; });
 
   const filter = state.ui.filters.electronic;
   const visible = items(COLLECTION).filter(card => filter === 'ALL' || card.theme === filter);
