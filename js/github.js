@@ -50,7 +50,7 @@ async function githubRequest(path, { method = 'GET', body, token = getToken() } 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const messages = {
-      401: 'Token 無效或已過期，請重新登入',
+      401: 'GitHub Token 無效或已過期，請用 tools/encrypt-token.html 更新',
       403: 'Token 沒有寫入此倉庫的權限',
       404: '找不到倉庫或資料檔，請確認 Token 已授權此倉庫',
       409: '資料剛被更新，請再試一次',
@@ -60,7 +60,7 @@ async function githubRequest(path, { method = 'GET', body, token = getToken() } 
   return data;
 }
 
-/** 驗證 Token 是否可寫入此倉庫，成功後儲存 */
+/** 驗證 Token 是否可寫入此倉庫，成功後存在本機瀏覽器（下次開啟免重新解鎖） */
 export async function login(token) {
   const info = await githubRequest(`/repos/${owner}/${repo}`, { token });
   if (!info.permissions?.push) {

@@ -3,7 +3,8 @@
  *
  * 兩種模式：
  * - 訪客模式（預設）：讀取網站上的 data/db.json，只能瀏覽與使用計時器、骰子等小工具
- * - 主辦人模式：以 GitHub Token 登入，可打勾與新增／編輯／刪除題目，修改直接提交到倉庫
+ * - 主辦人模式：連點頁首 logo 五下並輸入主辦人密碼，解開加密的 GitHub Token，
+ *   即可打勾與新增／編輯／刪除題目，修改直接提交到倉庫
  *
  * 所有按鈕以 data-action 標示行為，由底部的 ACTIONS 表統一處理（事件委派），
  * 因此重新渲染清單後不需要重新綁定事件。
@@ -15,7 +16,8 @@ import { getToken, clearToken, login, loadPublicData, loadRepoData } from './git
 import * as dataOps from './data.js';
 import { state, items, checkOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askPassword, openEditor, openLogin } from './modals.js';
+import { initModals, askPassword, openEditor, openUnlock } from './modals.js';
+import { decryptToken } from './crypto.js';
 import { startTimer, pauseTimer, resetTimer, rollDice } from './tools.js';
 import { buildReport, downloadReport } from './report.js';
 import { renderProps } from './views/props.js';
@@ -79,7 +81,7 @@ function renderAll() {
   renderProgress();
 }
 
-/** 切換訪客／主辦人模式的顯示（[data-edit-only]、[data-view-only] 由 CSS 控制） */
+/** 切換訪客／主辦人模式的顯示（[data-edit-only] 由 CSS 控制） */
 function renderMode() {
   document.body.classList.toggle('is-editor', state.isEditor);
   document.querySelectorAll('[data-password]').forEach(el => {
@@ -200,16 +202,36 @@ function deleteItem(collection, itemId) {
 }
 
 // ==========================================
-// 登入／登出
+// 主辦人解鎖／登出
 // ==========================================
 
-function startLogin() {
-  openLogin(async token => {
-    await login(token);
+function startUnlock() {
+  openUnlock(async password => {
+    const token = await decryptToken(SITE_CONFIG.encryptedToken, password);
+    if (!token) throw new Error('密碼錯誤');
+    await login(token); // 確認 Token 仍有效且可寫入倉庫
     state.isEditor = true;
     renderMode();
     await loadData();
-    showToast('已登入主辦人模式，修改會直接儲存到 GitHub', 'success');
+    showToast('已切換為主辦人模式，修改會直接儲存到 GitHub', 'success');
+  });
+}
+
+/** 連點 logo：在間隔時間內累計點擊次數，達到設定次數即開啟解鎖 */
+function initLogoTrigger() {
+  const TAP_WINDOW_MS = 1500;
+  let taps = 0;
+  let resetTimer = null;
+
+  document.getElementById('logo-trigger').addEventListener('click', () => {
+    taps += 1;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { taps = 0; }, TAP_WINDOW_MS);
+    if (taps < SITE_CONFIG.logoTapCount) return;
+
+    taps = 0;
+    if (state.isEditor) showToast('目前已是主辦人模式', 'info');
+    else startUnlock();
   });
 }
 
@@ -279,7 +301,6 @@ const ACTIONS = {
     await copyText(report);
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
-  login: startLogin,
   logout,
 };
 
@@ -297,6 +318,7 @@ document.addEventListener('click', e => {
 async function init() {
   initModals();
   initDrawSelect();
+  initLogoTrigger();
   renderTabs();
 
   // 之前登入過的主辦人：沿用瀏覽器中保存的 Token

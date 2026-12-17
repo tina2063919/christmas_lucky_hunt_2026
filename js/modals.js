@@ -2,7 +2,7 @@
  * 各種 Modal
  * - askPassword：密碼驗證（取消打勾、刪除題目）
  * - openEditor ：新增／編輯題目（欄位依 shared/catalog.js 自動產生）
- * - openLogin  ：主辦人以 GitHub Token 登入
+ * - openUnlock ：主辦人密碼解鎖（連點 logo 五下開啟）
  */
 
 import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS } from './catalog.js';
@@ -193,15 +193,15 @@ export function openEditor({ collection, item, onSubmit }) {
 }
 
 // ==========================================
-// 主辦人登入
+// 主辦人解鎖
 // ==========================================
 
 /**
- * @param {(token: string) => Promise<void>} onSubmit  驗證失敗時應丟出錯誤
+ * @param {(password: string) => Promise<void>} onSubmit  密碼錯誤或驗證失敗時應丟出錯誤
  */
-export function openLogin(onSubmit) {
-  const modal = document.getElementById('login-modal');
-  const input = document.getElementById('token-input');
+export function openUnlock(onSubmit) {
+  const modal = document.getElementById('unlock-modal');
+  const input = document.getElementById('unlock-input');
   const form = modal.querySelector('form');
   const submit = form.querySelector('button[type=submit]');
   input.value = '';
@@ -209,14 +209,14 @@ export function openLogin(onSubmit) {
 
   form.onsubmit = async e => {
     e.preventDefault();
-    const token = input.value.trim();
-    if (!token) return input.focus();
+    if (!input.value) return input.focus();
     submit.disabled = true;
     try {
-      await onSubmit(token);
+      await onSubmit(input.value);
       close(modal);
     } catch (err) {
       showError(modal, err.message);
+      input.select();
     } finally {
       submit.disabled = false;
     }

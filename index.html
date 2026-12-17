@@ -31,10 +31,11 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <!-- 左側標題與徽章 -->
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-full bg-cream-100 text-forest-800 flex flex-col items-center justify-center border-2 border-hinoki-500 shrink-0 shadow">
+          <!-- 連點 logo 五下開啟主辦人解鎖 -->
+          <button type="button" id="logo-trigger" aria-label="Christmas Lucky Hunt 2026" class="w-11 h-11 rounded-full bg-cream-100 text-forest-800 flex flex-col items-center justify-center border-2 border-hinoki-500 shrink-0 shadow select-none active:scale-95 transition-transform" style="-webkit-tap-highlight-color: transparent;">
             <i class="fa-solid fa-tree text-forest-700 text-sm"></i>
             <span class="text-[9px] font-display font-bold tracking-tighter leading-none mt-0.5">2026</span>
-          </div>
+          </button>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-display tracking-widest uppercase px-2 py-0.5 rounded bg-berry-700 text-cream-50 font-semibold">
@@ -48,11 +49,8 @@
           </div>
         </div>
 
-        <!-- 右側：模式、解鎖密碼（主辦人）、登入／登出、匯出 -->
+        <!-- 右側：主辦人模式資訊（登入後顯示）、匯出 -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-forest-900/70 px-3 py-2 rounded-xl border border-hinoki-500/40">
-          <span data-view-only class="text-xs text-cream-200 flex items-center gap-1.5">
-            <i class="fa-solid fa-book-open text-hinoki-400"></i> 瀏覽模式
-          </span>
           <span data-edit-only class="text-xs text-cream-50 font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-feather-pointed text-hinoki-400"></i> 主辦人編輯模式
           </span>
@@ -71,12 +69,8 @@
             </button>
           </div>
 
-          <div class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
+          <div data-edit-only class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
 
-          <button data-view-only data-action="login" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span>主辦人登入</span>
-          </button>
           <button data-edit-only data-action="logout" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span>登出</span>
@@ -485,31 +479,25 @@
   </div>
 
   <!-- ==========================================
-       Modal：主辦人登入（GitHub Token）
+       Modal：主辦人解鎖（連點 logo 五下開啟）
        ========================================== -->
-  <div id="login-modal" class="modal-backdrop hidden">
-    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center gap-3 mb-3">
+  <div id="unlock-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
         <div class="w-10 h-10 rounded-full bg-forest-800 text-cream-50 flex items-center justify-center shrink-0">
-          <i class="fa-brands fa-github text-lg"></i>
+          <i class="fa-solid fa-feather-pointed"></i>
         </div>
         <div>
-          <h3 class="font-serifTC font-bold text-lg text-forest-800">主辦人登入</h3>
-          <p class="text-xs text-forest-700">登入後即可打勾與編輯題庫，修改會直接儲存到 GitHub 倉庫</p>
+          <div class="inline-block postmark-stamp px-2 py-0.5 text-[10px] font-display font-bold tracking-widest uppercase">ORGANIZER ONLY</div>
+          <h3 class="font-serifTC font-bold text-lg text-forest-800 mt-0.5">主辦人解鎖</h3>
         </div>
       </div>
 
-      <ol class="bg-cream-200/80 rounded-xl p-3 mb-4 text-xs text-forest-800 border border-hinoki-500/30 space-y-1 list-decimal list-inside">
-        <li>前往 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-berry-700 font-bold underline">GitHub 建立 Fine-grained token</a></li>
-        <li>Repository access 選「Only select repositories」並選擇本倉庫</li>
-        <li>Permissions → Contents 設為「<strong>Read and write</strong>」</li>
-        <li>產生後複製 Token 貼到下方（只會存在這台裝置的瀏覽器）</li>
-      </ol>
-
       <form class="space-y-3">
         <div>
-          <label for="token-input" class="field-label">GitHub Token</label>
-          <input type="password" id="token-input" autocomplete="off" placeholder="github_pat_…" class="field-input font-mono" />
+          <label for="unlock-input" class="field-label">請輸入主辦人密碼</label>
+          <input type="password" id="unlock-input" autocomplete="off"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border-2 border-hinoki-500/50 focus:border-forest-800 focus:outline-none font-display text-center text-lg tracking-widest font-bold text-forest-900" />
           <p data-field="error" class="text-xs text-berry-700 font-bold mt-1.5 hidden">
             <i class="fa-solid fa-circle-exclamation"></i> <span></span>
           </p>
@@ -518,8 +506,8 @@
           <button type="button" data-close class="flex-1 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 font-bold text-xs sm:text-sm transition">
             取消
           </button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-xs sm:text-sm transition shadow disabled:opacity-60">
-            <i class="fa-solid fa-right-to-bracket"></i> 登入
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
+            <i class="fa-solid fa-unlock"></i> 解鎖
           </button>
         </div>
       </form>
