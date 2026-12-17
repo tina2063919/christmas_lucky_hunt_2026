@@ -35,6 +35,7 @@ export const SITE_CONFIG = {
     { name: '萊姆', passwordHash: 'dd745bd4519c28cc2132ecda8b8cc4b05abb98efa19aa808fad0304804c9a28c' },
     { name: '岳', passwordHash: 'b5d8a55fb763ff8e61c885c836cbfdb97f9699b2eadac509be2a9c38b62f8857' },
     { name: '慷', passwordHash: 'a6f766a88c0bb123f62b462bbd69d6b936b8649ddf6b3fa9738fe44fabe79422' },
+    { name: '咖咖', passwordHash: '0af7d7158becc6d02dc41536107090e77195cf90c556cadb37866528cc94e8a9' },
     { name: '笨貓', passwordHash: '9e0e458de2e150f0b66ee59c473a578a5d51554bd0dccf15e25a89a13c628850' },
   ],
 
