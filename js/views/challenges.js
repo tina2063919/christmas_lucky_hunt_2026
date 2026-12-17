@@ -73,6 +73,9 @@ export function renderChallenges() {
   document.getElementById('challenges-list').innerHTML = visible.length
     ? visible.map(renderCard).join('')
     : emptyState('這個難度還沒有題目，點擊「新增挑戰題」補充題庫。');
+
+  // 抽題框跟著重畫，打勾或選完成者後狀態會立即更新
+  renderDrawnCard();
 }
 
 // ==========================================
@@ -89,17 +92,27 @@ export function initDrawSelect() {
   ].join('');
 }
 
-/** 在抽題框顯示指定題目 */
-export function showChallenge(itemId) {
-  const item = findItem(COLLECTION, itemId);
-  if (!item) return;
+/** 抽題框：顯示目前抽到的題目，並可直接勾選已抽用、選擇由誰完成 */
+function renderDrawnCard() {
+  const item = findItem(COLLECTION, state.ui.drawnChallenge);
+  if (!item) return; // 尚未抽題（或題目已被刪除）時保留原本的提示文字
   document.getElementById('drawn-card-box').innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-1">
       <span class="text-xs font-bold px-2 py-0.5 rounded bg-forest-800 text-cream-50">${escapeHtml(item.diff)}（${pointsOf(item)} 分）</span>
       <span class="text-xs font-mono text-hinoki-700">#${numberOf(item)}</span>
     </div>
     <h4 class="font-serifTC font-bold text-base sm:text-lg text-forest-900">${escapeHtml(item.title)}</h4>
-    <p class="text-xs sm:text-sm text-forest-800 mt-1">${escapeHtml(item.desc)}</p>`;
+    <p class="text-xs sm:text-sm text-forest-800 mt-1">${escapeHtml(item.desc)}</p>
+    <div class="mt-3 pt-2.5 border-t border-hinoki-500/30 flex justify-end">
+      ${checkButton(COLLECTION, item, { unchecked: '標記已抽用', checked: '已抽用完畢' })}
+    </div>`;
+}
+
+/** 在抽題框顯示指定題目 */
+export function showChallenge(itemId) {
+  if (!findItem(COLLECTION, itemId)) return;
+  state.ui.drawnChallenge = itemId;
+  renderDrawnCard();
 }
 
 /**
@@ -112,6 +125,7 @@ export function drawRandomChallenge() {
     !checkOf(item.id) && (diff === 'ALL' || item.diff === diff));
 
   if (pool.length === 0) {
+    state.ui.drawnChallenge = null;
     document.getElementById('drawn-card-box').innerHTML =
       '<p class="text-sm text-berry-700 font-bold text-center">此分類下所有題目皆已抽用完畢！請切換其他難度或於下方清單管理。</p>';
     return false;
