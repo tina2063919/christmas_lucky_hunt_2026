@@ -208,3 +208,80 @@ body.is-player .tab-btn { grid-column: auto; }
 
 /* 儲存中停用按鈕 */
 button:disabled { opacity: 0.6; cursor: wait; }
+
+/* ---------- 秘密頁面（特殊帳號） ---------- */
+body:not(.is-secret) [data-secret-only] { display: none !important; }
+body.is-secret [data-player-hide],
+body.is-secret main > nav,
+body.is-secret main > section:not(#secret-room) { display: none !important; }
+
+/* 打字中閃爍的游標，打完後停住 */
+.secret-caret { display: inline-block; margin-left: 0.25em; font-size: 0.7em; color: #A67B5B; visibility: hidden; }
+body.is-pixel .secret-caret { visibility: visible; }
+body.is-pixel .secret-caret.is-typing { animation: pixel-blink 0.8s steps(1) infinite; }
+@keyframes pixel-blink { 50% { opacity: 0; } }
+
+/* 轉場：畫面閃爍、粗糙化後切換成像素風 */
+body.is-pixelating > header,
+body.is-pixelating > main { animation: pixel-glitch 0.7s steps(6) both; }
+@keyframes pixel-glitch {
+  0%   { filter: none; transform: none; }
+  30%  { filter: blur(3px) contrast(2.5) saturate(0); transform: translateX(-4px); }
+  55%  { filter: blur(6px) contrast(4) brightness(1.6); transform: translateX(4px) scale(1.01); }
+  80%  { filter: blur(2px) contrast(2) hue-rotate(90deg); transform: translateX(-2px); }
+  100% { filter: none; transform: none; }
+}
+
+/* 像素風 */
+body.is-pixel {
+  font-family: 'DotGothic16', 'Noto Sans TC', monospace;
+  background-color: #1a1c2c;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 2px, transparent 2px);
+  background-size: 16px 16px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  image-rendering: pixelated;
+}
+body.is-pixel * { border-radius: 0 !important; font-family: inherit !important; }
+/* 掃描線 */
+body.is-pixel::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 40; pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
+}
+body.is-pixel > header {
+  background: #29366f;
+  border-bottom: 4px solid #ffcd75;
+  box-shadow: 0 4px 0 #000;
+}
+body.is-pixel > header .shadow,
+body.is-pixel > header .shadow-sm { box-shadow: none; }
+body.is-pixel > header [aria-hidden="true"] { background: #ffcd75; border-color: #000; }
+body.is-pixel > header > div > div > div:last-child {
+  background: #1a1c2c; border: 3px solid #f4f4f4;
+}
+body.is-pixel h1 { color: #f4f4f4; letter-spacing: 0.08em; text-shadow: 3px 3px 0 #000; }
+body.is-pixel [data-secret-only][data-action="logout"] {
+  background: #b13e53; border: 3px solid #f4f4f4; box-shadow: 3px 3px 0 #000;
+}
+
+/* 對話框：遊戲的 RPG 訊息框 */
+body.is-pixel .secret-box {
+  background: #1a1c2c;
+  border: 4px solid #f4f4f4;
+  outline: 4px solid #000;
+  box-shadow: 8px 8px 0 #000, inset 0 0 0 4px #333c57;
+  margin-top: 1.5rem;
+}
+body.is-pixel .secret-box::before,
+body.is-pixel .secret-box::after { display: none; }
+body.is-pixel .secret-label {
+  display: inline-block;
+  color: #1a1c2c; background: #ffcd75;
+  padding: 0.25rem 0.6rem;
+  box-shadow: 3px 3px 0 #000;
+}
+body.is-pixel .secret-message { color: #f4f4f4; font-size: 1.05rem; line-height: 2.1; }
+body.is-pixel .secret-caret { color: #ffcd75; }

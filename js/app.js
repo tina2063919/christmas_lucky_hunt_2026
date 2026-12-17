@@ -24,6 +24,7 @@ import { initModals, askConfirm, openEditor, openLogin, openCompleter } from './
 import { initNotifications, takeNewMissions, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
+import { unlockSecret, playSecret, stopSecret } from './secret.js';
 import { startTimer, pauseTimer, resetTimer, rollDice } from './tools.js';
 import { buildReport, downloadReport } from './report.js';
 import { renderProps } from './views/props.js';
@@ -103,7 +104,8 @@ function renderAll() {
 
 /** 切換登入前／主辦人／玩家模式的顯示（[data-edit-only]、[data-player-*] 由 CSS 控制） */
 function renderMode() {
-  document.body.classList.toggle('is-locked', !state.isEditor && !state.player);
+  document.body.classList.toggle('is-locked', !state.isEditor && !state.player && !state.secret);
+  document.body.classList.toggle('is-secret', state.secret);
   document.body.classList.toggle('is-editor', state.isEditor);
   document.body.classList.toggle('is-player', Boolean(state.player));
   document.querySelectorAll('[data-player-name]').forEach(el => {
@@ -390,6 +392,15 @@ async function submitLogin(password) {
     return;
   }
 
+  // 特殊帳號：秘密頁面（不讀取任務資料）
+  const message = await unlockSecret(password);
+  if (message) {
+    state.secret = true;
+    renderMode();
+    playSecret(message);
+    return;
+  }
+
   const token = await decryptToken(SITE_CONFIG.encryptedToken, password);
   if (!token) throw new Error('密碼錯誤');
   await login(token); // 確認 Token 仍有效且可寫入倉庫
@@ -406,8 +417,10 @@ function showLogin() {
 function logout() {
   clearToken();
   logoutPlayer();
+  stopSecret();
   state.isEditor = false;
   state.player = null;
+  state.secret = false;
   renderMode();
   showLogin();
 }

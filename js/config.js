@@ -41,6 +41,21 @@ export const SITE_CONFIG = {
     { name: '11', passwordHash: '9e337f285d52d6145ee7ed9f2fea1eddd59e07309b598f06a864785265b40186' },
   ],
 
+  /**
+   * 特殊帳號（秘密頁面）：不顯示任務與排行榜，只顯示一段像素風的打字機訊息
+   * - passwordHash：密碼的 SHA-256
+   * - message：以同一組密碼加密的訊息內容（格式同 encryptedToken），明文不出現在程式中
+   */
+  secretRoom: {
+    passwordHash: '5f99883da34c88384d42b8255ac7946e7749e351a95a580d6b1bf5c5934e258a',
+    message: {
+      iterations: 300000,
+      salt: 'go/5gQx+ru74TV5S06A+ZQ==',
+      iv: 'azOnP+2x6Y+6kuos',
+      data: 'KJTTkhsbtqhva92Ds/0jUBznJQdc5qM3I+QeK2n43ihbIVSHGKjKdgnUV8cUm32/VrTXS7a7fSwlYiY7NwTzfcaTZutDY6QewYIh/yWWZDaCNaSJfYkyjHvU1UJz10leWCndQh2SgN8fLPlZoDPdPv3QPQD20A6RX23aXzg1mnF1It56/xWE4hcphlkLNek28eKDoZDQf6PC1pISRw0vOU0/jQM9wUcGFIUBu6BkB100cXA4C74/rVM6+os36AoCGS41TgKp8KQvOX+iy7Y5LdD19RPd/4C7+NAMLgw5aZENBLkqolHnM3/7WeqAqI8Ja681sFRY74Xydk3ibG7+1QTa6bx3jxgrLcLgSXGTifUlCXmKTSLaQSyNUH/lRp/+/zrwQeKYL17a3TSVEVsjAZ5mI+XfYA9KW2cDhFt/wVZfxzYY76UBrIAWwhgqwSkYU7oYoCHDj0ojYUyV2rra30jS3WOvzTgSa/m0v47Tty5OypbEvVoVYpuizKfbb3W/bf02hHWYgSlEwijpohKj0ZF438Lq9ppJUOX6mhPpseI2phclp8edO0ZfHA==',
+    },
+  },
+
   /** 訪客模式下自動重新讀取資料的間隔（毫秒） */
   viewerRefreshMs: 60_000,
 

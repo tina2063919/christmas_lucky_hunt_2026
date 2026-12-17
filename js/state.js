@@ -12,6 +12,8 @@ export const state = {
   isEditor: false,
   /** @type {string|null} */
   player: null,
+  /** 特殊帳號（秘密頁面）登入中 */
+  secret: false,
 
   ui: {
     activeTab: 'props',
