@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Christmas Lucky Hunt 2026｜阿里山聖誕探險手札</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎄</text></svg>" />
+
+  <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="js/tailwind.config.js"></script>
+
+  <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="min-h-screen contour-bg pb-16">
+
+  <!-- ==========================================
+       頁首：標題、協作者資訊、解鎖密碼、總進度
+       ========================================== -->
+  <header class="bg-forest-800 text-cream-100 border-b-4 border-hinoki-600 sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 左側標題與徽章 -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-full bg-cream-100 text-forest-800 flex flex-col items-center justify-center border-2 border-hinoki-500 shrink-0 shadow">
+            <i class="fa-solid fa-tree text-forest-700 text-sm"></i>
+            <span class="text-[9px] font-display font-bold tracking-tighter leading-none mt-0.5">2026</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-display tracking-widest uppercase px-2 py-0.5 rounded bg-berry-700 text-cream-50 font-semibold">
+                CHRISTMAS LUCKY HUNT 2026
+              </span>
+              <span class="text-xs text-cream-300 hidden sm:inline">2026/12/24 – 12/26 阿里山</span>
+            </div>
+            <h1 class="font-serifTC text-lg sm:text-2xl font-bold tracking-wide text-cream-50 mt-0.5">
+              阿里山聖誕探險手札｜題庫與執行 Check List
+            </h1>
+          </div>
+        </div>
+
+        <!-- 右側：協作者、解鎖密碼、動態紀錄、匯出 -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-forest-900/70 px-3 py-2 rounded-xl border border-hinoki-500/40">
+          <button data-action="change-name" title="更換暱稱" class="flex items-center gap-1.5 text-xs text-cream-100 hover:text-cream-50 transition">
+            <span id="connection-dot" class="w-2 h-2 rounded-full bg-cream-300/50" title="連線中…"></span>
+            <i class="fa-solid fa-user-pen text-hinoki-400"></i>
+            <span id="current-user-name" class="font-bold">未設定</span>
+          </button>
+          <span class="text-[11px] text-cream-300 flex items-center gap-1" title="目前開啟此網站的人數">
+            <i class="fa-solid fa-users text-hinoki-400"></i><span id="online-count">–</span> 人在線
+          </span>
+
+          <div class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-cream-300 flex items-center gap-1">
+              <i class="fa-solid fa-key text-hinoki-400"></i> 解鎖密碼：
+            </span>
+            <code data-password class="font-display font-bold text-base sm:text-lg tracking-wider px-2.5 py-0.5 rounded bg-cream-100 text-berry-700 border border-berry-700/30 select-all">····</code>
+            <button data-action="copy-password" title="複製密碼" class="p-2 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 text-xs transition active:scale-95">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+
+          <div class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
+
+          <button data-action="open-activity" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>協作動態</span>
+          </button>
+          <button data-action="export-report" class="px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-forest-800 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            <i class="fa-solid fa-file-export text-hinoki-600"></i>
+            <span>匯出紀錄報告</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 整體進度條 -->
+      <div class="mt-3 pt-2.5 border-t border-cream-100/15">
+        <div class="flex items-center justify-between text-xs mb-1">
+          <span class="text-cream-200 font-medium flex items-center gap-1.5">
+            <i class="fa-solid fa-compass text-hinoki-400"></i>
+            全手札 Check List 總進度（含道具採購、電子卡發布、挑戰與秘密任務）
+          </span>
+          <span id="global-progress-text" class="font-bold text-cream-50 font-display tracking-wide">0 / 0 (0%)</span>
+        </div>
+        <div class="w-full h-2.5 bg-forest-900 rounded-full overflow-hidden p-0.5 border border-cream-100/15">
+          <div id="global-progress-bar" class="h-full bg-gradient-to-r from-hinoki-500 via-hinoki-400 to-berry-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 離線提示（連線中斷時顯示） -->
+  <div id="offline-banner" class="hidden bg-berry-700 text-cream-50 text-xs text-center py-1.5 px-4">
+    <i class="fa-solid fa-plug-circle-xmark mr-1"></i> 與伺服器的連線中斷，正在自動重新連線…（期間的修改將無法儲存）
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 pt-6">
+
+    <!-- 四大分頁導覽列 -->
+    <nav class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-6" role="tablist">
+      <button data-action="switch-tab" data-tab="props" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-80">PART 01</span>
+          <span data-badge="props" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-suitcase-rolling"></i> 道具採購與攜帶清單
+        </div>
+      </button>
+
+      <button data-action="switch-tab" data-tab="electronic" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 02</span>
+          <span data-badge="electronic" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-camera-retro text-hinoki-600"></i> <span>Electronic Hunt <span data-count="electronic"></span> 關</span>
+        </div>
+      </button>
+
+      <button data-action="switch-tab" data-tab="challenges" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 03</span>
+          <span data-badge="challenges" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-stopwatch text-berry-700"></i> <span>30 秒挑戰題庫 (<span data-count="challenges"></span>題)</span>
+        </div>
+      </button>
+
+      <button data-action="switch-tab" data-tab="secrets" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 04</span>
+          <span data-badge="secrets" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-envelope-open-text text-hinoki-600"></i> 秘密任務 &amp; 骰子總覽
+        </div>
+      </button>
+    </nav>
+
+    <!-- ==========================================
+         分頁一：道具採購與攜帶 Check List
+         ========================================== -->
+    <section id="tab-props" class="tab-panel space-y-5">
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-hinoki-500/30 pb-4">
+          <div>
+            <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
+              EXPEDITION GEAR &amp; PROPS
+            </div>
+            <h2 class="font-serifTC text-xl sm:text-2xl font-bold text-forest-800">
+              道具採購與攜帶分工 Check List
+            </h2>
+            <p class="text-xs sm:text-sm text-forest-700 mt-1">
+              勾選項目後將自動紀錄精確時間戳記與勾選人；若需取消勾選，請輸入上方顯示之解鎖密碼 <strong data-password class="text-berry-700 font-display">····</strong>。
+            </p>
+          </div>
+
+          <div class="flex flex-col items-start sm:items-end gap-2">
+            <button data-action="create-item" data-collection="props" class="add-btn">
+              <i class="fa-solid fa-plus"></i> 新增道具
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-hinoki-700 font-medium">攜帶人篩選：</span>
+              <div id="props-filters" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="props-list" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁二：Electronic Hunt 電子任務卡題庫
+         ========================================== -->
+    <section id="tab-electronic" class="tab-panel hidden space-y-5">
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">DAY 1–2 ｜ CROSS-DAY PHOTO MISSION</span>
+            <h2 class="font-serifTC text-xl sm:text-2xl font-bold text-forest-800 mt-0.5">
+              Electronic Hunt 電子任務卡題庫（4 大主題 × 3 關）
+            </h2>
+            <p class="text-xs sm:text-sm text-forest-700 mt-1">
+              每主題需逐關經主辦人核可解鎖。每張卡除關卡基本分（1 / 3 / 5 分）外，另計<strong>有效回報順位加分</strong>：<span class="text-berry-700 font-bold" data-rank-bonus></span>。
+            </p>
+          </div>
+          <div class="flex flex-col items-start md:items-end gap-2 shrink-0">
+            <button data-action="create-item" data-collection="electronic" class="add-btn">
+              <i class="fa-solid fa-plus"></i> 新增任務卡
+            </button>
+            <div id="electronic-filters" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="electronic-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==========================================
+         分頁三：30 Seconds Challenge 30 秒挑戰題庫
+         ========================================== -->
+    <section id="tab-challenges" class="tab-panel hidden space-y-5">
+      <!-- 互動計時器與隨機抽題控制台 -->
+      <div class="journal-frame bg-forest-800 text-cream-100 rounded-2xl p-5 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- 左側：30 秒倒數計時器 -->
+          <div class="lg:col-span-5 bg-forest-900/90 rounded-2xl p-4 border border-hinoki-500/40 text-center">
+            <div class="text-xs font-display tracking-widest text-hinoki-400 uppercase">30 SECONDS TIMER</div>
+            <div class="font-display text-5xl sm:text-6xl font-bold text-cream-50 my-2 tracking-wider">
+              <span id="timer-value">30.0</span><span class="text-lg ml-1 text-cream-300">s</span>
+            </div>
+            <div class="flex items-center justify-center gap-2 mt-3">
+              <button data-action="timer-start" class="px-4 py-2 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow">
+                <i class="fa-solid fa-play"></i> 開始倒數
+              </button>
+              <button data-action="timer-pause" class="px-3.5 py-2 rounded-xl bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs sm:text-sm transition">
+                <i class="fa-solid fa-pause"></i> 暫停
+              </button>
+              <button data-action="timer-reset" class="px-3.5 py-2 rounded-xl bg-cream-100/15 hover:bg-cream-100/25 text-cream-100 font-medium text-xs sm:text-sm transition">
+                <i class="fa-solid fa-rotate-right"></i> 重設
+              </button>
+            </div>
+          </div>
+
+          <!-- 右側：隨機抽題器 -->
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-display tracking-widest text-hinoki-400 uppercase">RANDOM CARD DRAWER</span>
+              <div class="flex items-center gap-1.5">
+                <select id="draw-difficulty-select" class="bg-forest-900 text-cream-100 text-xs rounded-lg px-2.5 py-1.5 border border-hinoki-500/50 focus:outline-none"></select>
+                <button data-action="draw-challenge" class="px-4 py-1.5 rounded-lg bg-hinoki-500 hover:bg-hinoki-400 text-forest-900 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition shadow">
+                  <i class="fa-solid fa-shuffle"></i> 抽取挑戰題
+                </button>
+              </div>
+            </div>
+
+            <div id="drawn-card-box" class="bg-cream-100 text-forest-800 rounded-xl p-4 min-h-[104px] flex flex-col justify-center border-2 border-dashed border-hinoki-500">
+              <p class="text-sm text-forest-700 text-center">
+                點擊右上角「<strong>抽取挑戰題</strong>」，系統將從尚未使用的題庫中隨機抽出一張挑戰卡！
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 難度篩選列 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-cream-50 p-3.5 rounded-xl border border-hinoki-500/30">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-forest-800">難度分級篩選：</span>
+          <div id="challenges-filters" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-hinoki-700">勾選代表該題已在現場抽用完畢</span>
+          <button data-action="create-item" data-collection="challenges" class="add-btn">
+            <i class="fa-solid fa-plus"></i> 新增挑戰題
+          </button>
+        </div>
+      </div>
+
+      <div id="challenges-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==========================================
+         分頁四：Secret Mission 秘密任務 & Lucky Dice 規則總覽
+         ========================================== -->
+    <section id="tab-secrets" class="tab-panel hidden space-y-6">
+      <!-- 全面積分制與抽獎規則總覽 -->
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-hinoki-500/30 pb-3 mb-4">
+          <div>
+            <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">UNIFIED SCORING SYSTEM</span>
+            <h2 class="font-serifTC text-xl font-bold text-forest-800">全面積分制與最終抽獎分配（單一主排行榜）</h2>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-forest-800 text-cream-50 text-xs font-medium self-start">
+            DAY 1 – DAY 2 跨日累積不歸零
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+          <div class="bg-cream-100 rounded-xl p-4 border border-hinoki-500/30">
+            <h3 class="font-serifTC font-bold text-forest-800 mb-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-layer-group text-hinoki-600"></i> 納入計分項目
+            </h3>
+            <ul class="space-y-1.5 text-xs text-forest-700">
+              <li>• <strong>DAY 1 現場個人賽</strong>：Lucky Dice 幸運骰子、30 Seconds Challenge 30 秒挑戰、Secret Mission 秘密任務</li>
+              <li>• <strong>DAY 1–2 跨日任務</strong>：Electronic Hunt 四大主題電子任務卡（共 12 關）</li>
+            </ul>
+          </div>
+
+          <div class="bg-cream-100 rounded-xl p-4 border border-hinoki-500/30 md:col-span-2">
+            <h3 class="font-serifTC font-bold text-forest-800 mb-2 flex items-center gap-1.5">
+              <i class="fa-solid fa-gift text-berry-700"></i> 7 位玩家最終排名與抽獎分配（共 14 抽）
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center mt-2">
+              <div class="bg-berry-700 text-cream-50 rounded-lg p-2">
+                <div class="text-[11px] opacity-90">第 1 名（冠軍）</div>
+                <div class="font-display font-bold text-lg">4 抽</div>
+              </div>
+              <div class="bg-forest-800 text-cream-50 rounded-lg p-2">
+                <div class="text-[11px] opacity-90">第 2 名（亞軍）</div>
+                <div class="font-display font-bold text-lg">3 抽</div>
+              </div>
+              <div class="bg-hinoki-600 text-cream-50 rounded-lg p-2">
+                <div class="text-[11px] opacity-90">第 3 名（季軍）</div>
+                <div class="font-display font-bold text-lg">2 抽</div>
+              </div>
+              <div class="bg-cream-200 text-forest-800 rounded-lg p-2 border border-hinoki-500/30">
+                <div class="text-[11px]">第 4 名</div>
+                <div class="font-display font-bold text-lg">2 抽</div>
+              </div>
+              <div class="bg-cream-200 text-forest-800 rounded-lg p-2 border border-hinoki-500/30">
+                <div class="text-[11px]">第 5 名</div>
+                <div class="font-display font-bold text-lg">1 抽</div>
+              </div>
+              <div class="bg-cream-200 text-forest-800 rounded-lg p-2 border border-hinoki-500/30">
+                <div class="text-[11px]">第 6 名</div>
+                <div class="font-display font-bold text-lg">1 抽</div>
+              </div>
+              <div class="bg-cream-200 text-forest-800 rounded-lg p-2 border border-hinoki-500/30">
+                <div class="text-[11px]">第 7 名</div>
+                <div class="font-display font-bold text-lg">1 抽</div>
+              </div>
+            </div>
+            <p class="text-[11px] text-hinoki-700 mt-2">
+              * 註：原獨立競賽已移除，原 1 抽併入主排行榜第 4 名（調整為 2 抽），全場維持總計 <strong>14 抽</strong>。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lucky Dice 幸運骰子規則與模擬器 -->
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-7 space-y-2">
+            <span class="text-xs font-display font-bold tracking-widest text-hinoki-600 uppercase">DAY 1 ｜ LUCKY DICE</span>
+            <h3 class="font-serifTC text-xl font-bold text-forest-800">Lucky Dice 幸運骰子計分規則</h3>
+            <p class="text-xs sm:text-sm text-forest-700">
+              每位玩家輪流擲骰 <strong>3 次</strong>，擲出點數 1～6 點即對應 <strong>1～6 分</strong> 累加計分。
+            </p>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-berry-700/10 border border-berry-700/30 text-berry-800 text-xs font-bold">
+              <i class="fa-solid fa-star"></i>
+              特殊獎勵：三次都擲出相同點數（如 3-3-3），額外再加 +5 分！
+            </div>
+          </div>
+
+          <!-- 互動模擬擲骰器 -->
+          <div class="lg:col-span-5 bg-forest-800 text-cream-100 rounded-xl p-4 text-center">
+            <div class="text-xs text-cream-300 mb-2">木質骰子模擬試擲（3 顆）</div>
+            <div id="dice-container" class="flex justify-center gap-3 my-2">
+              <div class="dice-face">6</div>
+              <div class="dice-face">6</div>
+              <div class="dice-face">6</div>
+            </div>
+            <div id="dice-result-text" class="text-xs font-bold text-hinoki-400 mt-2">
+              範例：三同點 6-6-6 ＝ 18 + 5 ＝ 23 分！
+            </div>
+            <button data-action="roll-dice" class="mt-3 px-4 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-forest-800 font-bold text-xs transition active:scale-95">
+              <i class="fa-solid fa-dice"></i> 試擲一次
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secret Mission 秘密任務機密檔案 -->
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hinoki-500/30 pb-4 mb-5">
+          <div>
+            <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
+              TOP SECRET ARCHIVE
+            </div>
+            <h3 class="font-serifTC text-xl sm:text-2xl font-bold text-forest-800">
+              Secret Mission 秘密任務題庫（共 <span data-count="secrets"></span> 題）
+            </h3>
+            <p class="text-xs sm:text-sm text-forest-700 mt-1">
+              為避免現場玩家瞥見暴雷，任務內容預設為「機密遮罩」狀態，點擊「<strong>拆封查看</strong>」即可檢視。勾選代表已發放／核定完成。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 self-start sm:self-center">
+            <button data-action="create-item" data-collection="secrets" class="add-btn">
+              <i class="fa-solid fa-plus"></i> 新增秘密任務
+            </button>
+            <button data-action="toggle-all-secrets" class="px-3.5 py-2 rounded-xl bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 text-xs font-bold transition">
+              <i class="fa-solid fa-eye"></i> 全部拆封 / 遮罩
+            </button>
+          </div>
+        </div>
+
+        <div id="secrets-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       Modal：密碼驗證（取消打勾、刪除題目）
+       ========================================== -->
+  <div id="password-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 text-berry-700 mb-3">
+        <div class="w-10 h-10 rounded-full bg-berry-700/15 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-lock text-lg"></i>
+        </div>
+        <div>
+          <h3 class="font-serifTC font-bold text-lg text-forest-800">主辦人密碼驗證</h3>
+          <p data-field="subtitle" class="text-xs text-forest-700"></p>
+        </div>
+      </div>
+
+      <div class="bg-cream-200/80 rounded-xl p-3 mb-4 text-xs text-forest-800 border border-hinoki-500/30">
+        <div data-field="target-label" class="text-hinoki-700 mb-0.5"></div>
+        <div data-field="target-title" class="font-bold text-forest-900 line-clamp-2"></div>
+        <div data-field="target-meta" class="text-[11px] text-berry-700 mt-1 font-mono"></div>
+      </div>
+
+      <form class="space-y-3">
+        <div>
+          <label for="password-input" class="block text-xs font-bold text-forest-800 mb-1">
+            請輸入解鎖密碼（提示：<span data-password class="text-berry-700 font-display">····</span>）
+          </label>
+          <input type="text" id="password-input" autocomplete="off" placeholder="輸入解鎖密碼"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border-2 border-hinoki-500/50 focus:border-forest-800 focus:outline-none font-display text-center text-lg tracking-widest font-bold text-forest-900" />
+          <p data-field="error" class="text-xs text-berry-700 font-bold mt-1.5 hidden">
+            <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" data-close class="flex-1 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 font-bold text-xs sm:text-sm transition">
+            <span data-field="cancel-label">取消</span>
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
+            <span data-field="confirm-label">確認</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：新增／編輯題目
+       ========================================== -->
+  <div id="editor-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-10 h-10 rounded-full bg-forest-800 text-cream-50 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-feather-pointed"></i>
+        </div>
+        <div>
+          <div data-field="kicker" class="inline-block postmark-stamp px-2 py-0.5 text-[10px] font-display font-bold tracking-widest uppercase"></div>
+          <h3 data-field="heading" class="font-serifTC font-bold text-lg text-forest-800 mt-0.5"></h3>
+        </div>
+      </div>
+
+      <form class="space-y-3">
+        <div data-field="fields" class="space-y-3"></div>
+        <p data-field="error" class="text-xs text-berry-700 font-bold hidden">
+          <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+        </p>
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" data-close class="flex-1 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 font-bold text-xs sm:text-sm transition">
+            取消
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
+            <i class="fa-solid fa-floppy-disk"></i> 儲存
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：設定暱稱
+       ========================================== -->
+  <div id="name-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-full bg-hinoki-600 text-cream-50 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-signature"></i>
+        </div>
+        <div>
+          <h3 class="font-serifTC font-bold text-lg text-forest-800">在手札上署名</h3>
+          <p class="text-xs text-forest-700">打勾與編輯紀錄會標示你的暱稱，方便大家協作</p>
+        </div>
+      </div>
+      <form class="space-y-3">
+        <input type="text" id="name-input" maxlength="20" autocomplete="nickname" placeholder="例：主辦人 Tina、小幫手阿明"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border-2 border-hinoki-500/50 focus:border-forest-800 focus:outline-none text-center font-bold text-forest-900" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-sm transition shadow">
+          開始協作
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：協作動態紀錄
+       ========================================== -->
+  <div id="activity-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-4 border-b border-hinoki-500/30 pb-3">
+        <div>
+          <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">EXPEDITION LOG</span>
+          <h3 class="font-serifTC font-bold text-lg text-forest-800">協作動態紀錄（最近 100 筆）</h3>
+        </div>
+        <button type="button" data-close class="w-8 h-8 rounded-full bg-cream-200 hover:bg-cream-300 text-forest-800 transition" title="關閉">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <ol id="activity-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></ol>
+    </div>
+  </div>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 pointer-events-none"></div>
+
+</body>
+</html>

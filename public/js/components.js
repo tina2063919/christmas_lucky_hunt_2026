@@ -1,0 +1,74 @@
+/** 各分頁共用的小元件（回傳 HTML 字串） */
+
+import { escapeHtml } from './utils.js';
+import { checkOf } from './state.js';
+
+const ACTIVE_FILTER = 'bg-forest-800 text-cream-50';
+const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
+
+/**
+ * 打勾按鈕：未勾選時可直接打勾；已勾選時顯示時間與勾選人，取消需密碼
+ * @param {string} collection
+ * @param {object} item
+ * @param {{ unchecked: string, checked: string }} labels
+ */
+export function checkButton(collection, item, labels) {
+  const record = checkOf(item.id);
+  const dataAttrs = `data-action="toggle-check" data-collection="${collection}" data-id="${escapeHtml(item.id)}"`;
+
+  if (!record) {
+    return `
+      <button ${dataAttrs}
+        class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-hinoki-500 hover:text-cream-50 text-forest-800 border border-hinoki-500/40 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+        <i class="fa-regular fa-square text-sm"></i>
+        <span>${labels.unchecked}</span>
+      </button>`;
+  }
+
+  return `
+    <div class="flex flex-col items-end gap-1">
+      <button ${dataAttrs}
+        class="px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
+        <i class="fa-solid fa-square-check text-hinoki-400 text-sm"></i>
+        <span>${labels.checked}</span>
+        <i class="fa-solid fa-lock text-[10px] opacity-75 ml-0.5" title="取消需密碼"></i>
+      </button>
+      <span class="text-[11px] font-mono text-forest-700 bg-forest-800/10 px-2 py-0.5 rounded flex items-center gap-1">
+        <i class="fa-regular fa-clock text-[10px]"></i> ${escapeHtml(record.timestamp)}
+        <span class="font-sansTC font-bold">· ${escapeHtml(record.by)}</span>
+      </span>
+    </div>`;
+}
+
+/** 卡片上的「編輯／刪除」小圖示 */
+export function itemTools(collection, item) {
+  const attrs = `data-collection="${collection}" data-id="${escapeHtml(item.id)}"`;
+  return `
+    <span class="inline-flex items-center gap-1 shrink-0">
+      <button data-action="edit-item" ${attrs} class="item-tool" title="編輯"><i class="fa-solid fa-pen"></i></button>
+      <button data-action="delete-item" ${attrs} class="item-tool is-danger" title="刪除（需密碼）"><i class="fa-solid fa-trash-can"></i></button>
+    </span>`;
+}
+
+/**
+ * 篩選按鈕列
+ * @param {string} collection  對應 state.ui.filters 的鍵
+ * @param {{ value: string, label: string }[]} options
+ * @param {string} active
+ * @param {string} sizeClass   按鈕尺寸（沿用原設計的 py-1 / py-1.5 差異）
+ */
+export function filterButtons(collection, options, active, sizeClass = 'px-3 py-1.5') {
+  return options.map(({ value, label }) => `
+    <button data-action="filter" data-collection="${collection}" data-value="${escapeHtml(value)}"
+      class="${sizeClass} rounded-lg text-xs font-medium transition ${value === active ? ACTIVE_FILTER : INACTIVE_FILTER}">
+      ${escapeHtml(label)}
+    </button>`).join('');
+}
+
+/** 清單為空時的提示 */
+export function emptyState(message) {
+  return `
+    <div class="col-span-full text-center text-sm text-hinoki-700 py-10 rounded-xl border-2 border-dashed border-hinoki-500/40 bg-cream-50">
+      <i class="fa-regular fa-folder-open text-xl mb-1 block"></i>${escapeHtml(message)}
+    </div>`;
+}

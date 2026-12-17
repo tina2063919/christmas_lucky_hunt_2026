@@ -1,0 +1,18 @@
+{
+  "name": "christmas-lucky-hunt-2026",
+  "version": "1.0.0",
+  "description": "阿里山聖誕探險手札｜題庫與執行 Check List（多人即時協作版）",
+  "private": true,
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
