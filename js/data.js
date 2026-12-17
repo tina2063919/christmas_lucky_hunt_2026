@@ -132,6 +132,42 @@ export function setCompleters(collection, itemId, names) {
   });
 }
 
+/** 發放任務給玩家（或改發給別人）；若已完成，分數一併改歸新玩家 */
+export function issueItem(collection, itemId, to) {
+  if (!PLAYERS.includes(to)) throw new ValidationError('請選擇要發放的玩家');
+  const timestamp = formatTimestamp();
+  return commit(data => {
+    const item = findIn(data, collection, itemId);
+    data.issues ??= {};
+    const previous = data.issues[itemId];
+    data.issues[itemId] = { timestamp: previous?.timestamp ?? timestamp, to };
+    if (data.checks[itemId]) data.checks[itemId].by = to;
+    return `${previous ? '改為發放' : '發放'}：${describeItem(collection, item)}（給 ${to}）`;
+  });
+}
+
+/** 取消發放（完成紀錄一併清除） */
+export function unissueItem(collection, itemId) {
+  return commit(data => {
+    const item = findIn(data, collection, itemId);
+    if (data.issues) delete data.issues[itemId];
+    delete data.checks[itemId];
+    return `取消發放：${describeItem(collection, item)}`;
+  });
+}
+
+/** 標記已發放的任務為完成，分數歸給拿到任務的玩家 */
+export function completeIssued(collection, itemId) {
+  const timestamp = formatTimestamp();
+  return commit(data => {
+    const item = findIn(data, collection, itemId);
+    const issue = data.issues?.[itemId];
+    if (!issue) throw new ValidationError('請先標記發放給哪位玩家');
+    data.checks[itemId] = { timestamp, by: issue.to };
+    return `完成：${describeItem(collection, item)}（${issue.to}）`;
+  });
+}
+
 /**
  * 登記玩家的 Lucky Dice 點數
  * @param {string} player
@@ -185,6 +221,7 @@ export function deleteItem(collection, itemId) {
     const item = findIn(data, collection, itemId);
     list.splice(list.indexOf(item), 1);
     delete data.checks[itemId];
+    if (data.issues) delete data.issues[itemId];
     return `刪除：${describeItem(collection, item)}`;
   });
 }

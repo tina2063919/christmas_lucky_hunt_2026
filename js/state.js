@@ -6,7 +6,7 @@
  */
 
 export const state = {
-  /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, number[]> } | null} */
+  /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, number[]>, issues?: Record<string, {timestamp: string, to: string}> } | null} */
   shared: null,
   isEditor: false,
 
@@ -26,6 +26,11 @@ export function items(collection) {
 
 export function checkOf(itemId) {
   return state.shared?.checks[itemId] ?? null;
+}
+
+/** 秘密任務的發放紀錄 */
+export function issueOf(itemId) {
+  return state.shared?.issues?.[itemId] ?? null;
 }
 
 export function diceOf(player) {

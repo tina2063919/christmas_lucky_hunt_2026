@@ -135,6 +135,9 @@ export const COLLECTIONS = {
 /** 會計分的題庫：打勾時需選擇完成者（道具清單不計分） */
 export const SCORED_COLLECTIONS = ['electronic', 'challenges', 'secrets'];
 
+/** 需要先「發放」給玩家、再標記「完成」的題庫：完成時分數歸給拿到任務的玩家 */
+export const hasIssue = collection => collection === 'secrets';
+
 /** Electronic Hunt 可依回報順序選擇多位完成者，其他題庫只有一位 */
 export const isMultiCompleter = collection => collection === 'electronic';
 

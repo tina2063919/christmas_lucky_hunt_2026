@@ -12,12 +12,12 @@
 
 import {
   COLLECTIONS, SCORED_COLLECTIONS, ELECTRONIC_RANK_BONUS,
-  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter,
+  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue,
 } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { getToken, clearToken, login, loadPublicData, loadRepoData } from './github.js';
 import * as dataOps from './data.js';
-import { state, items, checkOf, findItem } from './state.js';
+import { state, items, checkOf, issueOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
 import { initModals, askConfirm, openEditor, openUnlock, openCompleter } from './modals.js';
 import { decryptToken } from './crypto.js';
@@ -168,6 +168,10 @@ function toggleCheck(collection, itemId) {
   const record = checkOf(itemId);
 
   if (!record) {
+    if (hasIssue(collection)) {
+      completeIssued(collection, item);
+      return;
+    }
     if (!SCORED_COLLECTIONS.includes(collection)) {
       saveWithToast(() => dataOps.checkItem(collection, itemId), '已打勾並儲存！');
       return;
@@ -195,6 +199,53 @@ function toggleCheck(collection, itemId) {
     cancelLabel: '保留勾選',
     confirmLabel: '確認取消打勾',
     onConfirm: () => save(() => dataOps.uncheckItem(collection, itemId), '已取消打勾並清除紀錄。', 'info'),
+  });
+}
+
+/** 秘密任務：標記完成，分數歸給拿到任務的玩家 */
+function completeIssued(collection, item) {
+  const issue = issueOf(item.id);
+  if (!issue) {
+    showToast('請先標記發放給哪位玩家', 'error');
+    return;
+  }
+  saveWithToast(
+    () => dataOps.completeIssued(collection, item.id),
+    `已完成：${issue.to} +${pointsOf(collection, item)} 分！`,
+  );
+}
+
+/** 秘密任務：發放給玩家，或改發給別人 */
+function issueItem(collection, itemId) {
+  const item = findItem(collection, itemId);
+  if (!item) return;
+  const issue = issueOf(itemId);
+  openCompleter({
+    heading: issue ? '改發給誰？' : '發放給誰？',
+    targetTitle: describeItem(collection, item),
+    pointsText: `完成後，拿到任務的玩家可得 ${pointsOf(collection, item)} 分`,
+    multiple: false,
+    allowNone: false,
+    mode: 'issue',
+    selected: issue ? [issue.to] : [],
+    confirmLabel: issue ? '儲存' : '確認發放',
+    onConfirm: ([to]) => save(() => dataOps.issueItem(collection, itemId, to), `已發放給 ${to}`),
+  });
+}
+
+function unissueItem(collection, itemId) {
+  const item = findItem(collection, itemId);
+  const issue = issueOf(itemId);
+  if (!item || !issue) return;
+  const done = checkOf(itemId);
+  askConfirm({
+    heading: '確定要取消發放嗎？',
+    targetLabel: done ? '欲取消發放項目（完成紀錄與分數會一併清除）：' : '欲取消發放項目：',
+    targetTitle: describeItem(collection, item),
+    targetMeta: `發放給：${issue.to}｜發放時間：${issue.timestamp}`,
+    cancelLabel: '保留',
+    confirmLabel: '確認取消發放',
+    onConfirm: () => save(() => dataOps.unissueItem(collection, itemId), '已取消發放', 'info'),
   });
 }
 
@@ -338,6 +389,8 @@ const ACTIONS = {
 
   'toggle-check': ({ collection, id }) => toggleCheck(collection, id),
   'edit-completers': ({ collection, id }) => editCompleters(collection, id),
+  'issue-item': ({ collection, id }) => issueItem(collection, id),
+  'unissue-item': ({ collection, id }) => unissueItem(collection, id),
   'save-dice': ({ player }) => saveDice(player),
   'clear-dice': ({ player }) => clearDice(player),
   'create-item': ({ collection }) => createItem(collection),

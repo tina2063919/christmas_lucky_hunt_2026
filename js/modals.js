@@ -203,9 +203,11 @@ export function openEditor({ collection, item, onSubmit }) {
  * @param {boolean} opts.multiple     是否可依回報順序選擇多位完成者
  * @param {string[]} [opts.selected]  目前的完成者（修改時帶入）
  * @param {string} opts.confirmLabel
+ * @param {boolean} [opts.allowNone]  是否提供「無人得分」選項
+ * @param {'complete'|'issue'} [opts.mode]  完成者（預設）或發放對象，影響視窗用語
  * @param {(names: string[]) => Promise<void>} opts.onConfirm  空陣列代表無人得分
  */
-export function openCompleter({ heading, targetTitle, pointsText, multiple, selected = [], confirmLabel, onConfirm }) {
+export function openCompleter({ heading, targetTitle, pointsText, multiple, selected = [], confirmLabel, allowNone = true, mode = 'complete', onConfirm }) {
   const modal = document.getElementById('completer-modal');
   const form = modal.querySelector('form');
   const submit = form.querySelector('button[type=submit]');
@@ -214,6 +216,10 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
   let picked = [...selected];
   let noneChosen = false; // 是否明確選了「無人得分」
 
+  const isIssue = mode === 'issue';
+  field(modal, 'kicker').textContent = isIssue ? 'SECRET DELIVERY' : 'MISSION COMPLETE';
+  field(modal, 'target-label').textContent = isIssue ? '發放項目：' : '完成項目：';
+  field(modal, 'legend').textContent = isIssue ? '發放給' : '完成者';
   field(modal, 'heading').textContent = heading;
   field(modal, 'target-title').textContent = targetTitle;
   field(modal, 'points').textContent = pointsText;
@@ -233,7 +239,9 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
             <span>${escapeHtml(name)}</span>
           </button>`;
       }),
-      `<button type="button" data-player="" aria-pressed="${noneChosen && picked.length === 0}" class="completer-option col-span-full is-muted">無人得分</button>`,
+      allowNone
+        ? `<button type="button" data-player="" aria-pressed="${noneChosen && picked.length === 0}" class="completer-option col-span-full is-muted">無人得分</button>`
+        : '',
     ].join('');
   }
 
@@ -256,8 +264,8 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
 
   form.onsubmit = async e => {
     e.preventDefault();
-    if (picked.length === 0 && !noneChosen && selected.length === 0) {
-      showError(modal, '請選擇完成者，或選「無人得分」');
+    if (picked.length === 0 && (!allowNone || (!noneChosen && selected.length === 0))) {
+      showError(modal, allowNone ? '請選擇完成者，或選「無人得分」' : '請選擇一位玩家');
       return;
     }
     submit.disabled = true;

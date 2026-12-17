@@ -2,7 +2,7 @@
 
 import { escapeHtml } from './utils.js';
 import { state, checkOf } from './state.js';
-import { SCORED_COLLECTIONS, completersOf, isMultiCompleter } from './catalog.js';
+import { SCORED_COLLECTIONS, completersOf, isMultiCompleter, hasIssue } from './catalog.js';
 
 const ACTIVE_FILTER = 'bg-forest-800 text-cream-50';
 const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
@@ -21,8 +21,10 @@ export function checkButton(collection, item, labels) {
   const nameText = isMultiCompleter(collection)
     ? names.map((name, i) => `${i + 1}.${name}`).join('、')
     : names.join('');
-  const canEditCompleters = state.isEditor && record && SCORED_COLLECTIONS.includes(collection);
-  const completerChip = names.length ? `
+  // 秘密任務的得分者由「發放」決定，不在這裡顯示或修改
+  const showCompleters = !hasIssue(collection);
+  const canEditCompleters = showCompleters && state.isEditor && record && SCORED_COLLECTIONS.includes(collection);
+  const completerChip = showCompleters && names.length ? `
     <span class="text-[11px] font-bold text-cream-50 bg-hinoki-600 px-2 py-0.5 rounded flex items-start gap-1 max-w-[12rem] leading-snug">
       <i class="fa-solid fa-user-check text-[10px] mt-[3px] shrink-0"></i><span>${escapeHtml(nameText)}</span>
     </span>` : (canEditCompleters ? '<span class="text-[11px] text-hinoki-700">無人得分</span>' : '');

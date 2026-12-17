@@ -2,7 +2,7 @@
 
 import { CHALLENGE_LEVELS, SECRET_LEVELS, PLAYERS, completersOf, diceScore } from './catalog.js';
 import { formatNow } from './utils.js';
-import { items, checkOf, diceOf } from './state.js';
+import { items, checkOf, diceOf, issueOf } from './state.js';
 import { computeScores } from './views/scoreboard.js';
 
 const SECTIONS = [
@@ -44,7 +44,10 @@ export function buildReport() {
       const names = completersOf(record);
       const by = names.length ? `｜${names.join('、')}` : '';
       const status = record ? `[✓ 已完成｜${record.timestamp}${by}]` : '[  未完成]';
-      lines.push(`${status} ${section.label(item)}`);
+      const issue = section.collection === 'secrets' ? issueOf(item.id) : null;
+      const issued = section.collection !== 'secrets' ? ''
+        : issue ? `（發放給 ${issue.to}｜${issue.timestamp}）` : '（尚未發放）';
+      lines.push(`${status} ${section.label(item)}${issued}`);
     }
     lines.push('');
   }

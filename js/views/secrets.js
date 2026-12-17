@@ -2,7 +2,7 @@
 
 import { SECRET_LEVELS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
-import { state, items } from '../state.js';
+import { state, items, checkOf, issueOf } from '../state.js';
 import { checkButton, itemTools, emptyState } from '../components.js';
 
 const COLLECTION = 'secrets';
@@ -20,6 +20,59 @@ export function toggleSecret(id) {
 export function toggleAllSecrets() {
   state.ui.allSecretsRevealed = !state.ui.allSecretsRevealed;
   state.ui.revealedSecrets.clear();
+}
+
+/** ① 發放：發給哪位玩家 */
+function renderIssue(item) {
+  const issue = issueOf(item.id);
+  const id = escapeHtml(item.id);
+  const attrs = `data-collection="${COLLECTION}" data-id="${id}"`;
+
+  if (!issue) {
+    return state.isEditor
+      ? `<button data-action="issue-item" ${attrs}
+          class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-hinoki-500 hover:text-cream-50 text-forest-800 border border-hinoki-500/40 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-paper-plane"></i> 標記發放
+        </button>`
+      : `<span class="text-xs text-hinoki-700">尚未發放</span>`;
+  }
+
+  return `
+    <div class="flex flex-col items-end gap-1">
+      <span class="flex items-center gap-1">
+        <span class="px-2.5 py-1 rounded-xl bg-hinoki-600 text-cream-50 text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-paper-plane"></i> 已發放給 ${escapeHtml(issue.to)}
+        </span>
+        ${state.isEditor ? `
+          <button data-action="issue-item" ${attrs} class="item-tool" title="改發給別人"><i class="fa-solid fa-user-pen"></i></button>
+          <button data-action="unissue-item" ${attrs} class="item-tool is-danger" title="取消發放"><i class="fa-solid fa-xmark"></i></button>` : ''}
+      </span>
+      <span class="text-[11px] font-mono text-forest-700 bg-forest-800/10 px-2 py-0.5 rounded flex items-center gap-1">
+        <i class="fa-regular fa-clock text-[10px]"></i> ${escapeHtml(issue.timestamp)}
+      </span>
+    </div>`;
+}
+
+/** ② 完成：需先發放；完成後分數歸給拿到任務的玩家 */
+function renderComplete(item) {
+  if (state.isEditor && !issueOf(item.id) && !checkOf(item.id)) {
+    return `
+      <span class="px-3 py-1.5 rounded-xl bg-cream-200/60 text-hinoki-700/70 border border-dashed border-hinoki-500/40 text-xs font-bold flex items-center gap-1.5 cursor-not-allowed" title="請先標記發放">
+        <i class="fa-regular fa-square text-sm"></i> 標記完成（請先發放）
+      </span>`;
+  }
+  return checkButton(COLLECTION, item, { unchecked: '標記完成', checked: '已完成' });
+}
+
+function statusRow(step, label, control) {
+  return `
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-bold text-forest-800 flex items-center gap-1.5">
+        <span class="w-5 h-5 rounded-full bg-forest-800 text-cream-50 text-[10px] font-display flex items-center justify-center">${step}</span>
+        ${label}
+      </span>
+      ${control}
+    </div>`;
 }
 
 function renderCard(item) {
@@ -60,9 +113,9 @@ function renderCard(item) {
         <div class="mt-3">${body}</div>
       </div>
 
-      <div class="mt-4 pt-3 border-t border-hinoki-500/25 flex items-center justify-between">
-        <span class="text-[11px] text-hinoki-700">發放給玩家或完成核定後打勾</span>
-        ${checkButton(COLLECTION, item, { unchecked: '標記已發放/完成', checked: '已發放/核定' })}
+      <div class="mt-4 pt-3 border-t border-hinoki-500/25 space-y-2.5">
+        ${statusRow(1, '發放', renderIssue(item))}
+        ${statusRow(2, '完成', renderComplete(item))}
       </div>
     </div>`;
 }
