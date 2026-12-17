@@ -1,6 +1,6 @@
 /** 分頁四：Secret Mission 秘密任務（預設機密遮罩，防止現場暴雷） */
 
-import { SECRET_LEVELS } from '../../shared/catalog.js';
+import { SECRET_LEVELS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items } from '../state.js';
 import { checkButton, itemTools, emptyState } from '../components.js';

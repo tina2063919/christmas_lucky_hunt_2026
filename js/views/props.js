@@ -1,6 +1,6 @@
 /** 分頁一：道具採購與攜帶清單 */
 
-import { CARRIERS } from '../../shared/catalog.js';
+import { CARRIERS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items, checkOf } from '../state.js';
 import { checkButton, itemTools, filterButtons, emptyState } from '../components.js';

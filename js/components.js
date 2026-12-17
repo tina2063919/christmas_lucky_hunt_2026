@@ -1,19 +1,41 @@
 /** 各分頁共用的小元件（回傳 HTML 字串） */
 
 import { escapeHtml } from './utils.js';
-import { checkOf } from './state.js';
+import { state, checkOf } from './state.js';
 
 const ACTIVE_FILTER = 'bg-forest-800 text-cream-50';
 const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
 
 /**
- * 打勾按鈕：未勾選時可直接打勾；已勾選時顯示時間與勾選人，取消需密碼
+ * 打勾狀態
+ * - 主辦人：可點擊打勾；已勾選者取消需密碼
+ * - 訪客：僅顯示完成狀態
  * @param {string} collection
  * @param {object} item
  * @param {{ unchecked: string, checked: string }} labels
  */
 export function checkButton(collection, item, labels) {
   const record = checkOf(item.id);
+  const timestamp = record ? `
+    <span class="text-[11px] font-mono text-forest-700 bg-forest-800/10 px-2 py-0.5 rounded flex items-center gap-1">
+      <i class="fa-regular fa-clock text-[10px]"></i> ${escapeHtml(record.timestamp)}
+    </span>` : '';
+
+  if (!state.isEditor) {
+    return record
+      ? `
+        <div class="flex flex-col items-end gap-1">
+          <span class="px-3 py-1.5 rounded-xl bg-forest-800 text-cream-50 text-xs font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-square-check text-hinoki-400 text-sm"></i><span>${labels.checked}</span>
+          </span>
+          ${timestamp}
+        </div>`
+      : `
+        <span class="px-3 py-1.5 rounded-xl bg-cream-200/70 text-hinoki-700 border border-dashed border-hinoki-500/40 text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-regular fa-square text-sm"></i><span>尚未完成</span>
+        </span>`;
+  }
+
   const dataAttrs = `data-action="toggle-check" data-collection="${collection}" data-id="${escapeHtml(item.id)}"`;
 
   if (!record) {
@@ -33,15 +55,13 @@ export function checkButton(collection, item, labels) {
         <span>${labels.checked}</span>
         <i class="fa-solid fa-lock text-[10px] opacity-75 ml-0.5" title="取消需密碼"></i>
       </button>
-      <span class="text-[11px] font-mono text-forest-700 bg-forest-800/10 px-2 py-0.5 rounded flex items-center gap-1">
-        <i class="fa-regular fa-clock text-[10px]"></i> ${escapeHtml(record.timestamp)}
-        <span class="font-sansTC font-bold">· ${escapeHtml(record.by)}</span>
-      </span>
+      ${timestamp}
     </div>`;
 }
 
 /** 卡片上的「編輯／刪除」小圖示 */
 export function itemTools(collection, item) {
+  if (!state.isEditor) return '';
   const attrs = `data-collection="${collection}" data-id="${escapeHtml(item.id)}"`;
   return `
     <span class="inline-flex items-center gap-1 shrink-0">

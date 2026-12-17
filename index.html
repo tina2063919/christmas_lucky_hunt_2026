@@ -48,24 +48,24 @@
           </div>
         </div>
 
-        <!-- 右側：協作者、解鎖密碼、動態紀錄、匯出 -->
+        <!-- 右側：模式、解鎖密碼（主辦人）、登入／登出、匯出 -->
         <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-forest-900/70 px-3 py-2 rounded-xl border border-hinoki-500/40">
-          <button data-action="change-name" title="更換暱稱" class="flex items-center gap-1.5 text-xs text-cream-100 hover:text-cream-50 transition">
-            <span id="connection-dot" class="w-2 h-2 rounded-full bg-cream-300/50" title="連線中…"></span>
-            <i class="fa-solid fa-user-pen text-hinoki-400"></i>
-            <span id="current-user-name" class="font-bold">未設定</span>
-          </button>
-          <span class="text-[11px] text-cream-300 flex items-center gap-1" title="目前開啟此網站的人數">
-            <i class="fa-solid fa-users text-hinoki-400"></i><span id="online-count">–</span> 人在線
+          <span data-view-only class="text-xs text-cream-200 flex items-center gap-1.5">
+            <i class="fa-solid fa-book-open text-hinoki-400"></i> 瀏覽模式
+          </span>
+          <span data-edit-only class="text-xs text-cream-50 font-bold flex items-center gap-1.5">
+            <i class="fa-solid fa-feather-pointed text-hinoki-400"></i> 主辦人編輯模式
+          </span>
+          <span id="saving-indicator" class="hidden text-[11px] text-hinoki-400 flex items-center gap-1">
+            <i class="fa-solid fa-spinner fa-spin"></i> 儲存中…
           </span>
 
-          <div class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
-
-          <div class="flex items-center gap-2">
+          <div data-edit-only class="flex items-center gap-2">
+            <div class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
             <span class="text-xs text-cream-300 flex items-center gap-1">
               <i class="fa-solid fa-key text-hinoki-400"></i> 解鎖密碼：
             </span>
-            <code data-password class="font-display font-bold text-base sm:text-lg tracking-wider px-2.5 py-0.5 rounded bg-cream-100 text-berry-700 border border-berry-700/30 select-all">····</code>
+            <code data-password class="font-display font-bold text-base sm:text-lg tracking-wider px-2.5 py-0.5 rounded bg-cream-100 text-berry-700 border border-berry-700/30 select-all"></code>
             <button data-action="copy-password" title="複製密碼" class="p-2 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 text-xs transition active:scale-95">
               <i class="fa-regular fa-copy"></i>
             </button>
@@ -73,9 +73,13 @@
 
           <div class="h-5 w-[1px] bg-cream-300/20 hidden sm:block"></div>
 
-          <button data-action="open-activity" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
-            <i class="fa-solid fa-clock-rotate-left"></i>
-            <span>協作動態</span>
+          <button data-view-only data-action="login" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>主辦人登入</span>
+          </button>
+          <button data-edit-only data-action="logout" class="px-3 py-1.5 rounded-lg bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>登出</span>
           </button>
           <button data-action="export-report" class="px-3 py-1.5 rounded-lg bg-cream-100 hover:bg-cream-200 text-forest-800 font-medium text-xs flex items-center gap-1.5 transition shadow-sm active:scale-95">
             <i class="fa-solid fa-file-export text-hinoki-600"></i>
@@ -91,7 +95,10 @@
             <i class="fa-solid fa-compass text-hinoki-400"></i>
             全手札 Check List 總進度（含道具採購、電子卡發布、挑戰與秘密任務）
           </span>
-          <span id="global-progress-text" class="font-bold text-cream-50 font-display tracking-wide">0 / 0 (0%)</span>
+          <span class="flex items-center gap-3">
+            <span class="text-[11px] text-cream-300 hidden sm:inline">最後更新：<span id="updated-at" class="font-mono">—</span></span>
+            <span id="global-progress-text" class="font-bold text-cream-50 font-display tracking-wide">0 / 0 (0%)</span>
+          </span>
         </div>
         <div class="w-full h-2.5 bg-forest-900 rounded-full overflow-hidden p-0.5 border border-cream-100/15">
           <div id="global-progress-bar" class="h-full bg-gradient-to-r from-hinoki-500 via-hinoki-400 to-berry-600 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -99,11 +106,6 @@
       </div>
     </div>
   </header>
-
-  <!-- 離線提示（連線中斷時顯示） -->
-  <div id="offline-banner" class="hidden bg-berry-700 text-cream-50 text-xs text-center py-1.5 px-4">
-    <i class="fa-solid fa-plug-circle-xmark mr-1"></i> 與伺服器的連線中斷，正在自動重新連線…（期間的修改將無法儲存）
-  </div>
 
   <main class="max-w-6xl mx-auto px-4 pt-6">
 
@@ -164,12 +166,12 @@
               道具採購與攜帶分工 Check List
             </h2>
             <p class="text-xs sm:text-sm text-forest-700 mt-1">
-              勾選項目後將自動紀錄精確時間戳記與勾選人；若需取消勾選，請輸入上方顯示之解鎖密碼 <strong data-password class="text-berry-700 font-display">····</strong>。
+              勾選項目後將自動紀錄精確時間戳記<span data-edit-only>；若需取消勾選，請輸入上方顯示之解鎖密碼 <strong data-password class="text-berry-700 font-display"></strong></span>。
             </p>
           </div>
 
           <div class="flex flex-col items-start sm:items-end gap-2">
-            <button data-action="create-item" data-collection="props" class="add-btn">
+            <button data-edit-only data-action="create-item" data-collection="props" class="add-btn">
               <i class="fa-solid fa-plus"></i> 新增道具
             </button>
             <div class="flex flex-wrap items-center gap-2">
@@ -199,7 +201,7 @@
             </p>
           </div>
           <div class="flex flex-col items-start md:items-end gap-2 shrink-0">
-            <button data-action="create-item" data-collection="electronic" class="add-btn">
+            <button data-edit-only data-action="create-item" data-collection="electronic" class="add-btn">
               <i class="fa-solid fa-plus"></i> 新增任務卡
             </button>
             <div id="electronic-filters" class="flex flex-wrap gap-1.5"></div>
@@ -265,7 +267,7 @@
         </div>
         <div class="flex items-center gap-3">
           <span class="text-xs text-hinoki-700">勾選代表該題已在現場抽用完畢</span>
-          <button data-action="create-item" data-collection="challenges" class="add-btn">
+          <button data-edit-only data-action="create-item" data-collection="challenges" class="add-btn">
             <i class="fa-solid fa-plus"></i> 新增挑戰題
           </button>
         </div>
@@ -390,7 +392,7 @@
             </p>
           </div>
           <div class="flex flex-wrap gap-2 self-start sm:self-center">
-            <button data-action="create-item" data-collection="secrets" class="add-btn">
+            <button data-edit-only data-action="create-item" data-collection="secrets" class="add-btn">
               <i class="fa-solid fa-plus"></i> 新增秘密任務
             </button>
             <button data-action="toggle-all-secrets" class="px-3.5 py-2 rounded-xl bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 text-xs font-bold transition">
@@ -429,7 +431,7 @@
       <form class="space-y-3">
         <div>
           <label for="password-input" class="block text-xs font-bold text-forest-800 mb-1">
-            請輸入解鎖密碼（提示：<span data-password class="text-berry-700 font-display">····</span>）
+            請輸入解鎖密碼（提示：<span data-password class="text-berry-700 font-display"></span>）
           </label>
           <input type="text" id="password-input" autocomplete="off" placeholder="輸入解鎖密碼"
             class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border-2 border-hinoki-500/50 focus:border-forest-800 focus:outline-none font-display text-center text-lg tracking-widest font-bold text-forest-900" />
@@ -483,44 +485,44 @@
   </div>
 
   <!-- ==========================================
-       Modal：設定暱稱
+       Modal：主辦人登入（GitHub Token）
        ========================================== -->
-  <div id="name-modal" class="modal-backdrop hidden">
-    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+  <div id="login-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center gap-3 mb-3">
-        <div class="w-10 h-10 rounded-full bg-hinoki-600 text-cream-50 flex items-center justify-center shrink-0">
-          <i class="fa-solid fa-signature"></i>
+        <div class="w-10 h-10 rounded-full bg-forest-800 text-cream-50 flex items-center justify-center shrink-0">
+          <i class="fa-brands fa-github text-lg"></i>
         </div>
         <div>
-          <h3 class="font-serifTC font-bold text-lg text-forest-800">在手札上署名</h3>
-          <p class="text-xs text-forest-700">打勾與編輯紀錄會標示你的暱稱，方便大家協作</p>
+          <h3 class="font-serifTC font-bold text-lg text-forest-800">主辦人登入</h3>
+          <p class="text-xs text-forest-700">登入後即可打勾與編輯題庫，修改會直接儲存到 GitHub 倉庫</p>
         </div>
       </div>
-      <form class="space-y-3">
-        <input type="text" id="name-input" maxlength="20" autocomplete="nickname" placeholder="例：主辦人 Tina、小幫手阿明"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-cream-50 border-2 border-hinoki-500/50 focus:border-forest-800 focus:outline-none text-center font-bold text-forest-900" />
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-sm transition shadow">
-          開始協作
-        </button>
-      </form>
-    </div>
-  </div>
 
-  <!-- ==========================================
-       Modal：協作動態紀錄
-       ========================================== -->
-  <div id="activity-modal" class="modal-backdrop hidden">
-    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-lg w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between gap-3 mb-4 border-b border-hinoki-500/30 pb-3">
+      <ol class="bg-cream-200/80 rounded-xl p-3 mb-4 text-xs text-forest-800 border border-hinoki-500/30 space-y-1 list-decimal list-inside">
+        <li>前往 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="text-berry-700 font-bold underline">GitHub 建立 Fine-grained token</a></li>
+        <li>Repository access 選「Only select repositories」並選擇本倉庫</li>
+        <li>Permissions → Contents 設為「<strong>Read and write</strong>」</li>
+        <li>產生後複製 Token 貼到下方（只會存在這台裝置的瀏覽器）</li>
+      </ol>
+
+      <form class="space-y-3">
         <div>
-          <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">EXPEDITION LOG</span>
-          <h3 class="font-serifTC font-bold text-lg text-forest-800">協作動態紀錄（最近 100 筆）</h3>
+          <label for="token-input" class="field-label">GitHub Token</label>
+          <input type="password" id="token-input" autocomplete="off" placeholder="github_pat_…" class="field-input font-mono" />
+          <p data-field="error" class="text-xs text-berry-700 font-bold mt-1.5 hidden">
+            <i class="fa-solid fa-circle-exclamation"></i> <span></span>
+          </p>
         </div>
-        <button type="button" data-close class="w-8 h-8 rounded-full bg-cream-200 hover:bg-cream-300 text-forest-800 transition" title="關閉">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      <ol id="activity-list" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1"></ol>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" data-close class="flex-1 py-2.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 font-bold text-xs sm:text-sm transition">
+            取消
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-bold text-xs sm:text-sm transition shadow disabled:opacity-60">
+            <i class="fa-solid fa-right-to-bracket"></i> 登入
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 

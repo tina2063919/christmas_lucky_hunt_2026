@@ -1,6 +1,6 @@
 /** 匯出純文字執行進度報告（複製到剪貼簿並下載 .txt） */
 
-import { CHALLENGE_LEVELS, SECRET_LEVELS } from '../shared/catalog.js';
+import { CHALLENGE_LEVELS, SECRET_LEVELS } from './catalog.js';
 import { formatNow } from './utils.js';
 import { items, checkOf } from './state.js';
 
@@ -40,7 +40,7 @@ export function buildReport() {
     lines.push(`【${section.title}】`);
     for (const item of items(section.collection)) {
       const record = checkOf(item.id);
-      const status = record ? `[✓ 已完成｜${record.timestamp}｜${record.by}]` : '[  未完成]';
+      const status = record ? `[✓ 已完成｜${record.timestamp}]` : '[  未完成]';
       lines.push(`${status} ${section.label(item)}`);
     }
     lines.push('');

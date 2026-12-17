@@ -1,15 +1,21 @@
 /**
  * 進入點：初始化、整體渲染、事件分派
  *
+ * 兩種模式：
+ * - 訪客模式（預設）：讀取網站上的 data/db.json，只能瀏覽與使用計時器、骰子等小工具
+ * - 主辦人模式：以 GitHub Token 登入，可打勾與新增／編輯／刪除題目，修改直接提交到倉庫
+ *
  * 所有按鈕以 data-action 標示行為，由底部的 ACTIONS 表統一處理（事件委派），
  * 因此重新渲染清單後不需要重新綁定事件。
  */
 
-import { COLLECTIONS, describeItem } from '../shared/catalog.js';
-import { api, connect } from './api.js';
-import { state, setUserName, items, checkOf, findItem } from './state.js';
+import { COLLECTIONS, describeItem } from './catalog.js';
+import { SITE_CONFIG } from './config.js';
+import { getToken, clearToken, login, loadPublicData, loadRepoData } from './github.js';
+import * as dataOps from './data.js';
+import { state, items, checkOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askPassword, openEditor, askName, openActivity, renderActivity } from './modals.js';
+import { initModals, askPassword, openEditor, openLogin } from './modals.js';
 import { startTimer, pauseTimer, resetTimer, rollDice } from './tools.js';
 import { buildReport, downloadReport } from './report.js';
 import { renderProps } from './views/props.js';
@@ -41,6 +47,7 @@ function renderProgress() {
   const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
   document.getElementById('global-progress-text').textContent = `${totalDone} / ${totalAll} (${pct}%)`;
   document.getElementById('global-progress-bar').style.width = `${pct}%`;
+  document.getElementById('updated-at').textContent = state.shared?.updatedAt || '—';
 }
 
 function renderTabs() {
@@ -70,62 +77,74 @@ function renderAll() {
   renderChallenges();
   renderSecrets();
   renderProgress();
-  if (!document.getElementById('activity-modal').classList.contains('hidden')) renderActivity();
 }
 
-function renderUser() {
-  document.getElementById('current-user-name').textContent = state.userName || '未設定';
-}
-
-function renderPassword() {
+/** 切換訪客／主辦人模式的顯示（[data-edit-only]、[data-view-only] 由 CSS 控制） */
+function renderMode() {
+  document.body.classList.toggle('is-editor', state.isEditor);
   document.querySelectorAll('[data-password]').forEach(el => {
-    el.textContent = state.unlockPassword;
+    el.textContent = SITE_CONFIG.unlockPassword;
   });
 }
 
-function renderConnection(connected) {
-  const dot = document.getElementById('connection-dot');
-  dot.className = `w-2 h-2 rounded-full ${connected ? 'bg-green-400' : 'bg-berry-600'}`;
-  dot.title = connected ? '已連線，資料即時同步中' : '連線中斷，重新連線中…';
-  document.getElementById('offline-banner').classList.toggle('hidden', connected);
+function setSaving(saving) {
+  document.getElementById('saving-indicator').classList.toggle('hidden', !saving);
 }
 
 // ==========================================
-// 需要登入暱稱的操作
+// 讀取資料
 // ==========================================
 
-async function ensureName() {
-  if (!state.userName) {
-    setUserName(await askName());
-    renderUser();
-  }
-  return state.userName;
+async function loadData() {
+  state.shared = state.isEditor ? (await loadRepoData()).data : await loadPublicData();
+  renderAll();
 }
 
-/** 執行 API 操作並以 Toast 回報錯誤 */
-async function run(task) {
+/** 訪客模式下定期重新讀取，主辦人修改後其他人不用手動重新整理 */
+function startViewerRefresh() {
+  setInterval(() => {
+    if (!state.isEditor && document.visibilityState === 'visible') {
+      loadData().catch(() => {});
+    }
+  }, SITE_CONFIG.viewerRefreshMs);
+}
+
+// ==========================================
+// 主辦人修改
+// ==========================================
+
+/** 執行修改：顯示儲存中狀態，成功後以最新資料重新渲染 */
+async function save(operation, successMessage, successType = 'success') {
+  setSaving(true);
   try {
-    await task();
+    state.shared = await operation();
+    renderAll();
+    showToast(successMessage, successType);
+  } finally {
+    setSaving(false);
+  }
+}
+
+/** 給不經過 Modal 的操作使用：錯誤以 Toast 顯示 */
+async function saveWithToast(operation, successMessage) {
+  try {
+    await save(operation, successMessage);
   } catch (err) {
     showToast(err.message, 'error');
   }
 }
 
-// ==========================================
-// 打勾與題庫編輯
-// ==========================================
+function requirePassword(password) {
+  if (password !== SITE_CONFIG.unlockPassword) throw new Error('密碼錯誤，維持原狀態！');
+}
 
-async function toggleCheck(collection, itemId) {
+function toggleCheck(collection, itemId) {
   const item = findItem(collection, itemId);
   if (!item) return;
-  const by = await ensureName();
   const record = checkOf(itemId);
 
   if (!record) {
-    await run(async () => {
-      const { result } = await api.check(itemId, by);
-      showToast(`已打勾紀錄！時間：${result.timestamp}`, 'success');
-    });
+    saveWithToast(() => dataOps.checkItem(collection, itemId), '已打勾並儲存！');
     return;
   }
 
@@ -133,57 +152,73 @@ async function toggleCheck(collection, itemId) {
     subtitle: '取消已打勾的紀錄需輸入解鎖密碼',
     targetLabel: '欲取消勾選項目：',
     targetTitle: describeItem(collection, item),
-    targetMeta: `原打勾時間：${record.timestamp}（${record.by}）`,
+    targetMeta: `原打勾時間：${record.timestamp}`,
     cancelLabel: '保留勾選',
     confirmLabel: '確認取消打勾',
-    onConfirm: async password => {
-      await api.uncheck(itemId, by, password);
-      showToast('密碼正確，已取消打勾並清除時間紀錄。', 'info');
+    onConfirm: password => {
+      requirePassword(password);
+      return save(() => dataOps.uncheckItem(collection, itemId), '已取消打勾並清除時間紀錄。', 'info');
     },
   });
 }
 
-async function createItem(collection) {
-  const by = await ensureName();
+function createItem(collection) {
   openEditor({
     collection,
     item: null,
-    onSubmit: async values => {
-      await api.createItem(collection, values, by);
-      showToast(`已新增至「${COLLECTIONS[collection].label}」`, 'success');
-    },
+    onSubmit: values => save(
+      () => dataOps.createItem(collection, values),
+      `已新增至「${COLLECTIONS[collection].label}」`,
+    ),
   });
 }
 
-async function editItem(collection, itemId) {
+function editItem(collection, itemId) {
   const item = findItem(collection, itemId);
   if (!item) return;
-  const by = await ensureName();
   openEditor({
     collection,
     item,
-    onSubmit: async values => {
-      await api.updateItem(collection, itemId, values, by);
-      showToast('已儲存修改，所有人畫面同步更新', 'success');
-    },
+    onSubmit: values => save(() => dataOps.updateItem(collection, itemId, values), '已儲存修改'),
   });
 }
 
-async function deleteItem(collection, itemId) {
+function deleteItem(collection, itemId) {
   const item = findItem(collection, itemId);
   if (!item) return;
-  const by = await ensureName();
   askPassword({
     subtitle: '刪除題目需輸入解鎖密碼',
     targetLabel: '欲刪除項目（打勾紀錄將一併清除）：',
     targetTitle: describeItem(collection, item),
     cancelLabel: '保留題目',
     confirmLabel: '確認刪除',
-    onConfirm: async password => {
-      await api.deleteItem(collection, itemId, by, password);
-      showToast('已刪除項目', 'info');
+    onConfirm: password => {
+      requirePassword(password);
+      return save(() => dataOps.deleteItem(collection, itemId), '已刪除項目', 'info');
     },
   });
+}
+
+// ==========================================
+// 登入／登出
+// ==========================================
+
+function startLogin() {
+  openLogin(async token => {
+    await login(token);
+    state.isEditor = true;
+    renderMode();
+    await loadData();
+    showToast('已登入主辦人模式，修改會直接儲存到 GitHub', 'success');
+  });
+}
+
+function logout() {
+  clearToken();
+  state.isEditor = false;
+  renderMode();
+  renderAll();
+  showToast('已登出，回到瀏覽模式', 'info');
 }
 
 // ==========================================
@@ -234,8 +269,8 @@ const ACTIONS = {
     }
   },
   'copy-password': async () => {
-    if (await copyText(state.unlockPassword)) {
-      showToast(`已複製解鎖密碼：${state.unlockPassword}`, 'success');
+    if (await copyText(SITE_CONFIG.unlockPassword)) {
+      showToast(`已複製解鎖密碼：${SITE_CONFIG.unlockPassword}`, 'success');
     }
   },
   'export-report': async () => {
@@ -244,12 +279,8 @@ const ACTIONS = {
     await copyText(report);
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
-  'open-activity': openActivity,
-  'change-name': async () => {
-    setUserName(await askName(state.userName));
-    renderUser();
-    showToast(`之後的紀錄將以「${state.userName}」署名`, 'success');
-  },
+  login: startLogin,
+  logout,
 };
 
 document.addEventListener('click', e => {
@@ -267,27 +298,26 @@ async function init() {
   initModals();
   initDrawSelect();
   renderTabs();
-  renderUser();
+
+  // 之前登入過的主辦人：沿用瀏覽器中保存的 Token
+  state.isEditor = Boolean(getToken());
+  renderMode();
 
   try {
-    state.unlockPassword = (await api.getConfig()).unlockPassword;
-    renderPassword();
+    await loadData();
   } catch (err) {
-    showToast(err.message, 'error');
+    if (state.isEditor && [401, 403, 404].includes(err.status)) {
+      showToast(`${err.message}，已切換為瀏覽模式`, 'error');
+      clearToken();
+      state.isEditor = false;
+      renderMode();
+      await loadData().catch(e => showToast(e.message, 'error'));
+    } else {
+      showToast(err.message, 'error');
+    }
   }
 
-  connect({
-    onState: shared => {
-      state.shared = shared;
-      renderAll();
-    },
-    onPresence: online => {
-      document.getElementById('online-count').textContent = online;
-    },
-    onConnection: renderConnection,
-  });
-
-  if (!state.userName) await ensureName();
+  startViewerRefresh();
 }
 
 init();

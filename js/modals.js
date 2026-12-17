@@ -2,11 +2,10 @@
  * 各種 Modal
  * - askPassword：密碼驗證（取消打勾、刪除題目）
  * - openEditor ：新增／編輯題目（欄位依 shared/catalog.js 自動產生）
- * - askName    ：設定暱稱
- * - openActivity：協作動態紀錄
+ * - openLogin  ：主辦人以 GitHub Token 登入
  */
 
-import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS } from '../shared/catalog.js';
+import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS } from './catalog.js';
 import { escapeHtml } from './utils.js';
 import { state } from './state.js';
 
@@ -26,16 +25,15 @@ function close(modal) {
   if (openModalEl === modal) openModalEl = null;
 }
 
-/** 點擊背景、[data-close] 按鈕或按 Esc 皆可關閉（暱稱 Modal 除外，必須填寫） */
+/** 點擊背景、[data-close] 按鈕或按 Esc 皆可關閉 */
 export function initModals() {
   document.querySelectorAll('.modal-backdrop').forEach(modal => {
-    if (modal.id === 'name-modal') return;
     modal.addEventListener('click', e => {
       if (e.target === modal || e.target.closest('[data-close]')) close(modal);
     });
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && openModalEl && openModalEl.id !== 'name-modal') close(openModalEl);
+    if (e.key === 'Escape' && openModalEl) close(openModalEl);
   });
 }
 
@@ -70,7 +68,7 @@ function hideError(modal) {
  * @param {string} [opts.targetMeta]
  * @param {string} opts.cancelLabel
  * @param {string} opts.confirmLabel
- * @param {(password: string) => Promise<void>} opts.onConfirm  密碼錯誤時應丟出 status 403 的錯誤
+ * @param {(password: string) => Promise<void>} opts.onConfirm  密碼錯誤或儲存失敗時應丟出帶訊息的錯誤
  */
 export function askPassword({ subtitle, targetLabel, targetTitle, targetMeta = '', cancelLabel, confirmLabel, onConfirm }) {
   const modal = document.getElementById('password-modal');
@@ -86,14 +84,18 @@ export function askPassword({ subtitle, targetLabel, targetTitle, targetMeta = '
   input.value = '';
   hideError(modal);
 
+  const submit = form.querySelector('button[type=submit]');
   form.onsubmit = async e => {
     e.preventDefault();
+    submit.disabled = true;
     try {
       await onConfirm(input.value.trim());
       close(modal);
     } catch (err) {
-      showError(modal, err.status === 403 ? '密碼錯誤，維持原狀態！' : err.message);
+      showError(modal, err.message);
       input.select();
+    } finally {
+      submit.disabled = false;
     }
   };
 
@@ -168,6 +170,7 @@ export function openEditor({ collection, item, onSubmit }) {
     });
   }
 
+  const submit = form.querySelector('button[type=submit]');
   form.onsubmit = async e => {
     e.preventDefault();
     const data = {};
@@ -175,11 +178,14 @@ export function openEditor({ collection, item, onSubmit }) {
       const raw = form.elements[def.key].value;
       data[def.key] = def.type === 'int' ? Number(raw) : raw.trim();
     }
+    submit.disabled = true;
     try {
       await onSubmit(data);
       close(modal);
     } catch (err) {
       showError(modal, err.message);
+    } finally {
+      submit.disabled = false;
     }
   };
 
@@ -187,51 +193,34 @@ export function openEditor({ collection, item, onSubmit }) {
 }
 
 // ==========================================
-// 暱稱
+// 主辦人登入
 // ==========================================
 
-/** @returns {Promise<string>} 使用者輸入的暱稱 */
-export function askName(current = '') {
-  const modal = document.getElementById('name-modal');
-  const input = document.getElementById('name-input');
+/**
+ * @param {(token: string) => Promise<void>} onSubmit  驗證失敗時應丟出錯誤
+ */
+export function openLogin(onSubmit) {
+  const modal = document.getElementById('login-modal');
+  const input = document.getElementById('token-input');
   const form = modal.querySelector('form');
-  input.value = current;
+  const submit = form.querySelector('button[type=submit]');
+  input.value = '';
+  hideError(modal);
 
-  return new Promise(resolve => {
-    form.onsubmit = e => {
-      e.preventDefault();
-      const name = input.value.trim();
-      if (!name) {
-        input.focus();
-        return;
-      }
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const token = input.value.trim();
+    if (!token) return input.focus();
+    submit.disabled = true;
+    try {
+      await onSubmit(token);
       close(modal);
-      resolve(name);
-    };
-    open(modal, input);
-  });
-}
+    } catch (err) {
+      showError(modal, err.message);
+    } finally {
+      submit.disabled = false;
+    }
+  };
 
-// ==========================================
-// 協作動態紀錄
-// ==========================================
-
-export function renderActivity() {
-  const list = document.getElementById('activity-list');
-  const entries = state.shared?.activity ?? [];
-  list.innerHTML = entries.length
-    ? entries.map(entry => `
-        <li class="rounded-xl bg-cream-50 border border-hinoki-500/30 px-3 py-2">
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span class="font-bold text-hinoki-700"><i class="fa-solid fa-user-pen mr-1"></i>${escapeHtml(entry.by)}</span>
-            <span class="font-mono text-forest-700">${escapeHtml(entry.at)}</span>
-          </div>
-          <div class="text-xs text-forest-900 mt-0.5">${escapeHtml(entry.text)}</div>
-        </li>`).join('')
-    : '<li class="text-center text-sm text-hinoki-700 py-8">目前還沒有任何協作紀錄</li>';
-}
-
-export function openActivity() {
-  renderActivity();
-  open(document.getElementById('activity-modal'));
+  open(modal, input);
 }

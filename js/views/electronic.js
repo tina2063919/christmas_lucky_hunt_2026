@@ -1,6 +1,6 @@
 /** 分頁二：Electronic Hunt 電子任務卡 */
 
-import { THEMES, ELECTRONIC_RANK_BONUS } from '../../shared/catalog.js';
+import { THEMES, ELECTRONIC_RANK_BONUS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items, checkOf } from '../state.js';
 import { checkButton, itemTools, filterButtons, emptyState } from '../components.js';

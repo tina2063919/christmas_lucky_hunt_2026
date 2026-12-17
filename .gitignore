@@ -1,12 +1,6 @@
-node_modules/
-
-# 執行期間的共享資料（每個部署環境各自產生，不進版控）
-data/*.json
-data/*.tmp
-
 # 原始單頁版本（僅供本機對照）
 christmas_lucky_hunt_2026.html
 
-.env
+node_modules/
 .DS_Store
 Thumbs.db

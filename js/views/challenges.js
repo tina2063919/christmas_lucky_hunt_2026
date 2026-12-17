@@ -1,6 +1,6 @@
 /** 分頁三：30 秒挑戰題庫與隨機抽題器 */
 
-import { CHALLENGE_LEVELS } from '../../shared/catalog.js';
+import { CHALLENGE_LEVELS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items, checkOf, findItem } from '../state.js';
 import { checkButton, itemTools, filterButtons, emptyState } from '../components.js';

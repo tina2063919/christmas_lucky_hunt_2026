@@ -151,3 +151,10 @@ textarea.field-input { min-height: 5rem; resize: vertical; line-height: 1.6; }
 }
 .animate-shake { animation: shake 0.35s ease-in-out; }
 
+
+/* ---------- 訪客／主辦人模式 ---------- */
+body:not(.is-editor) [data-edit-only] { display: none !important; }
+body.is-editor [data-view-only] { display: none !important; }
+
+/* 儲存中停用按鈕 */
+button:disabled { opacity: 0.6; cursor: wait; }
