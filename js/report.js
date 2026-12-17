@@ -1,8 +1,9 @@
 /** 匯出純文字執行進度報告（複製到剪貼簿並下載 .txt） */
 
-import { CHALLENGE_LEVELS, SECRET_LEVELS } from './catalog.js';
+import { CHALLENGE_LEVELS, SECRET_LEVELS, PLAYERS, completersOf, diceScore } from './catalog.js';
 import { formatNow } from './utils.js';
-import { items, checkOf } from './state.js';
+import { items, checkOf, diceOf } from './state.js';
+import { computeScores } from './views/scoreboard.js';
 
 const SECTIONS = [
   {
@@ -40,11 +41,31 @@ export function buildReport() {
     lines.push(`【${section.title}】`);
     for (const item of items(section.collection)) {
       const record = checkOf(item.id);
-      const status = record ? `[✓ 已完成｜${record.timestamp}]` : '[  未完成]';
+      const names = completersOf(record);
+      const by = names.length ? `｜${names.join('、')}` : '';
+      const status = record ? `[✓ 已完成｜${record.timestamp}${by}]` : '[  未完成]';
       lines.push(`${status} ${section.label(item)}`);
     }
     lines.push('');
   }
+
+  lines.push('【Lucky Dice 擲骰成績】');
+  for (const player of PLAYERS) {
+    const rolls = diceOf(player);
+    if (!rolls) {
+      lines.push(`${player}：尚未擲骰`);
+      continue;
+    }
+    const { isTriple, total } = diceScore(rolls);
+    lines.push(`${player}：${rolls.join('-')}${isTriple ? '（三同點 +5）' : ''} ＝ ${total} 分`);
+  }
+  lines.push('');
+
+  lines.push('【五、積分排行榜】');
+  for (const player of computeScores().players) {
+    lines.push(`第 ${player.rank} 名  ${player.name}：${player.total} 分（得分 ${player.tasks.length} 筆）`);
+  }
+  lines.push('');
   return lines.join('\n');
 }
 

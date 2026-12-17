@@ -2,13 +2,14 @@
 
 import { escapeHtml } from './utils.js';
 import { state, checkOf } from './state.js';
+import { SCORED_COLLECTIONS, completersOf, isMultiCompleter } from './catalog.js';
 
 const ACTIVE_FILTER = 'bg-forest-800 text-cream-50';
 const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
 
 /**
  * 打勾狀態
- * - 主辦人：可點擊打勾；已勾選者取消需密碼
+ * - 主辦人：可點擊打勾／取消打勾（取消前會確認），計分任務可修改完成者
  * - 訪客：僅顯示完成狀態
  * @param {string} collection
  * @param {object} item
@@ -16,7 +17,24 @@ const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
  */
 export function checkButton(collection, item, labels) {
   const record = checkOf(item.id);
+  const names = completersOf(record);
+  const nameText = isMultiCompleter(collection)
+    ? names.map((name, i) => `${i + 1}.${name}`).join('、')
+    : names.join('');
+  const canEditCompleters = state.isEditor && record && SCORED_COLLECTIONS.includes(collection);
+  const completerChip = names.length ? `
+    <span class="text-[11px] font-bold text-cream-50 bg-hinoki-600 px-2 py-0.5 rounded flex items-start gap-1 max-w-[12rem] leading-snug">
+      <i class="fa-solid fa-user-check text-[10px] mt-[3px] shrink-0"></i><span>${escapeHtml(nameText)}</span>
+    </span>` : (canEditCompleters ? '<span class="text-[11px] text-hinoki-700">無人得分</span>' : '');
+  const completer = canEditCompleters ? `
+    <span class="flex items-center gap-1">
+      ${completerChip}
+      <button data-action="edit-completers" data-collection="${collection}" data-id="${escapeHtml(item.id)}" class="item-tool !w-6 !h-6 !text-[10px]" title="修改完成者">
+        <i class="fa-solid fa-user-pen"></i>
+      </button>
+    </span>` : completerChip;
   const timestamp = record ? `
+    ${completer}
     <span class="text-[11px] font-mono text-forest-700 bg-forest-800/10 px-2 py-0.5 rounded flex items-center gap-1">
       <i class="fa-regular fa-clock text-[10px]"></i> ${escapeHtml(record.timestamp)}
     </span>` : '';
@@ -53,7 +71,6 @@ export function checkButton(collection, item, labels) {
         class="px-3 py-1.5 rounded-xl bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold flex items-center gap-1.5 transition shadow-xs cursor-pointer">
         <i class="fa-solid fa-square-check text-hinoki-400 text-sm"></i>
         <span>${labels.checked}</span>
-        <i class="fa-solid fa-lock text-[10px] opacity-75 ml-0.5" title="取消需密碼"></i>
       </button>
       ${timestamp}
     </div>`;
@@ -66,7 +83,7 @@ export function itemTools(collection, item) {
   return `
     <span class="inline-flex items-center gap-1 shrink-0">
       <button data-action="edit-item" ${attrs} class="item-tool" title="編輯"><i class="fa-solid fa-pen"></i></button>
-      <button data-action="delete-item" ${attrs} class="item-tool is-danger" title="刪除（需密碼）"><i class="fa-solid fa-trash-can"></i></button>
+      <button data-action="delete-item" ${attrs} class="item-tool is-danger" title="刪除"><i class="fa-solid fa-trash-can"></i></button>
     </span>`;
 }
 

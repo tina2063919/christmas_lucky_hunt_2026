@@ -1,11 +1,12 @@
 /**
  * 各種 Modal
- * - askPassword：密碼驗證（取消打勾、刪除題目）
+ * - askConfirm ：確認視窗（取消打勾、刪除題目）
  * - openEditor ：新增／編輯題目（欄位依 shared/catalog.js 自動產生）
+ * - openCompleter：打勾計分任務時選擇完成者，或修改完成者
  * - openUnlock ：主辦人密碼解鎖（連點 logo 五下開啟）
  */
 
-import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS } from './catalog.js';
+import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS, PLAYERS } from './catalog.js';
 import { escapeHtml } from './utils.js';
 import { state } from './state.js';
 
@@ -57,31 +58,29 @@ function hideError(modal) {
 }
 
 // ==========================================
-// 密碼驗證
+// 確認視窗（取消打勾、刪除題目）
 // ==========================================
 
 /**
  * @param {object} opts
- * @param {string} opts.subtitle
+ * @param {string} opts.heading
  * @param {string} opts.targetLabel
  * @param {string} opts.targetTitle
  * @param {string} [opts.targetMeta]
  * @param {string} opts.cancelLabel
  * @param {string} opts.confirmLabel
- * @param {(password: string) => Promise<void>} opts.onConfirm  密碼錯誤或儲存失敗時應丟出帶訊息的錯誤
+ * @param {() => Promise<void>} opts.onConfirm  儲存失敗時應丟出帶訊息的錯誤
  */
-export function askPassword({ subtitle, targetLabel, targetTitle, targetMeta = '', cancelLabel, confirmLabel, onConfirm }) {
-  const modal = document.getElementById('password-modal');
-  const input = document.getElementById('password-input');
+export function askConfirm({ heading, targetLabel, targetTitle, targetMeta = '', cancelLabel, confirmLabel, onConfirm }) {
+  const modal = document.getElementById('confirm-modal');
   const form = modal.querySelector('form');
 
-  field(modal, 'subtitle').textContent = subtitle;
+  field(modal, 'heading').textContent = heading;
   field(modal, 'target-label').textContent = targetLabel;
   field(modal, 'target-title').textContent = targetTitle;
   field(modal, 'target-meta').textContent = targetMeta;
   field(modal, 'cancel-label').textContent = cancelLabel;
   field(modal, 'confirm-label').textContent = confirmLabel;
-  input.value = '';
   hideError(modal);
 
   const submit = form.querySelector('button[type=submit]');
@@ -89,17 +88,17 @@ export function askPassword({ subtitle, targetLabel, targetTitle, targetMeta = '
     e.preventDefault();
     submit.disabled = true;
     try {
-      await onConfirm(input.value.trim());
+      await onConfirm();
       close(modal);
     } catch (err) {
       showError(modal, err.message);
-      input.select();
     } finally {
       submit.disabled = false;
     }
   };
 
-  open(modal, input);
+  // 預設聚焦在「取消」，避免按 Enter 誤確認
+  open(modal, form.querySelector('[data-close]'));
 }
 
 // ==========================================
@@ -190,6 +189,90 @@ export function openEditor({ collection, item, onSubmit }) {
   };
 
   open(modal, form.querySelector('.field-input'));
+}
+
+// ==========================================
+// 選擇完成者（打勾計分任務時）
+// ==========================================
+
+/**
+ * @param {object} opts
+ * @param {string} opts.heading       視窗標題
+ * @param {string} opts.targetTitle   項目名稱
+ * @param {string} opts.pointsText    計分說明
+ * @param {boolean} opts.multiple     是否可依回報順序選擇多位完成者
+ * @param {string[]} [opts.selected]  目前的完成者（修改時帶入）
+ * @param {string} opts.confirmLabel
+ * @param {(names: string[]) => Promise<void>} opts.onConfirm  空陣列代表無人得分
+ */
+export function openCompleter({ heading, targetTitle, pointsText, multiple, selected = [], confirmLabel, onConfirm }) {
+  const modal = document.getElementById('completer-modal');
+  const form = modal.querySelector('form');
+  const submit = form.querySelector('button[type=submit]');
+  const options = field(modal, 'options');
+
+  let picked = [...selected];
+  let noneChosen = false; // 是否明確選了「無人得分」
+
+  field(modal, 'heading').textContent = heading;
+  field(modal, 'target-title').textContent = targetTitle;
+  field(modal, 'points').textContent = pointsText;
+  field(modal, 'hint').textContent = multiple
+    ? '請依有效回報的先後順序點選玩家，再點一次可取消。'
+    : '';
+  field(modal, 'confirm-label').textContent = confirmLabel;
+  hideError(modal);
+
+  function render() {
+    options.innerHTML = [
+      ...PLAYERS.map(name => {
+        const order = picked.indexOf(name);
+        return `
+          <button type="button" data-player="${escapeHtml(name)}" aria-pressed="${order >= 0}" class="completer-option">
+            ${multiple && order >= 0 ? `<span class="completer-order">${order + 1}</span>` : ''}
+            <span>${escapeHtml(name)}</span>
+          </button>`;
+      }),
+      `<button type="button" data-player="" aria-pressed="${noneChosen && picked.length === 0}" class="completer-option col-span-full is-muted">無人得分</button>`,
+    ].join('');
+  }
+
+  options.onclick = e => {
+    const btn = e.target.closest('[data-player]');
+    if (!btn) return;
+    const name = btn.dataset.player;
+    hideError(modal);
+    if (!name) {
+      picked = [];
+      noneChosen = true;
+    } else if (picked.includes(name)) {
+      picked = picked.filter(n => n !== name);
+    } else {
+      picked = multiple ? [...picked, name] : [name];
+      noneChosen = false;
+    }
+    render();
+  };
+
+  form.onsubmit = async e => {
+    e.preventDefault();
+    if (picked.length === 0 && !noneChosen && selected.length === 0) {
+      showError(modal, '請選擇完成者，或選「無人得分」');
+      return;
+    }
+    submit.disabled = true;
+    try {
+      await onConfirm(picked);
+      close(modal);
+    } catch (err) {
+      showError(modal, err.message);
+    } finally {
+      submit.disabled = false;
+    }
+  };
+
+  render();
+  open(modal, options.querySelector('button'));
 }
 
 // ==========================================

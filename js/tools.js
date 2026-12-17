@@ -1,6 +1,7 @@
 /** 現場小工具：30 秒倒數計時器、Lucky Dice 模擬擲骰 */
 
 import { showToast } from './utils.js';
+import { DICE_ROLLS, DICE_TRIPLE_BONUS, diceScore } from './catalog.js';
 
 // ==========================================
 // 30 秒倒數計時器
@@ -69,18 +70,14 @@ export function resetTimer() {
 // ==========================================
 // Lucky Dice：擲 3 顆，三同點額外 +5 分
 // ==========================================
-const DICE_COUNT = 3;
-const TRIPLE_BONUS = 5;
-
 export function rollDice() {
-  const dice = Array.from({ length: DICE_COUNT }, () => Math.floor(Math.random() * 6) + 1);
-  const sum = dice.reduce((a, b) => a + b, 0);
-  const isTriple = dice.every(d => d === dice[0]);
+  const dice = Array.from({ length: DICE_ROLLS }, () => Math.floor(Math.random() * 6) + 1);
+  const { sum, isTriple, total } = diceScore(dice);
 
   document.getElementById('dice-container').innerHTML =
     dice.map(n => `<div class="dice-face">${n}</div>`).join('');
 
   document.getElementById('dice-result-text').textContent = isTriple
-    ? `太神啦！三同點 ${dice.join('-')} ＝ ${sum} + ${TRIPLE_BONUS} ＝ ${sum + TRIPLE_BONUS} 分！`
+    ? `太神啦！三同點 ${dice.join('-')} ＝ ${sum} + ${DICE_TRIPLE_BONUS} ＝ ${total} 分！`
     : `擲出 ${dice.join(' + ')} ＝ 累計 ${sum} 分`;
 }

@@ -28,9 +28,6 @@ export const SITE_CONFIG = {
   /** 連點 logo 幾下開啟主辦人解鎖 */
   logoTapCount: 5,
 
-  /** 取消打勾／刪除題目時的確認密碼（僅防手滑誤按，登入後才會顯示） */
-  unlockPassword: '1225',
-
   /** 訪客模式下自動重新讀取資料的間隔（毫秒） */
   viewerRefreshMs: 60_000,
 

@@ -8,7 +8,7 @@
  * 修改依序排隊執行，連續點擊也不會互相衝突。
  */
 
-import { COLLECTIONS, describeItem } from './catalog.js';
+import { COLLECTIONS, PLAYERS, DICE_ROLLS, describeItem, isMultiCompleter } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { loadRepoData, saveRepoData } from './github.js';
 
@@ -89,12 +89,67 @@ function commit(apply) {
 // 修改動作
 // ==========================================
 
-export function checkItem(collection, itemId) {
+/**
+ * 驗證完成者清單（依回報順序），回傳要存進打勾紀錄的值
+ * - Electronic Hunt：可多人，存成陣列
+ * - 其他題庫：最多一人，存成字串
+ * - 沒有完成者（無人得分）：回傳 undefined
+ */
+function cleanCompleters(collection, names) {
+  if (names.some(name => !PLAYERS.includes(name))) throw new ValidationError('完成者不在玩家名單中');
+  if (new Set(names).size !== names.length) throw new ValidationError('同一位玩家不能重複選擇');
+  if (names.length === 0) return undefined;
+  if (isMultiCompleter(collection)) return [...names];
+  if (names.length > 1) throw new ValidationError('這個項目只能選一位完成者');
+  return names[0];
+}
+
+const completerNote = names => (names.length ? `（完成者：${names.join('、')}）` : '');
+
+/**
+ * @param {string[]} [names]  完成者（依回報順序；空陣列代表無人得分）
+ */
+export function checkItem(collection, itemId, names = []) {
+  const by = cleanCompleters(collection, names);
   const timestamp = formatTimestamp();
   return commit(data => {
     const item = findIn(data, collection, itemId);
-    data.checks[itemId] = { timestamp };
-    return `打勾：${describeItem(collection, item)}`;
+    data.checks[itemId] = by === undefined ? { timestamp } : { timestamp, by };
+    return `打勾：${describeItem(collection, item)}${completerNote(names)}`;
+  });
+}
+
+/** 修改已打勾項目的完成者（保留原打勾時間） */
+export function setCompleters(collection, itemId, names) {
+  const by = cleanCompleters(collection, names);
+  return commit(data => {
+    const item = findIn(data, collection, itemId);
+    const record = data.checks[itemId];
+    if (!record) throw new ValidationError('此項目已在其他裝置取消打勾');
+    if (by === undefined) delete record.by;
+    else record.by = by;
+    return `修改完成者：${describeItem(collection, item)}${completerNote(names) || '（無人得分）'}`;
+  });
+}
+
+/**
+ * 登記玩家的 Lucky Dice 點數
+ * @param {string} player
+ * @param {number[]|null} rolls  3 個 1～6 的點數；null 代表清除
+ */
+export function setDice(player, rolls) {
+  if (!PLAYERS.includes(player)) throw new ValidationError('玩家不在名單中');
+  if (rolls !== null && (rolls.length !== DICE_ROLLS || !rolls.every(n => Number.isInteger(n) && n >= 1 && n <= 6))) {
+    throw new ValidationError(`請選好 ${DICE_ROLLS} 次擲骰的點數（1～6）`);
+  }
+  return commit(data => {
+    data.dice ??= {};
+    if (rolls === null) {
+      delete data.dice[player];
+      return `清除骰子成績：${player}`;
+    }
+    data.dice[player] = rolls;
+    return `骰子成績：${player} ${rolls.join('-')}`;
   });
 }
 

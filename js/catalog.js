@@ -11,6 +11,9 @@ export const CARRIERS = {
   小幫手: { badgeClass: 'bg-hinoki-600 text-cream-50' },
 };
 
+/** 玩家名單（打勾時選擇完成者、積分排行榜） */
+export const PLAYERS = ['J', '笨貓', '11', 'Rose', '慷', '岳', '咖咖', 'Amber'];
+
 /** Electronic Hunt 四大主題 */
 export const THEMES = {
   'Color Hunt': {
@@ -42,8 +45,24 @@ export const THEMES = {
 /** Electronic Hunt 關卡等級 → 基本分 */
 export const ELECTRONIC_LEVEL_POINTS = { 1: 1, 2: 3, 3: 5 };
 
-/** Electronic Hunt 有效回報順位加分（顯示用） */
-export const ELECTRONIC_RANK_BONUS = '第 1 位 +3 分、第 2 位 +2 分、第 3 位 +1 分';
+/** Electronic Hunt 有效回報順位加分：第 1、2、3 位依序加分，之後不加分 */
+export const ELECTRONIC_RANK_POINTS = [3, 2, 1];
+
+/** 順位加分說明文字（顯示用） */
+export const ELECTRONIC_RANK_BONUS = ELECTRONIC_RANK_POINTS
+  .map((points, i) => `第 ${i + 1} 位 +${points} 分`)
+  .join('、');
+
+/** Lucky Dice：每人擲 3 次，點數累加；三次同點再加分 */
+export const DICE_ROLLS = 3;
+export const DICE_TRIPLE_BONUS = 5;
+
+/** 骰子成績：rolls 為 3 個 1～6 的點數 */
+export function diceScore(rolls) {
+  const sum = rolls.reduce((a, b) => a + b, 0);
+  const isTriple = rolls.every(n => n === rolls[0]);
+  return { sum, isTriple, total: sum + (isTriple ? DICE_TRIPLE_BONUS : 0) };
+}
 
 /** 30 秒挑戰難度 */
 export const CHALLENGE_LEVELS = {
@@ -112,6 +131,51 @@ export const COLLECTIONS = {
     ],
   },
 };
+
+/** 會計分的題庫：打勾時需選擇完成者（道具清單不計分） */
+export const SCORED_COLLECTIONS = ['electronic', 'challenges', 'secrets'];
+
+/** Electronic Hunt 可依回報順序選擇多位完成者，其他題庫只有一位 */
+export const isMultiCompleter = collection => collection === 'electronic';
+
+/** 打勾紀錄中的完成者清單（依回報順序） */
+export function completersOf(record) {
+  if (!record?.by) return [];
+  return Array.isArray(record.by) ? record.by : [record.by];
+}
+
+/**
+ * 一筆打勾紀錄讓誰得到幾分
+ * - Electronic Hunt：每位有效回報者得關卡基本分，前 3 位另加順位加分
+ * - 其他題庫：完成者得該題分數
+ * @returns {{ name: string, points: number, note: string }[]}
+ */
+export function awardsOf(collection, item, record) {
+  const base = pointsOf(collection, item);
+  return completersOf(record).map((name, i) => {
+    if (!isMultiCompleter(collection)) return { name, points: base, note: '' };
+    const bonus = ELECTRONIC_RANK_POINTS[i] ?? 0;
+    return {
+      name,
+      points: base + bonus,
+      note: `第 ${i + 1} 位回報：基本 ${base}${bonus ? ` + 順位 ${bonus}` : ''}`,
+    };
+  });
+}
+
+/** 完成一個項目的基本分 */
+export function pointsOf(collection, item) {
+  switch (collection) {
+    case 'electronic':
+      return Number(item.points) || 0;
+    case 'challenges':
+      return CHALLENGE_LEVELS[item.diff]?.points ?? 0;
+    case 'secrets':
+      return SECRET_LEVELS[item.diff]?.points ?? 0;
+    default:
+      return 0;
+  }
+}
 
 /** 各題庫項目的顯示標籤（用於打勾紀錄、動態紀錄與匯出報告） */
 export function describeItem(collection, item) {

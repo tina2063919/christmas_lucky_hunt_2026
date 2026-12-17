@@ -137,6 +137,44 @@ body {
 .field-input:focus { outline: none; border-color: #1E3A2F; }
 textarea.field-input { min-height: 5rem; resize: vertical; line-height: 1.6; }
 
+/* 完成者選單：玩家名稱按鈕（aria-pressed 表示已選） */
+.completer-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.75rem;
+  background: #FCFBF8;
+  border: 2px solid rgba(166, 123, 91, 0.45);
+  color: #1E3A2F;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.completer-option:hover { border-color: #1E3A2F; }
+.completer-option.is-muted { font-size: 0.75rem; color: #6E442B; border-style: dashed; }
+.completer-option { position: relative; gap: 0.25rem; }
+.completer-option[aria-pressed="true"] { background: #1E3A2F; border-color: #1E3A2F; color: #FCFBF8; }
+.completer-option:focus-visible { outline: 2px solid #8C5A3C; outline-offset: 2px; }
+/* 多選時的回報順序 */
+.completer-order {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.45rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #8B2635;
+  color: #FCFBF8;
+  font-size: 0.7rem;
+  font-family: 'Playfair Display', serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
 /* ---------- 捲軸 ---------- */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: #F5EFE6; }

@@ -6,7 +6,7 @@
  */
 
 export const state = {
-  /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string}> } | null} */
+  /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, number[]> } | null} */
   shared: null,
   isEditor: false,
 
@@ -15,6 +15,8 @@ export const state = {
     filters: { props: 'ALL', electronic: 'ALL', challenges: 'ALL' },
     revealedSecrets: new Set(),
     allSecretsRevealed: false,
+    /** 尚未儲存的骰子點數（玩家 → 3 個點數字串），重新渲染時保留 */
+    diceDraft: {},
   },
 };
 
@@ -24,6 +26,10 @@ export function items(collection) {
 
 export function checkOf(itemId) {
   return state.shared?.checks[itemId] ?? null;
+}
+
+export function diceOf(player) {
+  return state.shared?.dice?.[player] ?? null;
 }
 
 export function findItem(collection, itemId) {

@@ -10,13 +10,16 @@
  * 因此重新渲染清單後不需要重新綁定事件。
  */
 
-import { COLLECTIONS, describeItem } from './catalog.js';
+import {
+  COLLECTIONS, SCORED_COLLECTIONS, ELECTRONIC_RANK_BONUS,
+  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter,
+} from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { getToken, clearToken, login, loadPublicData, loadRepoData } from './github.js';
 import * as dataOps from './data.js';
 import { state, items, checkOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askPassword, openEditor, openUnlock } from './modals.js';
+import { initModals, askConfirm, openEditor, openUnlock, openCompleter } from './modals.js';
 import { decryptToken } from './crypto.js';
 import { startTimer, pauseTimer, resetTimer, rollDice } from './tools.js';
 import { buildReport, downloadReport } from './report.js';
@@ -24,8 +27,12 @@ import { renderProps } from './views/props.js';
 import { renderElectronic, buildLineCopy } from './views/electronic.js';
 import { renderChallenges, initDrawSelect, showChallenge, drawRandomChallenge } from './views/challenges.js';
 import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.js';
+import { renderScoreboard } from './views/scoreboard.js';
+import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
 
-const TAB_IDS = ['props', 'electronic', 'challenges', 'secrets'];
+/** 有打勾清單的分頁（計入總進度） */
+const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
+const TAB_IDS = [...CHECKLIST_TABS, 'scoreboard'];
 
 // ==========================================
 // 渲染
@@ -35,7 +42,7 @@ function renderProgress() {
   let totalDone = 0;
   let totalAll = 0;
 
-  for (const collection of TAB_IDS) {
+  for (const collection of CHECKLIST_TABS) {
     const list = items(collection);
     const done = list.filter(item => checkOf(item.id)).length;
     totalDone += done;
@@ -78,15 +85,14 @@ function renderAll() {
   renderElectronic();
   renderChallenges();
   renderSecrets();
+  renderDiceScores();
+  renderScoreboard();
   renderProgress();
 }
 
 /** 切換訪客／主辦人模式的顯示（[data-edit-only] 由 CSS 控制） */
 function renderMode() {
   document.body.classList.toggle('is-editor', state.isEditor);
-  document.querySelectorAll('[data-password]').forEach(el => {
-    el.textContent = SITE_CONFIG.unlockPassword;
-  });
 }
 
 function setSaving(saving) {
@@ -136,8 +142,24 @@ async function saveWithToast(operation, successMessage) {
   }
 }
 
-function requirePassword(password) {
-  if (password !== SITE_CONFIG.unlockPassword) throw new Error('密碼錯誤，維持原狀態！');
+/** 完成者選單的計分說明 */
+function pointsText(collection, item) {
+  const base = pointsOf(collection, item);
+  return isMultiCompleter(collection)
+    ? `每位有效回報者得基本 ${base} 分，另加順位加分：${ELECTRONIC_RANK_BONUS}`
+    : `完成者可得 ${base} 分`;
+}
+
+/** 儲存後的提示：誰得了幾分 */
+function awardMessage(prefix, collection, item, names) {
+  if (names.length === 0) return `${prefix}（無人得分）`;
+  const awards = awardsOf(collection, item, { by: names });
+  return `${prefix}：${awards.map(a => `${a.name} +${a.points}`).join('、')} 分`;
+}
+
+function completerMeta(record) {
+  const names = completersOf(record);
+  return `原打勾時間：${record.timestamp}${names.length ? `｜完成者：${names.join('、')}` : ''}`;
 }
 
 function toggleCheck(collection, itemId) {
@@ -146,21 +168,81 @@ function toggleCheck(collection, itemId) {
   const record = checkOf(itemId);
 
   if (!record) {
-    saveWithToast(() => dataOps.checkItem(collection, itemId), '已打勾並儲存！');
+    if (!SCORED_COLLECTIONS.includes(collection)) {
+      saveWithToast(() => dataOps.checkItem(collection, itemId), '已打勾並儲存！');
+      return;
+    }
+    // 計分任務：先選擇完成者
+    openCompleter({
+      heading: '由誰完成？',
+      targetTitle: describeItem(collection, item),
+      pointsText: pointsText(collection, item),
+      multiple: isMultiCompleter(collection),
+      confirmLabel: '確認打勾',
+      onConfirm: names => save(
+        () => dataOps.checkItem(collection, itemId, names),
+        awardMessage('已打勾', collection, item, names),
+      ),
+    });
     return;
   }
 
-  askPassword({
-    subtitle: '取消已打勾的紀錄需輸入解鎖密碼',
-    targetLabel: '欲取消勾選項目：',
+  askConfirm({
+    heading: '確定要取消打勾嗎？',
+    targetLabel: '欲取消勾選項目（完成者與分數會一併清除）：',
     targetTitle: describeItem(collection, item),
-    targetMeta: `原打勾時間：${record.timestamp}`,
+    targetMeta: completerMeta(record),
     cancelLabel: '保留勾選',
     confirmLabel: '確認取消打勾',
-    onConfirm: password => {
-      requirePassword(password);
-      return save(() => dataOps.uncheckItem(collection, itemId), '已取消打勾並清除時間紀錄。', 'info');
-    },
+    onConfirm: () => save(() => dataOps.uncheckItem(collection, itemId), '已取消打勾並清除紀錄。', 'info'),
+  });
+}
+
+/** 修改已打勾項目的完成者（例如 Electronic Hunt 後續有人回報） */
+function editCompleters(collection, itemId) {
+  const item = findItem(collection, itemId);
+  const record = checkOf(itemId);
+  if (!item || !record) return;
+  openCompleter({
+    heading: '修改完成者',
+    targetTitle: describeItem(collection, item),
+    pointsText: pointsText(collection, item),
+    multiple: isMultiCompleter(collection),
+    selected: completersOf(record),
+    confirmLabel: '儲存完成者',
+    onConfirm: names => save(
+      () => dataOps.setCompleters(collection, itemId, names),
+      awardMessage('已更新完成者', collection, item, names),
+    ),
+  });
+}
+
+function saveDice(player) {
+  const rolls = readDiceDraft(player);
+  if (!rolls) {
+    showToast(`請先選好 ${player} 三次擲骰的點數`, 'error');
+    return;
+  }
+  saveWithToast(async () => {
+    const data = await dataOps.setDice(player, rolls);
+    clearDiceDraft(player);
+    return data;
+  }, `已儲存 ${player} 的骰子成績`);
+}
+
+function clearDice(player) {
+  askConfirm({
+    heading: '確定要清除骰子成績嗎？',
+    targetLabel: '玩家：',
+    targetTitle: player,
+    targetMeta: `目前點數：${(state.shared?.dice?.[player] ?? []).join('-')}`,
+    cancelLabel: '保留成績',
+    confirmLabel: '確認清除',
+    onConfirm: () => save(async () => {
+      const data = await dataOps.setDice(player, null);
+      clearDiceDraft(player);
+      return data;
+    }, `已清除 ${player} 的骰子成績`, 'info'),
   });
 }
 
@@ -188,16 +270,13 @@ function editItem(collection, itemId) {
 function deleteItem(collection, itemId) {
   const item = findItem(collection, itemId);
   if (!item) return;
-  askPassword({
-    subtitle: '刪除題目需輸入解鎖密碼',
-    targetLabel: '欲刪除項目（打勾紀錄將一併清除）：',
+  askConfirm({
+    heading: '確定要刪除這個項目嗎？',
+    targetLabel: '欲刪除項目（打勾紀錄與分數將一併清除）：',
     targetTitle: describeItem(collection, item),
     cancelLabel: '保留題目',
     confirmLabel: '確認刪除',
-    onConfirm: password => {
-      requirePassword(password);
-      return save(() => dataOps.deleteItem(collection, itemId), '已刪除項目', 'info');
-    },
+    onConfirm: () => save(() => dataOps.deleteItem(collection, itemId), '已刪除項目', 'info'),
   });
 }
 
@@ -258,6 +337,9 @@ const ACTIONS = {
   },
 
   'toggle-check': ({ collection, id }) => toggleCheck(collection, id),
+  'edit-completers': ({ collection, id }) => editCompleters(collection, id),
+  'save-dice': ({ player }) => saveDice(player),
+  'clear-dice': ({ player }) => clearDice(player),
   'create-item': ({ collection }) => createItem(collection),
   'edit-item': ({ collection, id }) => editItem(collection, id),
   'delete-item': ({ collection, id }) => deleteItem(collection, id),
@@ -290,11 +372,6 @@ const ACTIONS = {
       showToast('已複製電子任務卡文案，可直接貼上 LINE 群組！', 'success');
     }
   },
-  'copy-password': async () => {
-    if (await copyText(SITE_CONFIG.unlockPassword)) {
-      showToast(`已複製解鎖密碼：${SITE_CONFIG.unlockPassword}`, 'success');
-    }
-  },
   'export-report': async () => {
     const report = buildReport();
     downloadReport(report);
@@ -309,6 +386,13 @@ document.addEventListener('click', e => {
   if (!target) return;
   const handler = ACTIONS[target.dataset.action];
   if (handler) handler(target.dataset);
+});
+
+// 骰子點數下拉選單：記下尚未儲存的草稿，重新渲染時保留
+document.addEventListener('change', e => {
+  if (!e.target.matches('[data-dice-player]')) return;
+  updateDiceDraft(e.target);
+  renderDiceScores();
 });
 
 // ==========================================

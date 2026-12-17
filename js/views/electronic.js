@@ -69,7 +69,7 @@ function renderCard(card) {
       <!-- 底部操作：複製文案 & 發布打勾 -->
       <div class="mt-4 pt-3 border-t border-hinoki-500/25 flex items-end justify-between gap-2">
         <button data-action="copy-electronic" data-id="${escapeHtml(card.id)}"
-          class="px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+          class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl bg-cream-200 hover:bg-cream-300 text-forest-800 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
           <i class="fa-regular fa-copy text-hinoki-600"></i> 複製題目文案
         </button>
         ${checkButton(COLLECTION, card, { unchecked: '已發布/核定', checked: '已發布完成' })}
