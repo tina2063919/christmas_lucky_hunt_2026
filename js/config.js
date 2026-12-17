@@ -33,6 +33,9 @@ export const SITE_CONFIG = {
    */
   playerAccounts: [
     { name: '萊姆', passwordHash: 'dd745bd4519c28cc2132ecda8b8cc4b05abb98efa19aa808fad0304804c9a28c' },
+    { name: '岳', passwordHash: 'b5d8a55fb763ff8e61c885c836cbfdb97f9699b2eadac509be2a9c38b62f8857' },
+    { name: '慷', passwordHash: 'a6f766a88c0bb123f62b462bbd69d6b936b8649ddf6b3fa9738fe44fabe79422' },
+    { name: '笨貓', passwordHash: '9e0e458de2e150f0b66ee59c473a578a5d51554bd0dccf15e25a89a13c628850' },
   ],
 
   /** 訪客模式下自動重新讀取資料的間隔（毫秒） */
