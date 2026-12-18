@@ -38,6 +38,12 @@ export function initModals() {
   });
 }
 
+/** 彩蛋：玩家連點 Logo 五下 */
+export function openLogoEgg() {
+  const modal = document.getElementById('logo-egg-modal');
+  open(modal, modal.querySelector('[data-close]'));
+}
+
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);
 }

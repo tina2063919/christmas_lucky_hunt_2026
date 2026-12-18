@@ -20,7 +20,7 @@ import { getToken, clearToken, login, loadPublicData, loadRepoData } from './git
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askConfirm, openEditor, openLogin, openCompleter } from './modals.js';
+import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg } from './modals.js';
 import { initNotifications, takeNewMissions, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
@@ -425,6 +425,21 @@ function logout() {
   showLogin();
 }
 
+// 彩蛋：玩家在 1.5 秒內連點 Logo 五下
+let logoTaps = 0;
+let logoTapTimer = null;
+function tapLogo() {
+  if (!state.player) return;
+  clearTimeout(logoTapTimer);
+  logoTaps += 1;
+  if (logoTaps >= 5) {
+    logoTaps = 0;
+    openLogoEgg();
+    return;
+  }
+  logoTapTimer = setTimeout(() => { logoTaps = 0; }, 1500);
+}
+
 // ==========================================
 // 事件分派表：data-action → 處理函式
 // ==========================================
@@ -485,6 +500,7 @@ const ACTIONS = {
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
   logout,
+  'tap-logo': tapLogo,
   'enable-notify': enableNotifications,
 };
 
