@@ -32,13 +32,13 @@ export const SITE_CONFIG = {
    *     .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('')))
    */
   playerAccounts: [
-    { name: '萊姆', passwordHash: 'dd745bd4519c28cc2132ecda8b8cc4b05abb98efa19aa808fad0304804c9a28c' },
     { name: '岳', passwordHash: 'b5d8a55fb763ff8e61c885c836cbfdb97f9699b2eadac509be2a9c38b62f8857' },
     { name: '慷', passwordHash: 'a6f766a88c0bb123f62b462bbd69d6b936b8649ddf6b3fa9738fe44fabe79422' },
     { name: '咖咖', passwordHash: '0af7d7158becc6d02dc41536107090e77195cf90c556cadb37866528cc94e8a9' },
     { name: '笨貓', passwordHash: '9e0e458de2e150f0b66ee59c473a578a5d51554bd0dccf15e25a89a13c628850' },
     { name: 'Rose', passwordHash: '8428b6c06c97baf6afe872c270bb5ca0fb32b0522cfcd14710d56747d375f61d' },
     { name: '11', passwordHash: '9e337f285d52d6145ee7ed9f2fea1eddd59e07309b598f06a864785265b40186' },
+    { name: 'Amber', passwordHash: '36ab771eba23f49d7ae43af88c601f3de8fccb201250906a4085444ae765f2db' },
   ],
 
   /**
@@ -47,12 +47,12 @@ export const SITE_CONFIG = {
    * - message：以同一組密碼加密的訊息內容（格式同 encryptedToken），明文不出現在程式中
    */
   secretRoom: {
-    passwordHash: '5f99883da34c88384d42b8255ac7946e7749e351a95a580d6b1bf5c5934e258a',
+    passwordHash: 'dd745bd4519c28cc2132ecda8b8cc4b05abb98efa19aa808fad0304804c9a28c',
     message: {
       iterations: 300000,
-      salt: 'E6N8R8BXvq4buOdwQNxNkA==',
-      iv: 'z62gPJ6NJ8lbW7Xj',
-      data: 'bVT9SJ4npt5gM/FpgNsUiZOikPNr+b8FVQum+PEu2SKQg6iKNj53kyw2o9xn479OELOVokCkHaXFTAFHFEsIKhJ//aYGQPbU8WUWd77hR/IVe+/hskGSwVXRrH4hBheADJ1l0al4wUuwyJWUs4gHoVjiZhhYo1ppK1/QN3Ql2OWIHk9dKWRguIYO5obvtNLijtKfRUuDDMHYnYwBX+4q9+JWnHt5WlVVkavLAk2LfV/I4up6TM33fwQEyxwz1KpFx6PjTqAUjpCtP3G7IBI3HX1qi3t5YyGWVgMLYcuS6pewULAncAtwoi6+qfwoiHh8Jo2ZZgh2lz/J1xUvSSWd6X5Ie5NxuH8Ah9edLbyc/XlUD/6ALWdVGiixWbfd5fdMp4TDCze01EHCTudUkTuzkt4L9h+iU2XZP0/sVpR6kDGyT2uHq/qWKsyw40InOiy99QzHJcQXc4P8kyNZ5MOhpCajiT3gRHnJ8FV3XylmGQ8HngFyld6h16Xihi3RbnCTumNU2n6ox4iIKhivfr1W54BElQndE3eer4/i3B+bnnT4C5TkHbYMMmO1fjoqRv1Ppo2rcLhPnVBGRkonLHOS0S9dRir8',
+      salt: 'O7SwO8m7vGVnBZ8XLjB7bg==',
+      iv: 'NPHRLEIWKqXTgzZS',
+      data: '4FlRLhAC2zP7lCs2DCInW9BHQLPX9IU/DPk9wLGFMgiFSks6U0sYplIC/QR/K4hFqydccHYtyl/IE80cOUstbO88ATis8D0oQTWjZSYCmMo6MtmyTE6PfXCdNr37zOTd0BSY1MY8tyVjRoySUtl4P5cJS4soeVBFHy3/xcFlL7KtmqWibJ+aUd+o3ZWazWPl6BBEgWeuSjARfGcbNbHgohTZE93CDzAokCe5PKIH9qZMpP6ogkr1W+UPzy7X1vypTvA6usdsPx848OCsknb/MPw1le8/XcAEfesEAcBObXKyoAtNXS81AOogiHZG1yBcTu69o1ZmoE4AFfmL2Q54qF7PlMGToTijxH0sUBw4XrcXAFUu/QftJMu6PSMfBHvNMdicsBssP2OPs74S7LEKGOD+UDtz0Ruk9Ka7Db3ZasNuOx4hyKWxWXlHEdh4ojtSKNwBblkGda69CssqmcaCb+yPX1AiEAiOjPqJFFSj429qA0XRw16EUz3aAww2j0GnkAzuPQ2L5KKAzdu5lChI1dXI5yXi6LTckGhHZKqBsyenB7gi7I/8YPXXXt3w86RA8MhO6s9DCAjd21+jptvIlw5/vbTu',
     },
   },
 
