@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/17 23:13:01",
+  "updatedAt": "2026/12/18 13:22:07",
   "collections": {
     "props": [
       {
@@ -40,12 +40,12 @@
       },
       {
         "id": "prop-5",
+        "name": "秘密任務卡",
         "game": "Secret Mission 秘密任務",
-        "name": "秘密任務卡 ＋ 牛皮紙小信封（一人一封＋備用）",
+        "carrier": "主辦人",
         "qty": "14 份",
         "deadline": "2026/12/17 前封裝",
-        "carrier": "主辦人",
-        "note": "信封貼上「TOP SECRET｜聖誕密令」封口貼紙，防提前曝光"
+        "note": "已有電子版"
       },
       {
         "id": "prop-6",
