@@ -213,6 +213,7 @@ button:disabled { opacity: 0.6; cursor: wait; }
 body:not(.is-secret) [data-secret-only] { display: none !important; }
 body.is-secret [data-player-hide],
 body.is-secret main > nav,
+body.is-secret main > footer,
 body.is-secret main > section:not(#secret-room) { display: none !important; }
 
 /* 打字中閃爍的游標，打完後停住 */

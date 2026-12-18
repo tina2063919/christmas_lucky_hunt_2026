@@ -38,11 +38,17 @@ export function initModals() {
   });
 }
 
-/** 彩蛋：玩家連點 Logo 五下 */
-export function openLogoEgg() {
-  const modal = document.getElementById('logo-egg-modal');
+/** 只有一句話和確認按鈕的提示視窗（彩蛋用） */
+function openNotice(id) {
+  const modal = document.getElementById(id);
   open(modal, modal.querySelector('[data-close]'));
 }
+
+/** 彩蛋：玩家連點 Logo 五下 */
+export const openLogoEgg = () => openNotice('logo-egg-modal');
+
+/** 點擊頁尾小字 */
+export const openFooterHint = () => openNotice('footer-hint-modal');
 
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);

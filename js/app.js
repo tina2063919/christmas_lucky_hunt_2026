@@ -20,7 +20,7 @@ import { getToken, clearToken, login, loadPublicData, loadRepoData } from './git
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg } from './modals.js';
+import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint } from './modals.js';
 import { initNotifications, takeNewMissions, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
@@ -501,6 +501,7 @@ const ACTIONS = {
   },
   logout,
   'tap-logo': tapLogo,
+  'footer-hint': openFooterHint,
   'enable-notify': enableNotifications,
 };
 
