@@ -14,7 +14,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261221-3"></script>
+  <script src="js/tailwind.config.js?v=20261221-4"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,39 +25,40 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261221-3 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261221-4 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261221-3" />
+  <link rel="stylesheet" href="css/style.css?v=20261221-4" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261221-3",
-      "./js/catalog.js": "./js/catalog.js?v=20261221-3",
-      "./js/components.js": "./js/components.js?v=20261221-3",
-      "./js/config.js": "./js/config.js?v=20261221-3",
-      "./js/crypto.js": "./js/crypto.js?v=20261221-3",
-      "./js/data.js": "./js/data.js?v=20261221-3",
-      "./js/github.js": "./js/github.js?v=20261221-3",
-      "./js/modals.js": "./js/modals.js?v=20261221-3",
-      "./js/notify.js": "./js/notify.js?v=20261221-3",
-      "./js/player.js": "./js/player.js?v=20261221-3",
-      "./js/secret.js": "./js/secret.js?v=20261221-3",
-      "./js/report.js": "./js/report.js?v=20261221-3",
-      "./js/state.js": "./js/state.js?v=20261221-3",
-      "./js/tools.js": "./js/tools.js?v=20261221-3",
-      "./js/utils.js": "./js/utils.js?v=20261221-3",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261221-3",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261221-3",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261221-3",
-      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261221-3",
-      "./js/views/props.js": "./js/views/props.js?v=20261221-3",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261221-3",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261221-3",
-      "./js/views/kuji.js": "./js/views/kuji.js?v=20261221-3",
-      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261221-3",
-      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261221-3"
+      "./js/app.js": "./js/app.js?v=20261221-4",
+      "./js/catalog.js": "./js/catalog.js?v=20261221-4",
+      "./js/components.js": "./js/components.js?v=20261221-4",
+      "./js/config.js": "./js/config.js?v=20261221-4",
+      "./js/crypto.js": "./js/crypto.js?v=20261221-4",
+      "./js/data.js": "./js/data.js?v=20261221-4",
+      "./js/github.js": "./js/github.js?v=20261221-4",
+      "./js/modals.js": "./js/modals.js?v=20261221-4",
+      "./js/notify.js": "./js/notify.js?v=20261221-4",
+      "./js/player.js": "./js/player.js?v=20261221-4",
+      "./js/secret.js": "./js/secret.js?v=20261221-4",
+      "./js/report.js": "./js/report.js?v=20261221-4",
+      "./js/state.js": "./js/state.js?v=20261221-4",
+      "./js/tools.js": "./js/tools.js?v=20261221-4",
+      "./js/utils.js": "./js/utils.js?v=20261221-4",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261221-4",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261221-4",
+      "./js/views/adjust.js": "./js/views/adjust.js?v=20261221-4",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261221-4",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261221-4",
+      "./js/views/props.js": "./js/views/props.js?v=20261221-4",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261221-4",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261221-4",
+      "./js/views/kuji.js": "./js/views/kuji.js?v=20261221-4",
+      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261221-4",
+      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261221-4"
     }
   }
   </script>
@@ -179,7 +180,7 @@
     </nav>
 
     <!-- 分頁導覽列：主辦人（依用途分兩組，按鈕精簡為一行標題＋進度） -->
-    <nav data-player-hide class="grid grid-cols-1 lg:grid-cols-7 gap-x-2.5 gap-y-3 mb-6" role="tablist">
+    <nav data-player-hide class="grid grid-cols-1 lg:grid-cols-8 gap-x-2.5 gap-y-3 mb-6" role="tablist">
       <div class="lg:col-span-5">
         <div class="text-[11px] font-display font-bold uppercase tracking-wider text-hinoki-700 mb-1.5 flex items-center gap-1.5">
           <i class="fa-solid fa-compass"></i> MISSIONS ｜ 活動任務
@@ -207,14 +208,18 @@
           </button>
         </div>
       </div>
-      <div class="lg:col-span-2">
+      <div class="lg:col-span-3">
         <div class="text-[11px] font-display font-bold uppercase tracking-wider text-hinoki-700 mb-1.5 flex items-center gap-1.5">
           <i class="fa-solid fa-trophy"></i> RESULTS ｜ 成績與獎品
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-3 gap-2">
           <button data-action="switch-tab" data-tab="scoreboard" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
             <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-trophy text-berry-700"></i> 排行榜</span>
             <span data-badge="scoreboard" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0 分</span>
+          </button>
+          <button data-action="switch-tab" data-tab="adjust" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-sliders text-hinoki-600"></i> 分數調配</span>
+            <span data-badge="adjust" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">未調整</span>
           </button>
           <button data-action="switch-tab" data-tab="kuji" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
             <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-ticket text-berry-700"></i> 一番賞</span>
@@ -426,6 +431,24 @@
           </div>
           <div id="dice-scores" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁：分數調配（主辦人）
+         ========================================== -->
+    <section id="tab-adjust" class="tab-panel hidden space-y-5">
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4 pb-3 border-b border-hinoki-500/30">
+          <div class="space-y-1.5">
+            <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">SCORE ADJUST</div>
+            <h3 class="font-serifTC text-xl font-bold text-forest-800">分數調配</h3>
+            <p class="text-xs sm:text-sm text-forest-700">
+              輸入分數後按「加分」或「扣分」（也可以直接輸入負數再按 Enter），會計入積分排行榜。每一筆都會留下紀錄，給錯了可以按 <i class="fa-solid fa-trash-can text-hinoki-600"></i> 刪除。
+            </p>
+          </div>
+        </div>
+        <div id="adjust-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
 

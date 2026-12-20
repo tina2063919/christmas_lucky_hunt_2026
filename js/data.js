@@ -8,7 +8,7 @@
  * 修改依序排隊執行，連續點擊也不會互相衝突。
  */
 
-import { COLLECTIONS, PLAYERS, DICE_ROLLS, KUJI_MAX_DRAWS, describeItem, isMultiCompleter } from './catalog.js';
+import { COLLECTIONS, PLAYERS, DICE_ROLLS, KUJI_MAX_DRAWS, ADJUST_LIMIT, ADJUST_REASON_MAX, describeItem, isMultiCompleter } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { loadRepoData, saveRepoData } from './github.js';
 
@@ -194,6 +194,39 @@ export function setDice(player, rolls) {
     }
     data.dice[player] = rolls;
     return `骰子成績：${player} ${rolls.join('-')}`;
+  });
+}
+
+/**
+ * 分數調配：給玩家額外加分（正數）或扣分（負數）
+ * @param {string} player
+ * @param {number} points  非 0 的整數
+ * @param {string} [reason]  備註（可空白）
+ */
+export function addAdjustment(player, points, reason = '') {
+  if (!PLAYERS.includes(player)) throw new ValidationError('玩家不在名單中');
+  if (!Number.isInteger(points) || points === 0 || Math.abs(points) > ADJUST_LIMIT) {
+    throw new ValidationError(`請輸入 1～${ADJUST_LIMIT} 的整數分數`);
+  }
+  const note = String(reason).trim();
+  if (note.length > ADJUST_REASON_MAX) throw new ValidationError(`備註最多 ${ADJUST_REASON_MAX} 字`);
+  const entry = { id: `adj-${crypto.randomUUID().slice(0, 8)}`, points, reason: note, timestamp: formatTimestamp() };
+  return commit(data => {
+    data.adjustments ??= {};
+    (data.adjustments[player] ??= []).push(entry);
+    return `分數調配：${player} ${points > 0 ? '+' : ''}${points} 分${note ? `（${note}）` : ''}`;
+  });
+}
+
+/** 刪除一筆分數調配紀錄 */
+export function deleteAdjustment(player, entryId) {
+  return commit(data => {
+    const list = data.adjustments?.[player] ?? [];
+    const entry = list.find(e => e.id === entryId);
+    if (!entry) throw new ValidationError('找不到這筆紀錄，可能已在其他裝置刪除');
+    data.adjustments[player] = list.filter(e => e.id !== entryId);
+    if (!data.adjustments[player].length) delete data.adjustments[player];
+    return `刪除分數調配：${player} ${entry.points > 0 ? '+' : ''}${entry.points} 分`;
   });
 }
 

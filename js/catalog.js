@@ -55,6 +55,12 @@ export const ELECTRONIC_RANK_BONUS = ELECTRONIC_RANK_POINTS
 
 /** Lucky Dice：每人擲 3 次，點數累加；三次同點再加分 */
 export const DICE_ROLLS = 3;
+
+/** 分數調配：單筆加分／扣分的上限（絕對值） */
+export const ADJUST_LIMIT = 999;
+
+/** 分數調配：備註字數上限 */
+export const ADJUST_REASON_MAX = 40;
 export const DICE_TRIPLE_BONUS = 5;
 
 /** 骰子成績：rolls 為 3 個 1～6 的點數 */

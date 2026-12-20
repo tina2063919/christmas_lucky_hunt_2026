@@ -34,13 +34,14 @@ import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.j
 import { renderScoreboard } from './views/scoreboard.js';
 import { renderMyTasks } from './views/mytasks.js';
 import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
+import { renderAdjust, readAdjustInput, setAdjustInput } from './views/adjust.js';
 import { openKujiTicket, initKujiTear } from './views/kuji.js';
 import { renderKujiAdmin } from './views/kujiadmin.js';
 import { renderMyPrizes, prizesOf } from './views/myprizes.js';
 
 /** 有打勾清單的分頁（計入總進度） */
 const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
-const TAB_IDS = [...CHECKLIST_TABS, 'dice', 'scoreboard', 'kuji', 'mytasks', 'myprizes'];
+const TAB_IDS = [...CHECKLIST_TABS, 'dice', 'scoreboard', 'adjust', 'kuji', 'mytasks', 'myprizes'];
 /** 玩家模式（只可預覽）可看的分頁 */
 const PLAYER_TABS = ['mytasks', 'myprizes', 'scoreboard'];
 /** 只有玩家看得到的分頁（主辦人不顯示） */
@@ -103,6 +104,7 @@ function renderAll() {
   renderSecrets();
   renderDiceScores();
   renderScoreboard();
+  renderAdjust();
   renderMyTasks();
   renderKujiAdmin();
   renderMyPrizes();
@@ -368,6 +370,38 @@ function clearDice(player) {
   });
 }
 
+/** 分數調配：sign 1 = 加分、-1 = 扣分 */
+async function addAdjustment(player, sign) {
+  const input = readAdjustInput(player, sign);
+  if (!input) {
+    showToast(`請先輸入要給 ${player} ${sign > 0 ? '加' : '扣'}幾分`, 'error');
+    return;
+  }
+  // 先清空輸入欄，避免儲存後重新渲染時又被填回去；失敗再還原
+  setAdjustInput(player);
+  const verb = input.points > 0 ? `加 ${input.points}` : `扣 ${-input.points}`;
+  try {
+    await save(() => dataOps.addAdjustment(player, input.points, input.reason), `已給 ${player} ${verb} 分`);
+  } catch (err) {
+    setAdjustInput(player, { points: String(Math.abs(input.points)), reason: input.reason });
+    showToast(err.message, 'error');
+  }
+}
+
+function deleteAdjustment(player, entryId) {
+  const entry = (state.shared?.adjustments?.[player] ?? []).find(e => e.id === entryId);
+  if (!entry) return;
+  askConfirm({
+    heading: '確定要刪除這筆分數調配嗎？',
+    targetLabel: '玩家：',
+    targetTitle: `${player}　${entry.points > 0 ? '+' : ''}${entry.points} 分`,
+    targetMeta: `${entry.reason ? `備註：${entry.reason}｜` : ''}時間：${entry.timestamp}`,
+    cancelLabel: '保留',
+    confirmLabel: '確認刪除',
+    onConfirm: () => save(() => dataOps.deleteAdjustment(player, entryId), `已刪除 ${player} 的這筆調整`, 'info'),
+  });
+}
+
 function createItem(collection) {
   openEditor({
     collection,
@@ -617,6 +651,8 @@ const ACTIONS = {
   'unissue-item': ({ collection, id }) => unissueItem(collection, id),
   'save-dice': ({ player }) => saveDice(player),
   'clear-dice': ({ player }) => clearDice(player),
+  'adjust-add': ({ player, sign }) => addAdjustment(player, Number(sign)),
+  'adjust-delete': ({ player, id }) => deleteAdjustment(player, id),
   'create-item': ({ collection }) => createItem(collection),
   'edit-item': ({ collection, id }) => editItem(collection, id),
   'delete-item': ({ collection, id }) => deleteItem(collection, id),
@@ -684,6 +720,16 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   if (!e.target.matches('[data-kuji-quota]')) return;
   setKujiQuota(e.target.dataset.kujiQuota, Number(e.target.value));
+});
+
+// 分數調配：在輸入欄按 Enter 直接送出（輸入負數就是扣分）
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const player = e.target.dataset?.adjustPoints ?? e.target.dataset?.adjustReason;
+  if (!player) return;
+  e.preventDefault();
+  const points = document.querySelector(`[data-adjust-points="${CSS.escape(player)}"]`);
+  addAdjustment(player, Number(points?.value) < 0 ? -1 : 1);
 });
 
 // 骰子點數下拉選單：記下尚未儲存的草稿，重新渲染時保留

@@ -10,7 +10,11 @@ const CATEGORIES = {
   challenges: { label: '30秒挑戰', icon: 'fa-stopwatch' },
   secrets: { label: '秘密任務', icon: 'fa-envelope-open-text' },
   dice: { label: '骰子', icon: 'fa-dice' },
+  adjust: { label: '分數調配', icon: 'fa-sliders' },
 };
+
+/** 帶正負號的分數 */
+export const signed = n => (n > 0 ? `+${n}` : `${n}`);
 
 const RANK_STYLES = [
   'bg-berry-700 text-cream-50',
@@ -67,6 +71,17 @@ export function computeScores() {
     });
   }
 
+  for (const [name, entries] of Object.entries(state.shared?.adjustments ?? {})) {
+    for (const entry of entries) {
+      award(name, 'adjust', {
+        label: entry.points > 0 ? '主辦人加分' : '主辦人扣分',
+        note: entry.reason,
+        points: entry.points,
+        timestamp: entry.timestamp,
+      });
+    }
+  }
+
   const players = [...table.values()].sort((a, b) => b.total - a.total);
   // 同分同名次（1, 2, 2, 4…）
   players.forEach((player, i) => {
@@ -84,12 +99,13 @@ function taskLabel(player, task) {
 
 function renderRow(player, maxTotal, opened) {
   const rankClass = RANK_STYLES[player.rank - 1] ?? 'bg-cream-200 text-forest-800 border border-hinoki-500/40';
-  const pct = maxTotal > 0 ? Math.round((player.total / maxTotal) * 100) : 0;
+  const pct = maxTotal > 0 ? Math.max(0, Math.round((player.total / maxTotal) * 100)) : 0;
 
-  const breakdown = Object.entries(CATEGORIES).map(([key, { label, icon }]) => `
+  // 分數調配只在有調整時顯示
+  const breakdown = Object.entries(CATEGORIES).filter(([key]) => key !== 'adjust' || player.byCategory[key] !== 0).map(([key, { label, icon }]) => `
     <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded bg-cream-200 text-forest-800">
       <i class="fa-solid ${icon} text-hinoki-600"></i>
-      ${label} ${player.byCategory[key]}
+      ${label} ${key === 'adjust' ? signed(player.byCategory[key]) : player.byCategory[key]}
     </span>`).join('');
 
   const tasks = player.tasks.length ? `
@@ -101,7 +117,7 @@ function renderRow(player, maxTotal, opened) {
         ${player.tasks.map(t => `
           <li class="flex items-center justify-between gap-2 border-b border-dashed border-hinoki-500/25 pb-1">
             <span>${escapeHtml(taskLabel(player, t))}${t.note ? `<span class="text-hinoki-700 ml-1">${escapeHtml(t.note)}</span>` : ''}</span>
-            <span class="shrink-0 font-display font-bold text-forest-900">+${t.points}</span>
+            <span class="shrink-0 font-display font-bold ${t.points < 0 ? 'text-berry-700' : 'text-forest-900'}">${signed(t.points)}</span>
           </li>`).join('')}
       </ul>
     </details>` : '<div class="mt-2 text-xs text-hinoki-700">尚未得分</div>';

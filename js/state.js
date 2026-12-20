@@ -79,6 +79,16 @@ export function issueOf(itemId) {
   return state.shared?.issues?.[itemId] ?? null;
 }
 
+/** 分數調配紀錄（依時間先後） */
+export function adjustmentsOf(player) {
+  return state.shared?.adjustments?.[player] ?? [];
+}
+
+/** 分數調配合計 */
+export function adjustmentTotal(player) {
+  return adjustmentsOf(player).reduce((sum, e) => sum + e.points, 0);
+}
+
 export function diceOf(player) {
   return state.shared?.dice?.[player] ?? null;
 }
