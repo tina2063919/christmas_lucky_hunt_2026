@@ -288,12 +288,8 @@ body.is-pixel .secret-message { color: #f4f4f4; font-size: 1.05rem; line-height:
 body.is-pixel .secret-caret { color: #ffcd75; }
 
 /* ---------- 一番賞（PART 06／07、我的獎品） ---------- */
-/* 玩家模式有三個分頁：手機兩欄（排行榜獨占一列），平板以上三欄 */
-body.is-player .tab-btn[data-tab="scoreboard"] { grid-column: 1 / -1; }
-@media (min-width: 640px) {
-  body.is-player nav[role="tablist"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  body.is-player .tab-btn[data-tab="scoreboard"] { grid-column: auto; }
-}
+/* 玩家模式有三個分頁：一大兩小（我的任務獨占一列，我的獎品與排行榜並排） */
+body.is-player .tab-btn[data-tab="mytasks"] { grid-column: 1 / -1; }
 
 /* 「輪到誰抽」按鈕（深綠控制台上，選中改用莓果紅） */
 .kuji-drawer[aria-pressed="true"] { background: #8B2635; border-color: #F9F6F0; color: #FCFBF8; }
