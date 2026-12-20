@@ -19,9 +19,9 @@ export const SITE_CONFIG = {
    */
   encryptedToken: {
     iterations: 1000000,
-    salt: 'rtYVTYqpH/bya0TvgBI0Qg==',
-    iv: 'zlB2hxIfMabq6VOb',
-    data: 'f0zTSB0OQFxYlRcmd5per2LHocV6EWuZBhKf6SIQVLmpW1+Rsvb69EphDIl2fTaLGmJoRJvJbHKiczIIB1KIadE8I8CGk9oe/X2mEo/2Tl+Z59/kSG4Jz3vFVYCNs3sQov94kQU2MUw+JUiROg==',
+    salt: 'u9Uk+ZGo8oN1cyNaVXaHmw==',
+    iv: '4IxGvpKuZVzg/0kX',
+    data: 'pSL4ZeYmkkuc81Te+OEVQcHPT/eLUzNvJLozdoVrWLQh6uyAZPzI2H2B5Cp0QGW1WG3wYevghBosrHUUpMbhyR9HN4p5qJJjeCL4sLHbLBDk7k0bETcYw4LP/cIbEAMjqOcm3wINbOLrSnfkdw==',
   },
 
   /**
