@@ -120,8 +120,6 @@ function renderMode() {
   document.body.classList.toggle('is-player', Boolean(state.player));
   document.getElementById('kang-egg').classList.toggle('hidden', state.player !== '慷');
   document.getElementById('yue-egg').classList.toggle('hidden', state.player !== '岳');
-  document.getElementById('rose-egg').classList.toggle('hidden', state.player !== 'Rose');
-  document.getElementById('hunt-badge').classList.toggle('hidden', state.player === 'Rose');
   document.querySelectorAll('[data-player-name]').forEach(el => {
     el.textContent = state.player ?? '';
   });

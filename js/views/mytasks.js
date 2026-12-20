@@ -105,7 +105,26 @@ function renderSecretCard(item, player) {
     </div>`;
 }
 
-function renderElectronicCard(card, player) {
+// 彩蛋：玩家 Rose 的電子任務卡中，隨機一張的主題圖示換成蘋果（記在這台裝置，重新整理也不會換位置）
+const EGG_PLAYER = 'Rose';
+const EGG_STORAGE_KEY = 'xmas_lucky_hunt_2026_rose_apple';
+
+function appleCardId(player, cards) {
+  if (player !== EGG_PLAYER || !cards.length) return null;
+  let id = null;
+  try { id = localStorage.getItem(EGG_STORAGE_KEY); } catch { /* 無痕模式 */ }
+  if (!cards.some(card => card.id === id)) {
+    id = cards[Math.floor(Math.random() * cards.length)].id;
+    try { localStorage.setItem(EGG_STORAGE_KEY, id); } catch { /* 無痕模式 */ }
+  }
+  return id;
+}
+
+/** 蘋果圖示（Font Awesome，Android / iOS 顯示相同），點擊跳出彩蛋 */
+const APPLE_ICON = `<button type="button" data-action="rose-egg" aria-label="蘋果"
+  class="-m-1 p-1 leading-none hover:scale-125 active:scale-95 transition"><i class="fa-solid fa-apple-whole"></i></button>`;
+
+function renderElectronicCard(card, player, apple = false) {
   const theme = THEMES[card.theme] ?? FALLBACK_THEME;
   const record = checkOf(card.id);
   const mine = awardsOf('electronic', card, record).find(a => a.name === player);
@@ -116,7 +135,7 @@ function renderElectronicCard(card, player) {
       <div>
         <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hinoki-500/30">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${theme.accentClass} text-cream-50 text-xs font-bold">
-            <i class="fa-solid ${theme.icon}"></i> ${escapeHtml(card.theme)}
+            ${apple ? APPLE_ICON : `<i class="fa-solid ${theme.icon}"></i>`} ${escapeHtml(card.theme)}
           </span>
           <span class="font-display font-bold text-xs px-2.5 py-0.5 rounded-full bg-cream-200 text-forest-900 border border-hinoki-500/40">
             LEVEL ${card.level} ｜ ${card.points} PTS
@@ -151,7 +170,8 @@ export function renderMyTasks() {
     : emptyState('目前還沒有收到秘密任務。');
 
   const cards = items('electronic');
+  const appleId = appleCardId(player, cards);
   document.getElementById('mytasks-electronic').innerHTML = cards.length
-    ? cards.map(card => renderElectronicCard(card, player)).join('')
+    ? cards.map(card => renderElectronicCard(card, player, card.id === appleId)).join('')
     : emptyState('目前還沒有電子任務。');
 }

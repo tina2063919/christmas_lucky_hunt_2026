@@ -59,7 +59,7 @@ export const openKangEgg = () => openNotice('kang-egg-modal');
 /** 彩蛋：玩家岳「我的秘密任務」右上角的小鑽石 */
 export const openYueEgg = () => openNotice('yue-egg-modal');
 
-/** 彩蛋：玩家 Rose 頁首的蘋果 */
+/** 彩蛋：玩家 Rose 我的任務中，隨機一張電子任務卡的蘋果圖示 */
 export const openRoseEgg = () => openNotice('rose-egg-modal');
 
 function field(modal, name) {
