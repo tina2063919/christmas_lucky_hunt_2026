@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 13:59:01",
+  "updatedAt": "2026/12/20 14:04:43",
   "collections": {
     "props": [
       {
@@ -522,7 +522,12 @@
       "kuji-69e3bb42",
       "kuji-e5a8a069"
     ],
-    "draws": {},
+    "draws": {
+      "kuji-62463414": {
+        "timestamp": "2026/12/20 14:04:42",
+        "by": "岳"
+      }
+    },
     "awards": {},
     "quota": {
       "慷": 1,
