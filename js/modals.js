@@ -65,7 +65,7 @@ export const openRoseEgg = () => openNotice('rose-egg-modal');
 /** 彩蛋：玩家笨貓「我的任務」分頁按鈕上的魔術師圖示 */
 export const openCatEgg = () => openNotice('cat-egg-modal');
 
-/** 彩蛋：玩家咖咖名字旁的小蜜蜂 */
+/** 彩蛋：玩家咖咖「開啟手機通知」按鈕上的小蜜蜂 */
 export const openBeeEgg = () => openNotice('bee-egg-modal');
 
 function field(modal, name) {

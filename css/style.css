@@ -385,7 +385,7 @@ body.is-player .tab-btn[data-tab="mytasks"] { grid-column: 1 / -1; }
   animation: kuji-confetti-fall var(--dur, 2.8s) linear forwards;
 }
 
-/* 彩蛋：玩家咖咖名字旁的小蜜蜂（輕輕上下飄） */
+/* 彩蛋：玩家咖咖開啟通知按鈕上的小蜜蜂（輕輕上下飄） */
 .bee-egg { animation: bee-hover 2.4s ease-in-out infinite; }
 .bee-egg:hover { animation-play-state: paused; }
 @keyframes bee-hover {

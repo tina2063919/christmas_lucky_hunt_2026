@@ -20,11 +20,15 @@ function statusBadge(done, text) {
 }
 
 /** 通知狀態與開啟按鈕 */
-function notifyPanel() {
+function notifyPanel(player) {
   const status = notifyStatus();
+  // 咖咖：「開啟手機通知」按鈕的鈴鐺換成蜜蜂；按鈕不在時（已開啟／封鎖…），改換左邊的圖示，蜜蜂一直都在
+  const bee = player === BEE_PLAYER;
+  const buttonBee = bee && status === 'default';
+  const statusIcon = icon => (bee && !buttonBee ? BEE_ICON : `<i class="fa-solid ${icon} text-hinoki-400"></i>`);
   const box = (icon, text, extra = '') => `
     <div class="mt-4 pt-3 border-t border-cream-100/15 flex flex-wrap items-center justify-between gap-2 text-xs text-cream-200">
-      <span class="flex items-center gap-1.5"><i class="fa-solid ${icon} text-hinoki-400"></i> ${text}</span>
+      <span class="flex items-center gap-1.5">${statusIcon(icon)} ${text}</span>
       ${extra}
     </div>`;
 
@@ -34,7 +38,7 @@ function notifyPanel() {
     case 'default':
       return box('fa-bell-slash', '開啟通知，收到新的秘密任務時就會提醒你', `
         <button data-action="enable-notify" class="px-3 py-1.5 rounded-lg bg-hinoki-500 hover:bg-hinoki-400 text-forest-900 font-bold transition active:scale-95">
-          <i class="fa-solid fa-bell"></i> 開啟手機通知
+          ${buttonBee ? BEE_ICON : '<i class="fa-solid fa-bell"></i>'} 開啟手機通知
         </button>`);
     case 'denied':
       return box('fa-bell-slash', '通知已被封鎖，請到瀏覽器的網站設定中允許通知');
@@ -45,11 +49,12 @@ function notifyPanel() {
   }
 }
 
-// 彩蛋：玩家咖咖名字旁的小蜜蜂（自己畫的 SVG，Android / iOS 顯示相同）
+// 彩蛋：玩家咖咖「開啟手機通知」的鈴鐺換成小蜜蜂（自己畫的 SVG，Android / iOS 顯示相同）
+// 點蜜蜂只跳彈窗（事件分派找最內層的 data-action），點按鈕其他地方照常開啟通知
 const BEE_PLAYER = '咖咖';
 const BEE_ICON = `
-  <button type="button" data-action="bee-egg" aria-label="蜜蜂" class="bee-egg inline-flex align-middle ml-1.5 -my-1 p-1">
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+  <span data-action="bee-egg" role="button" aria-label="蜜蜂" class="bee-egg inline-flex align-middle -m-1 p-1 cursor-pointer">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
       <defs><clipPath id="bee-body"><ellipse cx="12.5" cy="15" rx="7" ry="5"/></clipPath></defs>
       <ellipse cx="10" cy="8.5" rx="3.2" ry="4.6" transform="rotate(-28 10 8.5)" fill="#FCFBF8" fill-opacity=".85" stroke="#C9A27E" stroke-width=".6"/>
       <ellipse cx="14.5" cy="8" rx="3.2" ry="4.6" transform="rotate(24 14.5 8)" fill="#FCFBF8" fill-opacity=".85" stroke="#C9A27E" stroke-width=".6"/>
@@ -63,7 +68,7 @@ const BEE_ICON = `
       <circle cx="4.7" cy="13.7" r=".75" fill="#FCFBF8"/>
       <path d="M5 11.8 Q4 9.5 2.6 9.2 M6.4 11.6 Q6.6 9.2 5.6 8.3" stroke="#142820" stroke-width=".7" fill="none" stroke-linecap="round"/>
     </svg>
-  </button>`;
+  </span>`;
 
 function renderSummary(player) {
   const me = computeScores().players.find(p => p.name === player);
@@ -73,7 +78,7 @@ function renderSummary(player) {
     <div class="flex items-center justify-between gap-4">
       <div>
         <div class="text-xs font-display tracking-widest text-hinoki-400 uppercase">EXPLORER</div>
-        <div class="font-serifTC font-bold text-2xl text-cream-50 mt-0.5">${escapeHtml(player)}${player === BEE_PLAYER ? BEE_ICON : ''}</div>
+        <div class="font-serifTC font-bold text-2xl text-cream-50 mt-0.5">${escapeHtml(player)}</div>
         <div class="text-xs text-cream-300 mt-1">目前排名：第 <strong class="text-cream-50">${me?.rank ?? '—'}</strong> 名</div>
       </div>
       <div class="text-right">
@@ -81,7 +86,7 @@ function renderSummary(player) {
         <div class="font-display font-bold text-5xl text-cream-50 leading-none mt-1">${total}<span class="text-base text-cream-300 ml-1">分</span></div>
       </div>
     </div>
-    ${notifyPanel()}`;
+    ${notifyPanel(player)}`;
 }
 
 function renderSecretCard(item, player) {
