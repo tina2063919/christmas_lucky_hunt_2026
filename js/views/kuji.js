@@ -5,7 +5,7 @@
  * 開獎結果存回 data/db.json；抽出的獎品由主辦人在「獎品分發」分發給玩家帳號。
  */
 
-import { PLAYERS, KUJI_TIERS, kujiBaseDraws } from '../catalog.js';
+import { PLAYERS, KUJI_TIERS } from '../catalog.js';
 import { escapeHtml, showToast } from '../utils.js';
 import { state, kuji, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from '../state.js';
 import { openModal, closeModal } from '../modals.js';
@@ -27,12 +27,12 @@ export function tierBadge(tier, sizeClass = 'text-[11px] px-2 py-0.5') {
 // ==========================================
 
 /**
- * 每位玩家的抽獎資格：依積分排行榜名次決定基本抽數，加上主辦人調整的額外抽數
- * @returns {{ name: string, rank: number, base: number, bonus: number, total: number, used: number, left: number }[]}
+ * 每位玩家的抽獎資格：主辦人設定的抽數（預設 0），依積分排行榜名次排序方便參考
+ * @returns {{ name: string, rank: number, total: number, used: number, left: number }[]}
  */
 export function kujiQuotas() {
   const ranks = new Map(computeScores().players.map(p => [p.name, p.rank]));
-  const { prizes, bonus } = kuji();
+  const { prizes, quota } = kuji();
   const used = new Map();
   for (const prize of prizes) {
     const draw = kujiDrawOf(prize.id);
@@ -40,11 +40,9 @@ export function kujiQuotas() {
   }
   return PLAYERS.map(name => {
     const rank = ranks.get(name) ?? PLAYERS.length;
-    const base = kujiBaseDraws(rank);
-    const extra = Number(bonus[name]) || 0;
-    const total = Math.max(0, base + extra);
+    const total = Number(quota[name]) || 0;
     const count = used.get(name) ?? 0;
-    return { name, rank, base, bonus: extra, total, used: count, left: Math.max(0, total - count) };
+    return { name, rank, total, used: count, left: Math.max(0, total - count) };
   }).sort((a, b) => a.rank - b.rank || PLAYERS.indexOf(a.name) - PLAYERS.indexOf(b.name));
 }
 
@@ -87,13 +85,13 @@ function renderConsole(prizes) {
     <button type="button" data-action="kuji-drawer" data-player="${escapeHtml(q.name)}"
       aria-pressed="${state.ui.kujiDrawer === q.name}" class="completer-option kuji-drawer flex-col !gap-0 ${q.left === 0 ? 'is-done' : ''}">
       <span>${escapeHtml(q.name)}</span>
-      <span class="text-[10px] font-medium opacity-80">第 ${q.rank} 名・剩 ${q.left}/${q.total} 抽</span>
+      <span class="text-[10px] font-medium opacity-80">${q.total === 0 ? '未分配抽數' : `第 ${q.rank} 名・剩 ${q.left}/${q.total} 抽`}</span>
     </button>`).join('');
 
   const totalQuota = quotas.reduce((sum, q) => sum + q.total, 0);
   const note = document.getElementById('kuji-quota-note');
   note.textContent = totalQuota === prizes.length ? ''
-    : `全員共 ${totalQuota} 抽，籤池共 ${prizes.length} 份獎品（${totalQuota > prizes.length ? `多 ${totalQuota - prizes.length} 抽` : `還有 ${prizes.length - totalQuota} 份沒人能抽`}），可到「獎品分發」調整額外抽數。`;
+    : `全員共 ${totalQuota} 抽，籤池共 ${prizes.length} 份獎品（${totalQuota > prizes.length ? `多 ${totalQuota - prizes.length} 抽` : `還有 ${prizes.length - totalQuota} 份沒人能抽`}），可到「獎品分發」設定每位玩家的抽數。`;
 }
 
 function renderTurn() {
@@ -107,7 +105,8 @@ function renderTurn() {
   el.className = q.left > 0
     ? 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-berry-700 text-cream-50 shadow'
     : 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-cream-200 text-hinoki-700 border border-hinoki-500/40';
-  el.textContent = q.left > 0 ? `輪到 ${q.name}・還可抽 ${q.left} 次` : `${q.name} 的抽數已用完`;
+  el.textContent = q.left > 0 ? `輪到 ${q.name}・還可抽 ${q.left} 次`
+    : q.total === 0 ? `${q.name} 還沒有分配抽數` : `${q.name} 的抽數已用完`;
 }
 
 function sealedTicket(prize, index) {
@@ -244,7 +243,12 @@ export function openKujiTicket(prizeId) {
     $('kuji-drawers').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  if ((quotaOf(drawer)?.left ?? 0) <= 0) {
+  const quota = quotaOf(drawer);
+  if (!quota || quota.total === 0) {
+    showToast(`${drawer} 還沒有分配抽數，請先到「獎品分發」設定`, 'error');
+    return;
+  }
+  if (quota.left <= 0) {
     showToast(`${drawer} 的抽數已經用完囉！`, 'error');
     return;
   }

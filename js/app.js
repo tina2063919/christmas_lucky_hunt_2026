@@ -34,7 +34,7 @@ import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.j
 import { renderScoreboard } from './views/scoreboard.js';
 import { renderMyTasks } from './views/mytasks.js';
 import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
-import { renderKuji, openKujiTicket, initKujiTear, quotaOf } from './views/kuji.js';
+import { renderKuji, openKujiTicket, initKujiTear } from './views/kuji.js';
 import { renderKujiAdmin } from './views/kujiadmin.js';
 import { renderMyPrizes, prizesOf } from './views/myprizes.js';
 
@@ -467,13 +467,10 @@ function undrawKuji(prizeId) {
   });
 }
 
-function adjustKujiBonus(player, delta) {
-  const q = quotaOf(player);
-  if (!q) return;
-  const next = q.bonus + delta;
+function setKujiQuota(player, draws) {
   saveWithToast(
-    () => dataOps.setKujiBonus(player, next),
-    `${player} 的抽數：${Math.max(0, q.base + next)} 抽（額外 ${next > 0 ? '+' : ''}${next}）`,
+    () => dataOps.setKujiQuota(player, draws),
+    draws === 0 ? `已取消 ${player} 的抽數` : `${player} 的抽數：${draws} 抽`,
   );
 }
 
@@ -658,7 +655,6 @@ const ACTIONS = {
   'kuji-award-pick': ({ id }) => pickKujiRecipient(id),
   'kuji-unaward': ({ id }) => unawardKuji(id),
   'kuji-undraw': ({ id }) => undrawKuji(id),
-  'kuji-bonus': ({ player, delta }) => adjustKujiBonus(player, Number(delta)),
   'kuji-create': () => editKujiPrize(null),
   'kuji-edit': ({ id }) => editKujiPrize(id),
   'kuji-delete': ({ id }) => deleteKujiPrize(id),
@@ -676,6 +672,12 @@ document.addEventListener('click', e => {
   if (!target) return;
   const handler = ACTIONS[target.dataset.action];
   if (handler) handler(target.dataset);
+});
+
+// 一番賞抽數下拉選單：選了就直接儲存
+document.addEventListener('change', e => {
+  if (!e.target.matches('[data-kuji-quota]')) return;
+  setKujiQuota(e.target.dataset.kujiQuota, Number(e.target.value));
 });
 
 // 骰子點數下拉選單：記下尚未儲存的草稿，重新渲染時保留

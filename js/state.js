@@ -31,7 +31,7 @@ export const state = {
   },
 };
 
-const EMPTY_KUJI = { prizes: [], tickets: [], draws: {}, awards: {}, bonus: {} };
+const EMPTY_KUJI = { prizes: [], tickets: [], draws: {}, awards: {}, quota: {} };
 
 /**
  * 一番賞資料（data.kuji）
@@ -39,7 +39,7 @@ const EMPTY_KUJI = { prizes: [], tickets: [], draws: {}, awards: {}, bonus: {} }
  * - tickets：籤紙順序（獎品 id 陣列，第 i 張籤 = 籤號 i+1）
  * - draws：開獎紀錄 獎品 id → { timestamp, by }（by：抽獎人）
  * - awards：分發紀錄 獎品 id → { timestamp, to }（主辦人分發給哪位玩家）
- * - bonus：玩家 → 額外加／減抽數
+ * - quota：玩家 → 抽數（主辦人設定，沒設定為 0 抽）
  */
 export function kuji() {
   return { ...EMPTY_KUJI, ...(state.shared?.kuji ?? {}) };

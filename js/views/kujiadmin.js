@@ -5,7 +5,7 @@
  * - 獎品清單：新增／編輯／刪除獎品、洗牌、重置
  */
 
-import { KUJI_TIERS, KUJI_DRAWS_BY_RANK } from '../catalog.js';
+import { KUJI_TIERS, KUJI_MAX_DRAWS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, kuji, kujiDrawOf, kujiAwardOf, kujiTicketNo } from '../state.js';
 import { emptyState } from '../components.js';
@@ -81,23 +81,8 @@ function renderDelivery(prizes) {
     : emptyState('還沒有抽出的獎品。到「一番賞抽獎」撕開籤紙後，獎品會出現在這裡等你分發。');
 }
 
-/** 「第 1 名 4 抽、第 2 名 3 抽、第 3–4 名 2 抽、其餘 1 抽」 */
-function quotaRuleText() {
-  const parts = [];
-  KUJI_DRAWS_BY_RANK.forEach((draws, i) => {
-    const last = parts[parts.length - 1];
-    if (last && last.draws === draws) last.to = i + 1;
-    else parts.push({ from: i + 1, to: i + 1, draws });
-  });
-  return parts.map((p, i) => {
-    if (i === parts.length - 1 && p.to === KUJI_DRAWS_BY_RANK.length && i > 0) return `其餘 ${p.draws} 抽`;
-    return `第 ${p.from === p.to ? p.from : `${p.from}–${p.to}`} 名 ${p.draws} 抽`;
-  }).join('、');
-}
-
 function renderQuota(prizes) {
   const quotas = kujiQuotas();
-  document.getElementById('kujiadmin-quota-rule').textContent = quotaRuleText();
   const total = quotas.reduce((sum, q) => sum + q.total, 0);
   document.getElementById('kujiadmin-quota-total').textContent =
     `全員共 ${total} 抽／籤池 ${prizes.length} 份${total === prizes.length ? '' : `（差 ${total > prizes.length ? '+' : ''}${total - prizes.length}）`}`;
@@ -110,13 +95,14 @@ function renderQuota(prizes) {
         <span class="w-9 h-9 rounded-full ${rankClass} font-display font-bold flex items-center justify-center shrink-0 shadow-sm">${q.rank}</span>
         <div class="flex-1 min-w-0">
           <div class="font-serifTC font-bold text-forest-900 truncate">${name}</div>
-          <div class="text-[11px] text-hinoki-700">基本 ${q.base} 抽${q.bonus ? `・額外 ${q.bonus > 0 ? '+' : ''}${q.bonus}` : ''}・已抽 ${q.used}</div>
+          <div class="text-[11px] text-hinoki-700">${q.total === 0 ? '未分配抽數' : `已抽 ${q.used}・剩 ${q.left} 抽`}</div>
         </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button data-action="kuji-bonus" data-player="${name}" data-delta="-1" class="item-tool" title="減 1 抽"><i class="fa-solid fa-minus"></i></button>
-          <span class="font-display font-bold text-lg text-berry-700 w-12 text-center">${q.left}<span class="text-[11px] text-hinoki-700">/${q.total}</span></span>
-          <button data-action="kuji-bonus" data-player="${name}" data-delta="1" class="item-tool" title="加 1 抽"><i class="fa-solid fa-plus"></i></button>
-        </div>
+        <select data-kuji-quota="${name}" aria-label="${name} 的抽數"
+          class="shrink-0 w-24 px-2 py-1.5 rounded-lg bg-cream-50 border-2 ${q.total === 0 ? 'border-dashed border-hinoki-500/50 text-hinoki-700' : 'border-forest-800 text-forest-900'} font-bold text-sm focus:outline-none focus:border-forest-800">
+          <option value="0" ${q.total === 0 ? 'selected' : ''}>未分配</option>
+          ${Array.from({ length: KUJI_MAX_DRAWS }, (_, i) => i + 1).map(n =>
+            `<option value="${n}" ${q.total === n ? 'selected' : ''}>${n} 抽</option>`).join('')}
+        </select>
       </div>`;
   }).join('');
 }

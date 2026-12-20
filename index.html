@@ -14,7 +14,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261220-4"></script>
+  <script src="js/tailwind.config.js?v=20261220-5"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,39 +25,39 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261220-4 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261220-5 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261220-4" />
+  <link rel="stylesheet" href="css/style.css?v=20261220-5" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261220-4",
-      "./js/catalog.js": "./js/catalog.js?v=20261220-4",
-      "./js/components.js": "./js/components.js?v=20261220-4",
-      "./js/config.js": "./js/config.js?v=20261220-4",
-      "./js/crypto.js": "./js/crypto.js?v=20261220-4",
-      "./js/data.js": "./js/data.js?v=20261220-4",
-      "./js/github.js": "./js/github.js?v=20261220-4",
-      "./js/modals.js": "./js/modals.js?v=20261220-4",
-      "./js/notify.js": "./js/notify.js?v=20261220-4",
-      "./js/player.js": "./js/player.js?v=20261220-4",
-      "./js/secret.js": "./js/secret.js?v=20261220-4",
-      "./js/report.js": "./js/report.js?v=20261220-4",
-      "./js/state.js": "./js/state.js?v=20261220-4",
-      "./js/tools.js": "./js/tools.js?v=20261220-4",
-      "./js/utils.js": "./js/utils.js?v=20261220-4",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261220-4",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261220-4",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261220-4",
-      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261220-4",
-      "./js/views/props.js": "./js/views/props.js?v=20261220-4",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261220-4",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261220-4",
-      "./js/views/kuji.js": "./js/views/kuji.js?v=20261220-4",
-      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261220-4",
-      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261220-4"
+      "./js/app.js": "./js/app.js?v=20261220-5",
+      "./js/catalog.js": "./js/catalog.js?v=20261220-5",
+      "./js/components.js": "./js/components.js?v=20261220-5",
+      "./js/config.js": "./js/config.js?v=20261220-5",
+      "./js/crypto.js": "./js/crypto.js?v=20261220-5",
+      "./js/data.js": "./js/data.js?v=20261220-5",
+      "./js/github.js": "./js/github.js?v=20261220-5",
+      "./js/modals.js": "./js/modals.js?v=20261220-5",
+      "./js/notify.js": "./js/notify.js?v=20261220-5",
+      "./js/player.js": "./js/player.js?v=20261220-5",
+      "./js/secret.js": "./js/secret.js?v=20261220-5",
+      "./js/report.js": "./js/report.js?v=20261220-5",
+      "./js/state.js": "./js/state.js?v=20261220-5",
+      "./js/tools.js": "./js/tools.js?v=20261220-5",
+      "./js/utils.js": "./js/utils.js?v=20261220-5",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261220-5",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261220-5",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261220-5",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261220-5",
+      "./js/views/props.js": "./js/views/props.js?v=20261220-5",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261220-5",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261220-5",
+      "./js/views/kuji.js": "./js/views/kuji.js?v=20261220-5",
+      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261220-5",
+      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261220-5"
     }
   }
   </script>
@@ -676,7 +676,7 @@
             <div>
               <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">DRAW QUOTA</span>
               <h3 class="font-serifTC text-lg font-bold text-forest-800">抽獎資格</h3>
-              <p class="text-xs text-forest-700 mt-1">依目前積分排行榜名次：<span id="kujiadmin-quota-rule"></span>。用 − ／ ＋ 調整小遊戲的額外抽數。</p>
+              <p class="text-xs text-forest-700 mt-1">每位玩家預設 0 抽，用下拉選單設定抽數（1～5 抽），選了就會儲存。左側圓圈是目前排行榜名次，方便對照抽獎分配。</p>
             </div>
             <span id="kujiadmin-quota-total" class="px-3 py-1 rounded-full bg-forest-800 text-cream-50 text-xs font-medium"></span>
           </div>

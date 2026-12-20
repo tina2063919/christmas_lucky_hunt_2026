@@ -494,30 +494,36 @@
         "id": "kuji-62463414",
         "tier": "F",
         "name": "阿里山旅途餐費券 NT$100（第 3 張）"
+      },
+      {
+        "id": "kuji-e5a8a069",
+        "tier": "F",
+        "name": "阿里山旅途餐費券 NT$100（第 4 張）"
+      },
+      {
+        "id": "kuji-7014c1e1",
+        "tier": "F",
+        "name": "阿里山旅途餐費券 NT$100（第 5 張）"
       }
     ],
     "tickets": [
-      "kuji-e94427c3",
+      "kuji-7014c1e1",
+      "kuji-62463414",
       "kuji-69e3bb42",
-      "kuji-c3f4780f",
-      "kuji-7f5b809f",
-      "kuji-9f6a8142",
-      "kuji-87335acd",
+      "kuji-e94427c3",
       "kuji-3cba0c78",
       "kuji-d34de8c5",
+      "kuji-7f5b809f",
+      "kuji-c3f4780f",
+      "kuji-9f6a8142",
       "kuji-d5527069",
-      "kuji-fcc69308",
-      "kuji-62463414",
-      "kuji-614da01c"
+      "kuji-614da01c",
+      "kuji-87335acd",
+      "kuji-e5a8a069",
+      "kuji-fcc69308"
     ],
     "draws": {},
     "awards": {},
-    "bonus": {
-      "11": -4,
-      "Rose": -4,
-      "慷": -4,
-      "咖咖": -2,
-      "笨貓": -4
-    }
+    "quota": {}
   }
 }

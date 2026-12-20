@@ -92,12 +92,8 @@ export const KUJI_TIERS = {
   F: { badgeClass: 'bg-cream-300 text-forest-800 border border-hinoki-500/40', textClass: 'text-hinoki-700' },
 };
 
-/** 一番賞抽數：依積分排行榜名次（第 1 名起），名次超出表格的玩家用最後一個值 */
-export const KUJI_DRAWS_BY_RANK = [4, 3, 2, 2, 1, 1, 1];
-
-export function kujiBaseDraws(rank) {
-  return KUJI_DRAWS_BY_RANK[rank - 1] ?? KUJI_DRAWS_BY_RANK[KUJI_DRAWS_BY_RANK.length - 1];
-}
+/** 一番賞抽數：每位玩家預設 0 抽，由主辦人在「獎品分發」用下拉選單設定（最多 KUJI_MAX_DRAWS 抽） */
+export const KUJI_MAX_DRAWS = 5;
 
 /**
  * 四大題庫的欄位定義

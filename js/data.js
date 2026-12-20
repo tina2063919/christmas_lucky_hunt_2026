@@ -8,7 +8,7 @@
  * 修改依序排隊執行，連續點擊也不會互相衝突。
  */
 
-import { COLLECTIONS, PLAYERS, DICE_ROLLS, describeItem, isMultiCompleter } from './catalog.js';
+import { COLLECTIONS, PLAYERS, DICE_ROLLS, KUJI_MAX_DRAWS, describeItem, isMultiCompleter } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { loadRepoData, saveRepoData } from './github.js';
 
@@ -237,7 +237,7 @@ function ensureKuji(data) {
   k.tickets ??= [];
   k.draws ??= {};
   k.awards ??= {};
-  k.bonus ??= {};
+  k.quota ??= {};
   return k;
 }
 
@@ -318,15 +318,18 @@ export function unawardKuji(prizeId) {
   });
 }
 
-/** 調整玩家的額外抽數（小遊戲獎勵等，可為負數） */
-export function setKujiBonus(player, bonus) {
+/** 設定玩家的一番賞抽數（0～KUJI_MAX_DRAWS，0 代表未分配） */
+export function setKujiQuota(player, draws) {
   if (!PLAYERS.includes(player)) throw new ValidationError('玩家不在名單中');
-  if (!Number.isInteger(bonus) || bonus < -9 || bonus > 9) throw new ValidationError('額外抽數需為 -9～9 的整數');
+  if (!Number.isInteger(draws) || draws < 0 || draws > KUJI_MAX_DRAWS) {
+    throw new ValidationError(`抽數需為 0～${KUJI_MAX_DRAWS} 的整數`);
+  }
   return commit(data => {
     const k = ensureKuji(data);
-    if (bonus === 0) delete k.bonus[player];
-    else k.bonus[player] = bonus;
-    return `一番賞額外抽數：${player} ${bonus > 0 ? '+' : ''}${bonus}`;
+    delete k.bonus; // 舊版的「依名次＋額外抽數」已不使用
+    if (draws === 0) delete k.quota[player];
+    else k.quota[player] = draws;
+    return `一番賞抽數：${player} ${draws} 抽`;
   });
 }
 
@@ -372,7 +375,7 @@ export function shuffleKuji() {
   });
 }
 
-/** 重置：清除全部開獎與分發紀錄，所有籤重新洗牌（獎品清單與額外抽數保留） */
+/** 重置：清除全部開獎與分發紀錄，所有籤重新洗牌（獎品清單與抽數設定保留） */
 export function resetKuji() {
   return commit(data => {
     const k = ensureKuji(data);
