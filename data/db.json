@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 13:06:48",
+  "updatedAt": "2026/12/20 13:15:53",
   "collections": {
     "props": [
       {
@@ -497,39 +497,21 @@
       }
     ],
     "tickets": [
-      "kuji-69e3bb42",
-      "kuji-9f6a8142",
-      "kuji-d5527069",
-      "kuji-7f5b809f",
-      "kuji-d34de8c5",
-      "kuji-c3f4780f",
-      "kuji-614da01c",
-      "kuji-fcc69308",
-      "kuji-87335acd",
       "kuji-e94427c3",
+      "kuji-69e3bb42",
+      "kuji-c3f4780f",
+      "kuji-7f5b809f",
+      "kuji-9f6a8142",
+      "kuji-87335acd",
       "kuji-3cba0c78",
-      "kuji-62463414"
+      "kuji-d34de8c5",
+      "kuji-d5527069",
+      "kuji-fcc69308",
+      "kuji-62463414",
+      "kuji-614da01c"
     ],
-    "draws": {
-      "kuji-614da01c": {
-        "timestamp": "2026/12/20 13:04:38",
-        "by": "岳"
-      },
-      "kuji-62463414": {
-        "timestamp": "2026/12/20 13:04:46",
-        "by": "岳"
-      }
-    },
-    "awards": {
-      "kuji-62463414": {
-        "timestamp": "2026/12/20 13:05:28",
-        "to": "岳"
-      },
-      "kuji-614da01c": {
-        "timestamp": "2026/12/20 13:05:31",
-        "to": "岳"
-      }
-    },
+    "draws": {},
+    "awards": {},
     "bonus": {
       "Rose": -1,
       "慷": -1,
