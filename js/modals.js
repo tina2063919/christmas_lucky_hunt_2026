@@ -62,6 +62,9 @@ export const openYueEgg = () => openNotice('yue-egg-modal');
 /** 彩蛋：玩家 Rose 我的任務中，隨機一張電子任務卡的蘋果圖示 */
 export const openRoseEgg = () => openNotice('rose-egg-modal');
 
+/** 彩蛋：玩家笨貓「我的任務」分頁按鈕上的魔術師圖示 */
+export const openCatEgg = () => openNotice('cat-egg-modal');
+
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);
 }
