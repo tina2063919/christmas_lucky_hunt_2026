@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 16:07:58",
+  "updatedAt": "2026/12/20 16:08:09",
   "collections": {
     "props": [
       {
@@ -507,41 +507,23 @@
       }
     ],
     "tickets": [
-      "kuji-fcc69308",
       "kuji-e94427c3",
+      "kuji-614da01c",
+      "kuji-c3f4780f",
+      "kuji-7f5b809f",
+      "kuji-87335acd",
+      "kuji-62463414",
+      "kuji-fcc69308",
+      "kuji-3cba0c78",
       "kuji-9f6a8142",
+      "kuji-69e3bb42",
+      "kuji-e5a8a069",
       "kuji-7014c1e1",
       "kuji-d5527069",
-      "kuji-87335acd",
-      "kuji-7f5b809f",
-      "kuji-62463414",
-      "kuji-e5a8a069",
-      "kuji-614da01c",
-      "kuji-69e3bb42",
-      "kuji-3cba0c78",
-      "kuji-d34de8c5",
-      "kuji-c3f4780f"
+      "kuji-d34de8c5"
     ],
-    "draws": {
-      "kuji-e94427c3": {
-        "timestamp": "2026/12/20 16:07:18",
-        "by": "笨貓"
-      },
-      "kuji-d5527069": {
-        "timestamp": "2026/12/20 16:07:23",
-        "by": "笨貓"
-      }
-    },
-    "awards": {
-      "kuji-e94427c3": {
-        "timestamp": "2026/12/20 16:07:48",
-        "to": "笨貓"
-      },
-      "kuji-d5527069": {
-        "timestamp": "2026/12/20 16:07:50",
-        "to": "笨貓"
-      }
-    },
+    "draws": {},
+    "awards": {},
     "quota": {
       "笨貓": 2,
       "慷": 4
