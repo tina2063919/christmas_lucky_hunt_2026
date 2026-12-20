@@ -130,30 +130,32 @@ function renderSecretCard(item, player) {
     </div>`;
 }
 
-// 彩蛋：玩家 Rose 的紅底電子任務卡中，隨機一張的主題圖示換成蘋果（記在這台裝置，重新整理也不會換位置）
-const EGG_PLAYER = 'Rose';
-const EGG_STORAGE_KEY = 'xmas_lucky_hunt_2026_rose_apple';
+// 彩蛋：指定玩家的電子任務卡中，隨機挑一張指定底色的卡，主題圖示換成彩蛋圖示
+// （挑中的卡記在這台裝置，重新整理也不會換位置；圖示用 Font Awesome，Android / iOS 顯示相同）
+const CARD_EGGS = {
+  // Rose：紅底（Christmas Hunt）卡換成蘋果
+  Rose: { accentClass: 'bg-berry-700', icon: 'fa-apple-whole', label: '蘋果', action: 'rose-egg', storageKey: 'xmas_lucky_hunt_2026_rose_apple' },
+  // 11：咖底（Color Hunt）卡換成皇冠
+  11: { accentClass: 'bg-hinoki-600', icon: 'fa-crown', label: '皇冠', action: 'emperor-egg', storageKey: 'xmas_lucky_hunt_2026_11_crown' },
+};
 
-// 只放在紅底（berry）的任務卡上
-const isRedCard = card => THEMES[card.theme]?.accentClass === 'bg-berry-700';
-
-function appleCardId(player, allCards) {
-  const cards = allCards.filter(isRedCard);
-  if (player !== EGG_PLAYER || !cards.length) return null;
+function eggCardId(egg, allCards) {
+  const cards = allCards.filter(card => THEMES[card.theme]?.accentClass === egg.accentClass);
+  if (!cards.length) return null;
   let id = null;
-  try { id = localStorage.getItem(EGG_STORAGE_KEY); } catch { /* 無痕模式 */ }
+  try { id = localStorage.getItem(egg.storageKey); } catch { /* 無痕模式 */ }
   if (!cards.some(card => card.id === id)) {
     id = cards[Math.floor(Math.random() * cards.length)].id;
-    try { localStorage.setItem(EGG_STORAGE_KEY, id); } catch { /* 無痕模式 */ }
+    try { localStorage.setItem(egg.storageKey, id); } catch { /* 無痕模式 */ }
   }
   return id;
 }
 
-/** 蘋果圖示（Font Awesome，Android / iOS 顯示相同），點擊跳出彩蛋 */
-const APPLE_ICON = `<button type="button" data-action="rose-egg" aria-label="蘋果"
-  class="-m-1 p-1 leading-none hover:scale-125 active:scale-95 transition"><i class="fa-solid fa-apple-whole"></i></button>`;
+/** 彩蛋圖示按鈕，點擊跳出彩蛋 */
+const eggIcon = egg => `<button type="button" data-action="${egg.action}" aria-label="${egg.label}"
+  class="-m-1 p-1 leading-none hover:scale-125 active:scale-95 transition"><i class="fa-solid ${egg.icon}"></i></button>`;
 
-function renderElectronicCard(card, player, apple = false) {
+function renderElectronicCard(card, player, egg = null) {
   const theme = THEMES[card.theme] ?? FALLBACK_THEME;
   const record = checkOf(card.id);
   const mine = awardsOf('electronic', card, record).find(a => a.name === player);
@@ -164,7 +166,7 @@ function renderElectronicCard(card, player, apple = false) {
       <div>
         <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-hinoki-500/30">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${theme.accentClass} text-cream-50 text-xs font-bold">
-            ${apple ? APPLE_ICON : `<i class="fa-solid ${theme.icon}"></i>`} ${escapeHtml(card.theme)}
+            ${egg ? eggIcon(egg) : `<i class="fa-solid ${theme.icon}"></i>`} ${escapeHtml(card.theme)}
           </span>
           <span class="font-display font-bold text-xs px-2.5 py-0.5 rounded-full bg-cream-200 text-forest-900 border border-hinoki-500/40">
             LEVEL ${card.level} ｜ ${card.points} PTS
@@ -199,8 +201,9 @@ export function renderMyTasks() {
     : emptyState('目前還沒有收到秘密任務。');
 
   const cards = items('electronic');
-  const appleId = appleCardId(player, cards);
+  const egg = CARD_EGGS[player];
+  const eggId = egg ? eggCardId(egg, cards) : null;
   document.getElementById('mytasks-electronic').innerHTML = cards.length
-    ? cards.map(card => renderElectronicCard(card, player, card.id === appleId)).join('')
+    ? cards.map(card => renderElectronicCard(card, player, card.id === eggId ? egg : null)).join('')
     : emptyState('目前還沒有電子任務。');
 }

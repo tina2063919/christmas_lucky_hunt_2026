@@ -68,6 +68,9 @@ export const openCatEgg = () => openNotice('cat-egg-modal');
 /** 彩蛋：玩家咖咖「開啟手機通知」按鈕上的小蜜蜂 */
 export const openBeeEgg = () => openNotice('bee-egg-modal');
 
+/** 彩蛋：玩家 11 我的任務中，隨機一張咖底電子任務卡的皇冠圖示 */
+export const openEmperorEgg = () => openNotice('emperor-egg-modal');
+
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);
 }
