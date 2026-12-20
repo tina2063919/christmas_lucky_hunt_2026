@@ -10,6 +10,7 @@
  */
 
 const SEEN_KEY_PREFIX = 'xmas_lucky_hunt_2026_seen_issues:';
+const SEEN_PRIZES_KEY_PREFIX = 'xmas_lucky_hunt_2026_seen_prizes:';
 
 let registration = null;
 
@@ -41,9 +42,9 @@ export async function requestNotifyPermission() {
 
 // ---------- 已看過的任務（存在這台裝置） ----------
 
-function loadSeen(player) {
+function loadSeen(key) {
   try {
-    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY_PREFIX + player)) ?? []);
+    return new Set(JSON.parse(localStorage.getItem(key)) ?? []);
   } catch {
     return new Set();
   }
@@ -56,20 +57,29 @@ function loadSeen(player) {
  * @param {{ id: string }[]} issued  目前發給這位玩家的任務
  */
 export function takeNewMissions(player, issued) {
-  const seen = loadSeen(player);
-  const fresh = issued.filter(item => !seen.has(item.id));
-  localStorage.setItem(SEEN_KEY_PREFIX + player, JSON.stringify(issued.map(item => item.id)));
+  return takeNew(SEEN_KEY_PREFIX + player, issued);
+}
+
+/** 找出新分發給玩家、還沒通知過的一番賞獎品（規則同秘密任務） */
+export function takeNewPrizes(player, prizes) {
+  return takeNew(SEEN_PRIZES_KEY_PREFIX + player, prizes);
+}
+
+function takeNew(key, list) {
+  const seen = loadSeen(key);
+  const fresh = list.filter(item => !seen.has(item.id));
+  localStorage.setItem(key, JSON.stringify(list.map(item => item.id)));
   return fresh;
 }
 
 /** 跳出系統通知；沒有權限或不支援時回傳 false */
-export async function showSystemNotification(title, body) {
+export async function showSystemNotification(title, body, tag = 'secret-mission') {
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
   const options = {
     body,
     icon: 'icons/icon-192.png',
     badge: 'icons/icon-192.png',
-    tag: 'secret-mission',
+    tag,
     renotify: true,
     vibrate: [200, 100, 200],
   };

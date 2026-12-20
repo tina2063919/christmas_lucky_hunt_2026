@@ -286,3 +286,110 @@ body.is-pixel .secret-label {
 }
 body.is-pixel .secret-message { color: #f4f4f4; font-size: 1.05rem; line-height: 2.1; }
 body.is-pixel .secret-caret { color: #ffcd75; }
+
+/* ---------- 一番賞（PART 06／07、我的獎品） ---------- */
+/* 玩家模式有三個分頁：手機兩欄（排行榜獨占一列），平板以上三欄 */
+body.is-player .tab-btn[data-tab="scoreboard"] { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  body.is-player nav[role="tablist"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.is-player .tab-btn[data-tab="scoreboard"] { grid-column: auto; }
+}
+
+/* 「輪到誰抽」按鈕（深綠控制台上，選中改用莓果紅） */
+.kuji-drawer[aria-pressed="true"] { background: #8B2635; border-color: #F9F6F0; color: #FCFBF8; }
+.kuji-drawer.is-done { opacity: 0.5; }
+
+/* 籤紙板上的籤 */
+.kuji-ticket {
+  position: relative;
+  min-height: 126px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  text-align: left;
+  border: 1.5px solid #142820;
+  box-shadow: 0 6px 14px -6px rgba(30, 58, 47, 0.45);
+}
+.kuji-ticket::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(184, 142, 109, 0.6);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.kuji-ticket.is-sealed {
+  background: radial-gradient(circle at top right, rgba(166, 123, 91, 0.35), transparent 55%), #1E3A2F;
+  color: #FCFBF8;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+.kuji-ticket.is-sealed:hover {
+  transform: translateY(-5px) rotate(-1deg);
+  box-shadow: 0 12px 20px -8px rgba(30, 58, 47, 0.6);
+}
+.kuji-ticket.is-opened {
+  background: #F9F6F0;
+  border-color: rgba(166, 123, 91, 0.6);
+  box-shadow: none;
+  opacity: 0.85;
+}
+
+/* 撕籤視窗：下層獎項（手札雙線框）、上層封面 */
+.kuji-stage { perspective: 1200px; }
+.kuji-face {
+  border: 1.5px solid #2D4F3E;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+}
+.kuji-face::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(140, 90, 60, 0.55);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.kuji-cover {
+  border: 1.5px solid #142820;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: left bottom;
+  transition: transform 0.15s ease-out, opacity 0.25s ease;
+}
+.kuji-cover:active { cursor: grabbing; }
+.kuji-cover.is-torn {
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease-in;
+  transform: translate(120%, -35%) rotate(28deg) rotateY(-45deg) scale(0.9) !important;
+  opacity: 0 !important;
+  pointer-events: none;
+}
+/* 封面與存根之間的虛線撕口 */
+.kuji-perforation {
+  width: 3px;
+  background-image: repeating-linear-gradient(to bottom, #B88E6D 0 8px, transparent 8px 16px);
+}
+
+@keyframes kuji-pop {
+  0% { transform: scale(0.85); opacity: 0.3; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.kuji-reveal-pop { animation: kuji-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+/* 慶祝彩帶 */
+@keyframes kuji-confetti-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotateZ(0deg); opacity: 1; }
+  100% { transform: translate3d(var(--drift-x, 40px), 105vh, 0) rotateZ(720deg); opacity: 0; }
+}
+.kuji-confetti {
+  position: fixed;
+  top: -20px;
+  z-index: 70;
+  pointer-events: none;
+  animation: kuji-confetti-fall var(--dur, 2.8s) linear forwards;
+}

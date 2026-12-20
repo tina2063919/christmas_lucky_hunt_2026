@@ -432,5 +432,86 @@
     }
   },
   "dice": {},
-  "issues": {}
+  "issues": {},
+  "kuji": {
+    "prizes": [
+      {
+        "id": "kuji-614da01c",
+        "tier": "A",
+        "name": "現金紅包 NT$3,000"
+      },
+      {
+        "id": "kuji-87335acd",
+        "tier": "B",
+        "name": "高價值實用品"
+      },
+      {
+        "id": "kuji-9f6a8142",
+        "tier": "C",
+        "name": "透明款 Escura Instant novo 相機"
+      },
+      {
+        "id": "kuji-c3f4780f",
+        "tier": "D",
+        "name": "哈利波特（劫盜地圖購物袋＋柏蒂豆）"
+      },
+      {
+        "id": "kuji-d5527069",
+        "tier": "D",
+        "name": "寶可夢中心（Pokémon Pokopia 收納包與皮卡丘吊飾）"
+      },
+      {
+        "id": "kuji-69e3bb42",
+        "tier": "D",
+        "name": "吉伊卡哇（尼龍斜背包／收納袋）"
+      },
+      {
+        "id": "kuji-e94427c3",
+        "tier": "E",
+        "name": "鞋防水噴霧"
+      },
+      {
+        "id": "kuji-d34de8c5",
+        "tier": "E",
+        "name": "Ora2 me 噴霧"
+      },
+      {
+        "id": "kuji-3cba0c78",
+        "tier": "E",
+        "name": "PITAS 喉片"
+      },
+      {
+        "id": "kuji-fcc69308",
+        "tier": "F",
+        "name": "阿里山旅途餐費券 NT$100（第 1 張）"
+      },
+      {
+        "id": "kuji-7f5b809f",
+        "tier": "F",
+        "name": "阿里山旅途餐費券 NT$100（第 2 張）"
+      },
+      {
+        "id": "kuji-62463414",
+        "tier": "F",
+        "name": "阿里山旅途餐費券 NT$100（第 3 張）"
+      }
+    ],
+    "tickets": [
+      "kuji-69e3bb42",
+      "kuji-9f6a8142",
+      "kuji-d5527069",
+      "kuji-7f5b809f",
+      "kuji-d34de8c5",
+      "kuji-c3f4780f",
+      "kuji-614da01c",
+      "kuji-fcc69308",
+      "kuji-87335acd",
+      "kuji-e94427c3",
+      "kuji-3cba0c78",
+      "kuji-62463414"
+    ],
+    "draws": {},
+    "awards": {},
+    "bonus": {}
+  }
 }

@@ -18,10 +18,10 @@ import {
 import { SITE_CONFIG } from './config.js';
 import { getToken, clearToken, login, loadPublicData, loadRepoData } from './github.js';
 import * as dataOps from './data.js';
-import { state, items, checkOf, issueOf, findItem } from './state.js';
+import { state, items, checkOf, issueOf, findItem, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from './state.js';
 import { copyText, showToast } from './utils.js';
 import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint } from './modals.js';
-import { initNotifications, takeNewMissions, showSystemNotification, requestNotifyPermission } from './notify.js';
+import { initNotifications, takeNewMissions, takeNewPrizes, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
 import { unlockSecret, playSecret, stopSecret } from './secret.js';
@@ -34,12 +34,17 @@ import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.j
 import { renderScoreboard } from './views/scoreboard.js';
 import { renderMyTasks } from './views/mytasks.js';
 import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
+import { renderKuji, openKujiTicket, initKujiTear, quotaOf } from './views/kuji.js';
+import { renderKujiAdmin } from './views/kujiadmin.js';
+import { renderMyPrizes, prizesOf } from './views/myprizes.js';
 
 /** 有打勾清單的分頁（計入總進度） */
 const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
-const TAB_IDS = [...CHECKLIST_TABS, 'scoreboard', 'mytasks'];
+const TAB_IDS = [...CHECKLIST_TABS, 'scoreboard', 'kuji', 'kujiadmin', 'mytasks', 'myprizes'];
 /** 玩家模式（只可預覽）可看的分頁 */
-const PLAYER_TABS = ['mytasks', 'scoreboard'];
+const PLAYER_TABS = ['mytasks', 'myprizes', 'scoreboard'];
+/** 只有玩家看得到的分頁（主辦人不顯示） */
+const PLAYER_ONLY_TABS = ['mytasks', 'myprizes'];
 
 // ==========================================
 // 渲染
@@ -68,7 +73,7 @@ function renderProgress() {
 
 function renderTabs() {
   // 切換身分後，目前分頁不在可看範圍時，改回該身分的第一個分頁
-  const allowed = state.player ? PLAYER_TABS : TAB_IDS.filter(id => id !== 'mytasks');
+  const allowed = state.player ? PLAYER_TABS : TAB_IDS.filter(id => !PLAYER_ONLY_TABS.includes(id));
   if (!allowed.includes(state.ui.activeTab)) state.ui.activeTab = allowed[0];
 
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -99,6 +104,9 @@ function renderAll() {
   renderDiceScores();
   renderScoreboard();
   renderMyTasks();
+  renderKuji();
+  renderKujiAdmin();
+  renderMyPrizes();
   renderProgress();
 }
 
@@ -126,6 +134,7 @@ async function loadData() {
   state.shared = state.isEditor ? (await loadRepoData()).data : await loadPublicData();
   renderAll();
   checkNewMissions();
+  checkNewPrizes();
 }
 
 /**
@@ -151,6 +160,18 @@ function checkNewMissions() {
   showSystemNotification(title, body);
   navigator.vibrate?.([200, 100, 200]);
   showToast(`你收到新的秘密任務：${codes}`, 'info');
+}
+
+/** 玩家：主辦人分發新的一番賞獎品給自己時，跳出通知 */
+function checkNewPrizes() {
+  if (!state.player) return;
+  const fresh = takeNewPrizes(state.player, prizesOf(state.player));
+  if (fresh.length === 0) return;
+
+  const names = fresh.map(p => `${p.tier} 賞 ${p.name}`).join('、');
+  showSystemNotification('🎁 你收到一番賞獎品！', `${names}｜打開「我的獎品」查看`, 'kuji-prize');
+  navigator.vibrate?.([200, 100, 200]);
+  showToast(`你收到新的獎品：${names}`, 'success');
 }
 
 async function enableNotifications() {
@@ -378,6 +399,135 @@ function deleteItem(collection, itemId) {
 }
 
 // ==========================================
+// 一番賞
+// ==========================================
+
+const prizeTitle = prize => `#${kujiTicketNo(prize.id)} ${prize.tier} 賞：${prize.name}`;
+
+/** 撕開籤紙後存檔（由撕籤視窗呼叫；失敗時丟出錯誤，視窗會關閉並提示） */
+function saveKujiDraw(prizeId, drawer) {
+  const prize = kujiPrize(prizeId);
+  return save(
+    () => dataOps.drawKuji(prizeId, drawer),
+    `已記錄：${drawer} 抽中 ${prize?.tier ?? ''} 賞，記得到「獎品分發管理」分發`,
+  );
+}
+
+function awardKuji(prizeId, to) {
+  const prize = kujiPrize(prizeId);
+  if (!prize) return;
+  saveWithToast(() => dataOps.awardKuji(prizeId, to), `已將 ${prize.tier} 賞分發給 ${to}`);
+}
+
+function pickKujiRecipient(prizeId) {
+  const prize = kujiPrize(prizeId);
+  const draw = kujiDrawOf(prizeId);
+  if (!prize || !draw) return;
+  const award = kujiAwardOf(prizeId);
+  openCompleter({
+    heading: award ? '改發給誰？' : '分發給誰？',
+    targetTitle: prizeTitle(prize),
+    pointsText: `抽獎人：${draw.by}｜分發後玩家會在「我的獎品」看到`,
+    multiple: false,
+    allowNone: false,
+    mode: 'prize',
+    selected: [award?.to ?? draw.by],
+    confirmLabel: award ? '儲存' : '確認分發',
+    onConfirm: ([to]) => save(() => dataOps.awardKuji(prizeId, to), `已將 ${prize.tier} 賞分發給 ${to}`),
+  });
+}
+
+function unawardKuji(prizeId) {
+  const prize = kujiPrize(prizeId);
+  const award = kujiAwardOf(prizeId);
+  if (!prize || !award) return;
+  askConfirm({
+    heading: '確定要取消分發嗎？',
+    targetLabel: '欲取消分發的獎品（玩家的「我的獎品」會移除）：',
+    targetTitle: prizeTitle(prize),
+    targetMeta: `分發給：${award.to}｜分發時間：${award.timestamp}`,
+    cancelLabel: '保留',
+    confirmLabel: '確認取消分發',
+    onConfirm: () => save(() => dataOps.unawardKuji(prizeId), '已取消分發', 'info'),
+  });
+}
+
+function undrawKuji(prizeId) {
+  const prize = kujiPrize(prizeId);
+  const draw = kujiDrawOf(prizeId);
+  if (!prize || !draw) return;
+  askConfirm({
+    heading: '確定要退回籤池嗎？',
+    targetLabel: '這張籤會重新封上，抽獎人的抽數會還回去（分發紀錄一併清除）：',
+    targetTitle: prizeTitle(prize),
+    targetMeta: `抽獎人：${draw.by}｜開獎時間：${draw.timestamp}`,
+    cancelLabel: '保留',
+    confirmLabel: '確認退回',
+    onConfirm: () => save(() => dataOps.undrawKuji(prizeId), '已退回籤池', 'info'),
+  });
+}
+
+function adjustKujiBonus(player, delta) {
+  const q = quotaOf(player);
+  if (!q) return;
+  const next = q.bonus + delta;
+  saveWithToast(
+    () => dataOps.setKujiBonus(player, next),
+    `${player} 的抽數：${Math.max(0, q.base + next)} 抽（額外 ${next > 0 ? '+' : ''}${next}）`,
+  );
+}
+
+function editKujiPrize(prizeId) {
+  const prize = prizeId ? kujiPrize(prizeId) : null;
+  if (prizeId && !prize) return;
+  openEditor({
+    collection: 'kuji',
+    item: prize,
+    onSubmit: values => save(
+      () => (prize ? dataOps.updateKujiPrize(prizeId, values) : dataOps.createKujiPrize(values)),
+      prize ? '已儲存修改' : '已新增獎品並重新洗牌未開封的籤',
+    ),
+  });
+}
+
+function deleteKujiPrize(prizeId) {
+  const prize = kujiPrize(prizeId);
+  if (!prize) return;
+  const draw = kujiDrawOf(prizeId);
+  askConfirm({
+    heading: '確定要刪除這個獎品嗎？',
+    targetLabel: '欲刪除獎品（籤紙、開獎與分發紀錄將一併清除）：',
+    targetTitle: `${prize.tier} 賞：${prize.name}`,
+    targetMeta: draw ? `已被 ${draw.by} 抽出` : '還在籤池中',
+    cancelLabel: '保留獎品',
+    confirmLabel: '確認刪除',
+    onConfirm: () => save(() => dataOps.deleteKujiPrize(prizeId), '已刪除獎品', 'info'),
+  });
+}
+
+function shuffleKuji() {
+  askConfirm({
+    heading: '重新洗牌未開封的籤？',
+    targetLabel: '還沒撕開的籤會重新隨機排列，已開出的籤與紀錄不變：',
+    targetTitle: '一番賞籤池',
+    cancelLabel: '取消',
+    confirmLabel: '確認洗牌',
+    onConfirm: () => save(() => dataOps.shuffleKuji(), '已重新洗牌未開封的籤'),
+  });
+}
+
+function resetKuji() {
+  askConfirm({
+    heading: '確定要重置一番賞嗎？',
+    targetLabel: '全部開獎與分發紀錄會清除、所有籤重新洗牌（獎品清單與額外抽數保留）：',
+    targetTitle: '一番賞籤池',
+    cancelLabel: '保留紀錄',
+    confirmLabel: '確認重置',
+    onConfirm: () => save(() => dataOps.resetKuji(), '已重置全部籤紙並重新洗牌', 'info'),
+  });
+}
+
+// ==========================================
 // 登入／登出
 // ==========================================
 
@@ -499,6 +649,22 @@ const ACTIONS = {
     await copyText(report);
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
+  'kuji-drawer': ({ player }) => {
+    state.ui.kujiDrawer = state.ui.kujiDrawer === player ? null : player;
+    renderKuji();
+  },
+  'kuji-open': ({ id }) => openKujiTicket(id),
+  'kuji-award': ({ id, to }) => awardKuji(id, to),
+  'kuji-award-pick': ({ id }) => pickKujiRecipient(id),
+  'kuji-unaward': ({ id }) => unawardKuji(id),
+  'kuji-undraw': ({ id }) => undrawKuji(id),
+  'kuji-bonus': ({ player, delta }) => adjustKujiBonus(player, Number(delta)),
+  'kuji-create': () => editKujiPrize(null),
+  'kuji-edit': ({ id }) => editKujiPrize(id),
+  'kuji-delete': ({ id }) => deleteKujiPrize(id),
+  'kuji-shuffle': shuffleKuji,
+  'kuji-reset': resetKuji,
+
   logout,
   'tap-logo': tapLogo,
   'footer-hint': openFooterHint,
@@ -527,6 +693,7 @@ async function init() {
   initModals();
   initDrawSelect();
   initNotifications();
+  initKujiTear(saveKujiDraw);
 
   // 之前登入過的主辦人或玩家：沿用這台裝置保存的登入狀態，否則先登入
   state.isEditor = Boolean(getToken());

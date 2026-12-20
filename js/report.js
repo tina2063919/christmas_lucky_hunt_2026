@@ -2,7 +2,7 @@
 
 import { CHALLENGE_LEVELS, SECRET_LEVELS, PLAYERS, completersOf, diceScore } from './catalog.js';
 import { formatNow } from './utils.js';
-import { items, checkOf, diceOf, issueOf } from './state.js';
+import { items, checkOf, diceOf, issueOf, kuji, kujiTicketNo } from './state.js';
 import { computeScores } from './views/scoreboard.js';
 
 const SECTIONS = [
@@ -67,6 +67,17 @@ export function buildReport() {
   lines.push('【五、積分排行榜】');
   for (const player of computeScores().players) {
     lines.push(`第 ${player.rank} 名  ${player.name}：${player.total} 分（得分 ${player.tasks.length} 筆）`);
+  }
+  lines.push('');
+
+  lines.push('【六、一番賞開獎與分發】');
+  const { prizes, draws, awards } = kuji();
+  for (const prize of prizes) {
+    const draw = draws[prize.id];
+    const award = awards[prize.id];
+    const status = !draw ? '[  在籤池]'
+      : `[✓ #${kujiTicketNo(prize.id)} ${draw.by} 抽出｜${draw.timestamp}]${award ? `（分發給 ${award.to}｜${award.timestamp}）` : '（尚未分發）'}`;
+    lines.push(`${status} ${prize.tier} 賞：${prize.name}`);
   }
   lines.push('');
   return lines.join('\n');

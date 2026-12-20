@@ -225,3 +225,160 @@ export function deleteItem(collection, itemId) {
     return `刪除：${describeItem(collection, item)}`;
   });
 }
+
+// ==========================================
+// 一番賞（data.kuji）
+// ==========================================
+
+function ensureKuji(data) {
+  data.kuji ??= {};
+  const k = data.kuji;
+  k.prizes ??= [];
+  k.tickets ??= [];
+  k.draws ??= {};
+  k.awards ??= {};
+  k.bonus ??= {};
+  return k;
+}
+
+function findPrize(k, prizeId) {
+  const prize = k.prizes.find(p => p.id === prizeId);
+  if (!prize) throw new ValidationError('找不到這個獎品，可能已在其他裝置刪除');
+  return prize;
+}
+
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/** 洗牌還沒撕開的籤（已開出的籤留在原位），並補上沒有籤紙的獎品、移除找不到獎品的籤 */
+function reshuffleSealed(k) {
+  const ids = new Set(k.prizes.map(p => p.id));
+  const tickets = k.tickets.filter(id => ids.has(id));
+  for (const id of ids) if (!tickets.includes(id)) tickets.push(id);
+  const sealedSlots = tickets.map((id, i) => (k.draws[id] ? -1 : i)).filter(i => i >= 0);
+  const shuffled = shuffle(sealedSlots.map(i => tickets[i]));
+  sealedSlots.forEach((slot, n) => { tickets[slot] = shuffled[n]; });
+  k.tickets = tickets;
+}
+
+const ticketLabel = (k, prizeId) => `#${String(k.tickets.indexOf(prizeId) + 1).padStart(2, '0')}`;
+const prizeLabel = prize => `${prize.tier} 賞：${prize.name}`;
+
+/** 撕開一張籤：記錄由誰抽出（分發另外由主辦人處理） */
+export function drawKuji(prizeId, by) {
+  if (!PLAYERS.includes(by)) throw new ValidationError('請先選擇輪到哪位玩家抽');
+  const timestamp = formatTimestamp();
+  return commit(data => {
+    const k = ensureKuji(data);
+    const prize = findPrize(k, prizeId);
+    if (!k.tickets.includes(prizeId)) throw new ValidationError('這張籤不在籤池中');
+    if (k.draws[prizeId]) throw new ValidationError(`這張籤已經被 ${k.draws[prizeId].by} 撕開了`);
+    k.draws[prizeId] = { timestamp, by };
+    return `一番賞開獎：${ticketLabel(k, prizeId)} ${prizeLabel(prize)}（${by}）`;
+  });
+}
+
+/** 退回籤池（開獎紀錄與分發一併清除，籤紙留在原位、重新封上） */
+export function undrawKuji(prizeId) {
+  return commit(data => {
+    const k = ensureKuji(data);
+    const prize = findPrize(k, prizeId);
+    delete k.draws[prizeId];
+    delete k.awards[prizeId];
+    return `一番賞退回籤池：${ticketLabel(k, prizeId)} ${prizeLabel(prize)}`;
+  });
+}
+
+/** 把開出的獎品分發給玩家（或改發給別人） */
+export function awardKuji(prizeId, to) {
+  if (!PLAYERS.includes(to)) throw new ValidationError('請選擇要分發的玩家');
+  const timestamp = formatTimestamp();
+  return commit(data => {
+    const k = ensureKuji(data);
+    const prize = findPrize(k, prizeId);
+    if (!k.draws[prizeId]) throw new ValidationError('這個獎品還沒被抽出，不能分發');
+    const previous = k.awards[prizeId];
+    k.awards[prizeId] = { timestamp, to };
+    return `${previous ? '一番賞改發' : '一番賞分發'}：${prizeLabel(prize)}（給 ${to}）`;
+  });
+}
+
+export function unawardKuji(prizeId) {
+  return commit(data => {
+    const k = ensureKuji(data);
+    const prize = findPrize(k, prizeId);
+    delete k.awards[prizeId];
+    return `一番賞取消分發：${prizeLabel(prize)}`;
+  });
+}
+
+/** 調整玩家的額外抽數（小遊戲獎勵等，可為負數） */
+export function setKujiBonus(player, bonus) {
+  if (!PLAYERS.includes(player)) throw new ValidationError('玩家不在名單中');
+  if (!Number.isInteger(bonus) || bonus < -9 || bonus > 9) throw new ValidationError('額外抽數需為 -9～9 的整數');
+  return commit(data => {
+    const k = ensureKuji(data);
+    if (bonus === 0) delete k.bonus[player];
+    else k.bonus[player] = bonus;
+    return `一番賞額外抽數：${player} ${bonus > 0 ? '+' : ''}${bonus}`;
+  });
+}
+
+/** 新增獎品：放進籤池後重新洗牌還沒撕開的籤，看不出新獎品在哪一張 */
+export function createKujiPrize(input) {
+  const prize = { id: newId('kuji'), ...validateItem('kuji', input) };
+  return commit(data => {
+    const k = ensureKuji(data);
+    k.prizes.push(prize);
+    reshuffleSealed(k);
+    return `一番賞新增獎品：${prizeLabel(prize)}`;
+  });
+}
+
+export function updateKujiPrize(prizeId, input) {
+  const values = validateItem('kuji', input);
+  return commit(data => {
+    const k = ensureKuji(data);
+    const prize = findPrize(k, prizeId);
+    Object.assign(prize, values);
+    return `一番賞編輯獎品：${prizeLabel(prize)}`;
+  });
+}
+
+export function deleteKujiPrize(prizeId) {
+  return commit(data => {
+    const k = ensureKuji(data);
+    const prize = findPrize(k, prizeId);
+    k.prizes.splice(k.prizes.indexOf(prize), 1);
+    k.tickets = k.tickets.filter(id => id !== prizeId);
+    delete k.draws[prizeId];
+    delete k.awards[prizeId];
+    return `一番賞刪除獎品：${prizeLabel(prize)}`;
+  });
+}
+
+/** 重新洗牌還沒撕開的籤 */
+export function shuffleKuji() {
+  return commit(data => {
+    const k = ensureKuji(data);
+    reshuffleSealed(k);
+    return '一番賞：重新洗牌未開封籤紙';
+  });
+}
+
+/** 重置：清除全部開獎與分發紀錄，所有籤重新洗牌（獎品清單與額外抽數保留） */
+export function resetKuji() {
+  return commit(data => {
+    const k = ensureKuji(data);
+    k.draws = {};
+    k.awards = {};
+    k.tickets = shuffle(k.prizes.map(p => p.id));
+    return '一番賞：重置開獎紀錄並重新洗牌';
+  });
+}

@@ -24,8 +24,47 @@ export const state = {
     drawnChallenge: null,
     /** 尚未儲存的骰子點數（玩家 → 3 個點數字串），重新渲染時保留 */
     diceDraft: {},
+    /** 一番賞：目前輪到誰抽（主辦人在抽獎頁選擇） */
+    kujiDrawer: null,
+    /** 一番賞：已撕開、正在存到 GitHub 的籤（獎品 id → 抽獎人），存好前也算已開出 */
+    kujiPending: new Map(),
   },
 };
+
+const EMPTY_KUJI = { prizes: [], tickets: [], draws: {}, awards: {}, bonus: {} };
+
+/**
+ * 一番賞資料（data.kuji）
+ * - prizes：獎品 { id, tier, name }
+ * - tickets：籤紙順序（獎品 id 陣列，第 i 張籤 = 籤號 i+1）
+ * - draws：開獎紀錄 獎品 id → { timestamp, by }（by：抽獎人）
+ * - awards：分發紀錄 獎品 id → { timestamp, to }（主辦人分發給哪位玩家）
+ * - bonus：玩家 → 額外加／減抽數
+ */
+export function kuji() {
+  return { ...EMPTY_KUJI, ...(state.shared?.kuji ?? {}) };
+}
+
+export function kujiPrize(prizeId) {
+  return kuji().prizes.find(p => p.id === prizeId) ?? null;
+}
+
+/** 開獎紀錄（存檔中的籤也算，抽獎人為正在記錄的玩家） */
+export function kujiDrawOf(prizeId) {
+  const pending = state.ui.kujiPending.get(prizeId);
+  if (pending) return { by: pending, timestamp: '', pending: true };
+  return kuji().draws[prizeId] ?? null;
+}
+
+export function kujiAwardOf(prizeId) {
+  return kuji().awards[prizeId] ?? null;
+}
+
+/** 籤號（兩位數），依籤紙目前的位置 */
+export function kujiTicketNo(prizeId) {
+  const index = kuji().tickets.indexOf(prizeId);
+  return index < 0 ? '--' : String(index + 1).padStart(2, '0');
+}
 
 export function items(collection) {
   return state.shared?.collections[collection] ?? [];

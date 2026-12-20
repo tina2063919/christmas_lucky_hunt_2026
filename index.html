@@ -14,7 +14,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261218-2"></script>
+  <script src="js/tailwind.config.js?v=20261220-1"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,36 +25,39 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261218-2 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261220-1 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261218-2" />
+  <link rel="stylesheet" href="css/style.css?v=20261220-1" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261218-2",
-      "./js/catalog.js": "./js/catalog.js?v=20261218-2",
-      "./js/components.js": "./js/components.js?v=20261218-2",
-      "./js/config.js": "./js/config.js?v=20261218-2",
-      "./js/crypto.js": "./js/crypto.js?v=20261218-2",
-      "./js/data.js": "./js/data.js?v=20261218-2",
-      "./js/github.js": "./js/github.js?v=20261218-2",
-      "./js/modals.js": "./js/modals.js?v=20261218-2",
-      "./js/notify.js": "./js/notify.js?v=20261218-2",
-      "./js/player.js": "./js/player.js?v=20261218-2",
-      "./js/secret.js": "./js/secret.js?v=20261218-2",
-      "./js/report.js": "./js/report.js?v=20261218-2",
-      "./js/state.js": "./js/state.js?v=20261218-2",
-      "./js/tools.js": "./js/tools.js?v=20261218-2",
-      "./js/utils.js": "./js/utils.js?v=20261218-2",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261218-2",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261218-2",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261218-2",
-      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261218-2",
-      "./js/views/props.js": "./js/views/props.js?v=20261218-2",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261218-2",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261218-2"
+      "./js/app.js": "./js/app.js?v=20261220-1",
+      "./js/catalog.js": "./js/catalog.js?v=20261220-1",
+      "./js/components.js": "./js/components.js?v=20261220-1",
+      "./js/config.js": "./js/config.js?v=20261220-1",
+      "./js/crypto.js": "./js/crypto.js?v=20261220-1",
+      "./js/data.js": "./js/data.js?v=20261220-1",
+      "./js/github.js": "./js/github.js?v=20261220-1",
+      "./js/modals.js": "./js/modals.js?v=20261220-1",
+      "./js/notify.js": "./js/notify.js?v=20261220-1",
+      "./js/player.js": "./js/player.js?v=20261220-1",
+      "./js/secret.js": "./js/secret.js?v=20261220-1",
+      "./js/report.js": "./js/report.js?v=20261220-1",
+      "./js/state.js": "./js/state.js?v=20261220-1",
+      "./js/tools.js": "./js/tools.js?v=20261220-1",
+      "./js/utils.js": "./js/utils.js?v=20261220-1",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261220-1",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261220-1",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261220-1",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261220-1",
+      "./js/views/props.js": "./js/views/props.js?v=20261220-1",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261220-1",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261220-1",
+      "./js/views/kuji.js": "./js/views/kuji.js?v=20261220-1",
+      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261220-1",
+      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261220-1"
     }
   }
   </script>
@@ -155,6 +158,16 @@
         </div>
       </button>
 
+      <button data-player-only data-action="switch-tab" data-tab="myprizes" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">MY PRIZES</span>
+          <span data-badge="myprizes" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0 份</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-gift text-berry-700"></i> 我的獎品
+        </div>
+      </button>
+
       <button data-player-hide data-action="switch-tab" data-tab="props" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-80">PART 01</span>
@@ -202,6 +215,27 @@
         </div>
         <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
           <i class="fa-solid fa-trophy text-berry-700"></i> 積分排行榜
+        </div>
+      </button>
+
+      <!-- 主辦人：一番賞抽獎與獎品分發管理 -->
+      <button data-player-hide data-action="switch-tab" data-tab="kuji" class="tab-btn journal-frame rounded-xl p-3 text-left transition lg:col-span-3" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 06</span>
+          <span data-badge="kuji" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-ticket text-berry-700"></i> 一番賞抽獎
+        </div>
+      </button>
+
+      <button data-player-hide data-action="switch-tab" data-tab="kujiadmin" class="tab-btn journal-frame rounded-xl p-3 text-left transition lg:col-span-2" role="tab">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 07</span>
+          <span data-badge="kujiadmin" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0</span>
+        </div>
+        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
+          <i class="fa-solid fa-gift text-hinoki-600"></i> 獎品分發管理
         </div>
       </button>
     </nav>
@@ -525,6 +559,183 @@
       </div>
     </section>
 
+    <!-- ==========================================
+         分頁六：一番賞抽獎（主辦人）
+         ========================================== -->
+    <section id="tab-kuji" class="tab-panel hidden space-y-5">
+      <!-- 控制台：獎池統計與「輪到誰抽」 -->
+      <div class="journal-frame bg-forest-800 text-cream-100 rounded-2xl p-5 sm:p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="text-xs font-display tracking-widest text-hinoki-400 uppercase">ICHIBAN KUJI ｜ ALISHAN LIMITED</div>
+            <h2 class="font-serifTC text-xl sm:text-2xl font-bold text-cream-50">
+              撕開屬於你的 <span class="text-hinoki-400">2026 聖誕幸運籤</span>！
+            </h2>
+            <p class="text-xs sm:text-sm text-cream-200 leading-relaxed">
+              選好輪到誰抽，點選密封籤紙放大，沿虛線往右滑或按「一鍵撕開」揭曉。抽數依積分排行榜名次決定；開出的獎品到「獎品分發管理」分發給玩家。
+            </p>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-forest-900/90 rounded-xl p-2.5 border border-hinoki-500/40">
+                <div class="text-[11px] text-cream-300">剩餘籤紙</div>
+                <div class="font-display font-bold text-2xl text-cream-50 mt-0.5">
+                  <span id="kuji-stat-left">0</span><span class="text-sm text-cream-300">/<span id="kuji-stat-total">0</span></span>
+                </div>
+              </div>
+              <div class="bg-forest-900/90 rounded-xl p-2.5 border border-hinoki-500/40">
+                <div class="text-[11px] text-cream-300">已開出</div>
+                <div id="kuji-stat-opened" class="font-display font-bold text-2xl text-cream-50 mt-0.5">0</div>
+              </div>
+              <div class="bg-berry-700 rounded-xl p-2.5 border border-cream-100/30">
+                <div class="text-[11px] text-cream-200">A 賞狀態</div>
+                <div id="kuji-stat-a" class="font-serifTC font-bold text-sm sm:text-base text-cream-50 mt-1.5 leading-tight">—</div>
+              </div>
+            </div>
+            <div id="kuji-tier-left" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-forest-900/90 rounded-2xl p-4 border border-hinoki-500/40">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-display tracking-widest text-hinoki-400 uppercase">STEP 1 ｜ 輪到誰抽？</span>
+              <span class="text-[11px] text-cream-300">再點一次可取消選擇</span>
+            </div>
+            <div id="kuji-drawers" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"></div>
+            <p id="kuji-quota-note" class="text-[11px] text-hinoki-400 mt-3 empty:hidden"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 籤紙板 -->
+        <div class="lg:col-span-8 journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hinoki-500/30 pb-4">
+            <div>
+              <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
+                ICHIBAN KUJI BOARD
+              </div>
+              <h3 class="font-serifTC text-xl sm:text-2xl font-bold text-forest-800">阿里山一番賞・籤紙抽獎區</h3>
+              <p class="text-xs sm:text-sm text-forest-700 mt-1">STEP 2 ｜ 點選任意一張密封籤紙即可放大並沿虛線撕開！</p>
+            </div>
+            <span id="kuji-turn" class="self-start sm:self-center"></span>
+          </div>
+          <div class="mt-4 rounded-2xl bg-cream-200 p-3 sm:p-4 border border-hinoki-500/30">
+            <div id="kuji-board" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- 獎項清單海報 -->
+        <aside class="lg:col-span-4 journal-frame bg-cream-50 rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-2 border-b border-hinoki-500/30 pb-3">
+            <div>
+              <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">PRIZE LIST</span>
+              <h3 class="font-serifTC text-lg font-bold text-forest-800">獎項清單海報</h3>
+            </div>
+            <i class="fa-solid fa-gift text-2xl text-hinoki-600"></i>
+          </div>
+          <div id="kuji-poster" class="space-y-3 mt-4"></div>
+        </aside>
+      </div>
+
+      <!-- 開獎紀錄 -->
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="border-b border-hinoki-500/30 pb-3 mb-3">
+          <span class="text-xs font-display font-bold tracking-widest text-hinoki-600 uppercase">DRAW HISTORY</span>
+          <h3 class="font-serifTC text-lg font-bold text-forest-800">開獎紀錄</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr class="border-b-2 border-hinoki-500/50 bg-cream-100 text-xs text-forest-700">
+                <th class="py-2.5 px-3 font-bold">籤號</th>
+                <th class="py-2.5 px-3 font-bold">抽獎人</th>
+                <th class="py-2.5 px-3 font-bold">獎等</th>
+                <th class="py-2.5 px-3 font-bold">獎品</th>
+                <th class="py-2.5 px-3 font-bold">分發</th>
+                <th class="py-2.5 px-3 font-bold text-right">撕開時間</th>
+              </tr>
+            </thead>
+            <tbody id="kuji-history" class="divide-y divide-hinoki-500/20"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         分頁七：一番賞獎品分發管理（主辦人）
+         ========================================== -->
+    <section id="tab-kujiadmin" class="tab-panel hidden space-y-5">
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-hinoki-500/30 pb-4 mb-5">
+          <div>
+            <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
+              PRIZE DELIVERY
+            </div>
+            <h2 class="font-serifTC text-xl sm:text-2xl font-bold text-forest-800">一番賞獎品分發</h2>
+            <p class="text-xs sm:text-sm text-forest-700 mt-1">
+              抽出的獎品分發給玩家帳號後，玩家登入就能在「<strong>我的獎品</strong>」看到。預設分發給抽獎人，也可以按 <i class="fa-solid fa-user-pen"></i> 改發給其他玩家；撕錯籤可按 <i class="fa-solid fa-box-archive"></i> 退回籤池。
+            </p>
+          </div>
+          <div id="kujiadmin-summary" class="flex flex-wrap gap-1.5 self-start sm:self-center"></div>
+        </div>
+        <div id="kujiadmin-delivery" class="space-y-3"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <!-- 抽獎資格 -->
+        <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-hinoki-500/30 pb-3 mb-4">
+            <div>
+              <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">DRAW QUOTA</span>
+              <h3 class="font-serifTC text-lg font-bold text-forest-800">抽獎資格</h3>
+              <p class="text-xs text-forest-700 mt-1">依目前積分排行榜名次：<span id="kujiadmin-quota-rule"></span>。用 − ／ ＋ 調整小遊戲的額外抽數。</p>
+            </div>
+            <span id="kujiadmin-quota-total" class="px-3 py-1 rounded-full bg-forest-800 text-cream-50 text-xs font-medium"></span>
+          </div>
+          <div id="kujiadmin-quota" class="space-y-2"></div>
+        </div>
+
+        <!-- 獎品清單 -->
+        <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-hinoki-500/30 pb-3 mb-4">
+            <div>
+              <span class="text-xs font-display font-bold tracking-widest text-hinoki-600 uppercase">PRIZE POOL</span>
+              <h3 class="font-serifTC text-lg font-bold text-forest-800">獎品清單（共 <span id="kujiadmin-prize-count">0</span> 份）</h3>
+              <p class="text-xs text-forest-700 mt-1">一個獎品對應一張籤。新增獎品時會自動重新洗牌未開封的籤。</p>
+            </div>
+            <button data-action="kuji-create" class="add-btn">
+              <i class="fa-solid fa-plus"></i> 新增獎品
+            </button>
+          </div>
+          <div id="kujiadmin-prizes" class="space-y-2"></div>
+          <div class="mt-4 pt-4 border-t border-hinoki-500/30 flex flex-wrap items-center justify-end gap-2">
+            <button data-action="kuji-shuffle" class="px-3.5 py-2 rounded-xl bg-hinoki-600 hover:bg-hinoki-500 text-cream-50 text-xs font-bold transition active:scale-95">
+              <i class="fa-solid fa-shuffle"></i> 洗牌未開封的籤
+            </button>
+            <button data-action="kuji-reset" class="px-3.5 py-2 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 text-xs font-bold transition shadow active:scale-95">
+              <i class="fa-solid fa-rotate"></i> 重置全部開獎紀錄
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         玩家模式：我的獎品
+         ========================================== -->
+    <section id="tab-myprizes" class="tab-panel hidden space-y-5">
+      <div id="myprizes-summary" class="journal-frame bg-forest-800 text-cream-100 rounded-2xl p-5 sm:p-6"></div>
+
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+        <div class="border-b border-hinoki-500/30 pb-3 mb-4">
+          <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
+            ICHIBAN KUJI
+          </div>
+          <h2 class="font-serifTC text-xl font-bold text-forest-800">我的獎品</h2>
+          <p class="text-xs sm:text-sm text-forest-700 mt-1">主辦人分發給你的阿里山一番賞獎品，活動結束時憑這一頁領取喔！</p>
+        </div>
+        <div id="myprizes-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
     <!-- 秘密頁面（特殊帳號）：登入兩秒後轉為像素風，訊息以打字機效果出現 -->
     <section id="secret-room" data-secret-only class="py-6">
       <div class="secret-box journal-frame bg-cream-50 rounded-2xl max-w-2xl mx-auto p-6 sm:p-8 shadow-lg">
@@ -674,6 +885,82 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：一番賞撕籤（雙層籤紙：上層封面往右撕開，露出下層獎項）
+       ========================================== -->
+  <div id="kuji-tear-modal" class="modal-backdrop hidden">
+    <div class="w-full max-w-lg flex flex-col items-center gap-5">
+      <div class="w-full max-w-[420px] flex items-center justify-between text-cream-50">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="bg-berry-700 px-3 py-1 rounded-full text-xs font-display font-bold tracking-wider border border-cream-100/40">
+            籤紙編號 #<span id="kuji-modal-no">01</span>
+          </span>
+          <span id="kuji-modal-drawer" class="text-sm font-bold"></span>
+        </div>
+        <button type="button" data-close class="w-9 h-9 rounded-full bg-cream-100 text-forest-800 hover:bg-berry-700 hover:text-cream-50 transition flex items-center justify-center shadow" title="關閉">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="kuji-stage relative w-full max-w-[420px] h-[270px] sm:h-[290px]">
+        <!-- 下層：獎項揭曉 -->
+        <div id="kuji-inner" class="kuji-face absolute inset-0 rounded-2xl bg-cream-100 overflow-hidden flex flex-col justify-between p-5">
+          <div class="flex items-center justify-between border-b border-dashed border-hinoki-500/50 pb-2">
+            <span class="font-display font-bold text-xs tracking-widest text-forest-700">ALISHAN 2026 • OFFICIAL PRIZE</span>
+            <span id="kuji-reveal-no" class="font-display font-bold text-xs text-hinoki-700">#01</span>
+          </div>
+          <div class="flex-1 flex flex-col items-center justify-center text-center my-2 relative">
+            <div id="kuji-reveal-tier" class="font-display font-bold text-6xl sm:text-7xl leading-none tracking-tight text-berry-700">A 賞</div>
+            <div id="kuji-reveal-name" class="mt-3 font-serifTC font-bold text-lg sm:text-xl text-forest-900 px-3 leading-snug"></div>
+            <span id="kuji-reveal-stamp" class="postmark-stamp hidden absolute -right-1 bottom-0 px-3 py-1 rounded font-serifTC font-bold text-sm tracking-widest bg-cream-50/80">當選確定</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-bold text-hinoki-700 border-t border-dashed border-hinoki-500/50 pt-2">
+            <span>CHRISTMAS LUCKY HUNT 2026</span>
+            <span id="kuji-reveal-winner" class="text-forest-800"></span>
+          </div>
+        </div>
+
+        <!-- 上層：可撕式封面 -->
+        <div id="kuji-cover" class="kuji-cover absolute inset-0 rounded-2xl overflow-hidden flex bg-forest-800 text-cream-50">
+          <div class="w-16 bg-berry-700 flex flex-col items-center justify-between py-4 px-1 shrink-0">
+            <span class="text-[10px] font-bold tracking-widest [writing-mode:vertical-rl]">一番くじ</span>
+            <span id="kuji-cover-no" class="font-display font-bold text-lg">#01</span>
+            <i class="fa-solid fa-tree text-hinoki-400"></i>
+          </div>
+          <div class="kuji-perforation h-full shrink-0"></div>
+          <div class="flex-1 p-5 flex flex-col justify-between">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-[11px] font-display font-bold tracking-widest text-hinoki-400">CHRISTMAS 2026</div>
+                <div class="font-serifTC font-bold text-xl sm:text-2xl leading-tight mt-0.5">勇闖阿里山</div>
+              </div>
+              <div class="text-xs font-bold bg-cream-100 text-forest-800 px-2 py-1 rounded rotate-3 shadow">撕開處 ▼</div>
+            </div>
+            <div class="my-auto text-center space-y-1">
+              <div class="inline-block px-3 py-1 rounded-full bg-cream-100/15 border border-cream-100/30 text-xs font-bold tracking-wider">
+                往右滑動 或 點擊下方按鈕
+              </div>
+              <div class="font-serifTC font-bold text-lg text-hinoki-400">⟶ 沿虛線撕開 ⟶</div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-cream-300 font-bold">
+              <span class="font-display tracking-wider">ALISHAN LUCKY HUNT</span>
+              <span>祝你中 A 賞！</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap justify-center">
+        <button type="button" id="kuji-btn-tear" class="px-6 py-3 rounded-2xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-serifTC font-bold text-base border-2 border-cream-100/60 shadow-lg transition active:scale-95">
+          <i class="fa-solid fa-scissors"></i> 一鍵沿虛線撕開
+        </button>
+        <button type="button" id="kuji-btn-done" class="hidden px-6 py-3 rounded-2xl bg-forest-800 hover:bg-forest-700 text-cream-50 font-serifTC font-bold text-base border-2 border-hinoki-400 shadow-lg transition active:scale-95">
+          <i class="fa-solid fa-gift text-hinoki-400"></i> 收下獎品並關閉
+        </button>
+      </div>
     </div>
   </div>
 

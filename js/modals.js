@@ -26,6 +26,9 @@ function close(modal) {
   if (openModalEl === modal) openModalEl = null;
 }
 
+/** 給各分頁自己的 Modal 使用（例如一番賞撕籤視窗），一樣支援點背景、[data-close]、Esc 關閉 */
+export { open as openModal, close as closeModal };
+
 /** 點擊背景、[data-close] 按鈕或按 Esc 皆可關閉（[data-persistent] 的視窗除外，例如登入） */
 export function initModals() {
   document.querySelectorAll('.modal-backdrop:not([data-persistent])').forEach(modal => {
@@ -216,7 +219,7 @@ export function openEditor({ collection, item, onSubmit }) {
  * @param {string[]} [opts.selected]  目前的完成者（修改時帶入）
  * @param {string} opts.confirmLabel
  * @param {boolean} [opts.allowNone]  是否提供「無人得分」選項
- * @param {'complete'|'issue'} [opts.mode]  完成者（預設）或發放對象，影響視窗用語
+ * @param {'complete'|'issue'|'prize'} [opts.mode]  完成者（預設）、秘密任務發放對象或一番賞分發對象，影響視窗用語
  * @param {(names: string[]) => Promise<void>} opts.onConfirm  空陣列代表無人得分
  */
 export function openCompleter({ heading, targetTitle, pointsText, multiple, selected = [], confirmLabel, allowNone = true, mode = 'complete', onConfirm }) {
@@ -228,10 +231,14 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
   let picked = [...selected];
   let noneChosen = false; // 是否明確選了「無人得分」
 
-  const isIssue = mode === 'issue';
-  field(modal, 'kicker').textContent = isIssue ? 'SECRET DELIVERY' : 'MISSION COMPLETE';
-  field(modal, 'target-label').textContent = isIssue ? '發放項目：' : '完成項目：';
-  field(modal, 'legend').textContent = isIssue ? '發放給' : '完成者';
+  const wording = {
+    complete: { kicker: 'MISSION COMPLETE', target: '完成項目：', legend: '完成者' },
+    issue: { kicker: 'SECRET DELIVERY', target: '發放項目：', legend: '發放給' },
+    prize: { kicker: 'PRIZE DELIVERY', target: '分發獎品：', legend: '分發給' },
+  }[mode];
+  field(modal, 'kicker').textContent = wording.kicker;
+  field(modal, 'target-label').textContent = wording.target;
+  field(modal, 'legend').textContent = wording.legend;
   field(modal, 'heading').textContent = heading;
   field(modal, 'target-title').textContent = targetTitle;
   field(modal, 'points').textContent = pointsText;

@@ -79,6 +79,27 @@ export const SECRET_LEVELS = {
 };
 
 /**
+ * 一番賞獎等（A～F）
+ * - badgeClass：獎等徽章底色
+ * - textClass：揭曉時的大字顏色
+ */
+export const KUJI_TIERS = {
+  A: { badgeClass: 'wax-seal text-cream-50', textClass: 'text-berry-700' },
+  B: { badgeClass: 'bg-hinoki-600 text-cream-50', textClass: 'text-hinoki-600' },
+  C: { badgeClass: 'bg-hinoki-400 text-forest-900', textClass: 'text-hinoki-500' },
+  D: { badgeClass: 'bg-forest-700 text-cream-50', textClass: 'text-forest-700' },
+  E: { badgeClass: 'bg-forest-900 text-cream-100', textClass: 'text-forest-900' },
+  F: { badgeClass: 'bg-cream-300 text-forest-800 border border-hinoki-500/40', textClass: 'text-hinoki-700' },
+};
+
+/** 一番賞抽數：依積分排行榜名次（第 1 名起），名次超出表格的玩家用最後一個值 */
+export const KUJI_DRAWS_BY_RANK = [4, 3, 2, 2, 1, 1, 1];
+
+export function kujiBaseDraws(rank) {
+  return KUJI_DRAWS_BY_RANK[rank - 1] ?? KUJI_DRAWS_BY_RANK[KUJI_DRAWS_BY_RANK.length - 1];
+}
+
+/**
  * 四大題庫的欄位定義
  * type: text（單行）| textarea（多行）| select（固定選項）| int（整數）
  */
@@ -128,6 +149,16 @@ export const COLLECTIONS = {
       { key: 'code', label: '任務代號', type: 'text', required: true, max: 12, placeholder: '例：SM-15' },
       { key: 'title', label: '任務名稱', type: 'text', required: true, max: 40 },
       { key: 'desc', label: '任務內容', type: 'textarea', required: true, max: 300 },
+    ],
+  },
+  /** 一番賞獎品（存在 data.kuji.prizes，不是一般題庫，只借用編輯表單與驗證） */
+  kuji: {
+    label: '一番賞獎品',
+    idPrefix: 'kuji',
+    titleField: 'name',
+    fields: [
+      { key: 'tier', label: '獎等', type: 'select', options: Object.keys(KUJI_TIERS), required: true },
+      { key: 'name', label: '獎品名稱', type: 'text', required: true, max: 60 },
     ],
   },
 };
@@ -191,6 +222,8 @@ export function describeItem(collection, item) {
       return `30秒挑戰：${item.title}`;
     case 'secrets':
       return `秘密任務 ${item.code}：${item.title}`;
+    case 'kuji':
+      return `一番賞 ${item.tier} 賞：${item.name}`;
     default:
       return item.id;
   }
