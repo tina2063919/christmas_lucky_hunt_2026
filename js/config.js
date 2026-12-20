@@ -49,13 +49,13 @@ export const SITE_CONFIG = {
    *    並把到期日設在活動結束後，活動結束後到 GitHub 刪除這組 Token。
    */
   playerTokens: {
-    '岳': { iterations: 300000, salt: '2U+6VTvHihXWRb0auTQjsw==', iv: 'DT2y+gY+mKKTHGHF', data: 'Z54yYJeHtx4AIMCREKModNNjUkcGRR4c7yIBCnRLLce4LyLRRE1tkZQeET6n4idumqRJRdPoqC6MuGNw/MWrqYY8BhIVi55GQZmWixRjvDMykbz11xE8M7HkGt7LIcX7KTs5p5wBOAf0wbLriQ==' },
-    '慷': { iterations: 300000, salt: '2QwVEFO4YSqjHV+ptnvBLg==', iv: 'Me2gYI3f1KZV1NuW', data: 'EvaoHeQhXU5zDteW4FumT31dnV7PdJki2oL0SPyaFBMvnLpL95Tqcvx0++jGl2Bl4pEl94Msun4q+roVsv/pX/8vyzoc6j4sGi4fsGngL8EnKmEEN8xxAf318b0cb5eMAUuD7AMECt4lnWifbg==' },
-    '咖咖': { iterations: 300000, salt: 'P95/m6zAsPsC5JRS78J+Ew==', iv: 'b1nsq5TcSeq+hx5Q', data: '1Z1t7V+m5b6Ftp646dIH6BWWv5iV3FbgmYWuxOmuSVjHrkLoSIyzRQkgVmk6I3OEEffqlWKC+hxFtvESXOm81aM0YmJdnhSO15KZ3wmRSKcjiEZYteKdDg+eHIkkA/bNnhs5xM1AQhF79OwMYg==' },
-    '笨貓': { iterations: 300000, salt: 'CaMSdTxv4tbEbLaOI7LAUA==', iv: 'uyflgSIf7CbYN1f1', data: 'rS61YiDt4TTs4Bp0gLwq6aIXeGaXuQvJvJGq7W6+/4h5UeoeZebJPY1BcYqBf0IelGn1mvlB2+ee0pBdEQtABguXRFQbXUmW/X5qLkx2QSSOCo+d1Xuhf9H0aBepbtgP8LIdT5z8yXC58pYbiw==' },
-    'Rose': { iterations: 300000, salt: 'dO3WqkVBC49d5tgP3K/dBg==', iv: 'YhZsv4AfXw9wLdCv', data: 'rBDscBSuV9TKx+YExHELnEfGxTcrP8YNZoFlJ9gQey6kS8k9KmwItXbNaK04Fu8YezY1HfmHr2jteGh0FHlsP6Ftn0YLJjFZPk9lOz2IpeYky8Zs9MCxgOswPTiF0E5EURXfhOyYC5tf04UCqA==' },
-    '11': { iterations: 300000, salt: 'JBygXPaQLZTSfWv9LAOgaw==', iv: 'KabMUc7JbGn1Y59e', data: 'O7D7ZoyDDpq2a/6s2DpB9RLOrNtsQvipjfu+gUvw9PYGNvejC0tV0zlr3CbQoTWMOr1Ih8MiLGGouSlmpn3/KHVonsjE0d6ZjYnnW6SBu48x1Nbr6rgXFkDROAlfFnvCS06PN53bX8AuDfcvjg==' },
-    'Amber': { iterations: 300000, salt: 'rP1MQimLqZlL2O5TrTQsrg==', iv: 'VTqyXgDsgYsQ40Qa', data: '81amqQcP3VvflJ4c+yiIrXR1Ratm9Cky/Do03WTV4jCOyl91TJZKra6IM4Kf0YDz5errKrcL3uEn2ksKrpVykqshYYGIuPvp8QFgk7oVeJwNmOl0HGWxI/dHkaXya3t9Mw/2ZI0l/FZUqFR6cA==' },
+    '岳': { iterations: 300000, salt: 'qmBmawyYlzij1YYmwPtTHA==', iv: 'xrpgALyMFEed4c9r', data: 'IDXXUSdPc8GEeXbR8weY6yrUYGCY7wAYr6oN43JU9dtA093Yy1JJaYkMw2SVHl6Vp3I8XJihPjVPT8/nBQf/GuCnnTSZ5pPxuwSsI+tGUvbdallUNXMBH5ieFy7D7VKdkihl8R4DuSOxXA+NfA==' },
+    '慷': { iterations: 300000, salt: '75xJN5dkI8VL3eaBL/0qhA==', iv: 'hykdaIPVmh5jWz1/', data: '0t89n+DETz9SAQhkAmDe/JvBNSj7H2fUuZo2eTh9a1baA6xrwL5vAmWYDrfV2fEeO0p+FqMKdm/hN5S9wbiEHyB7BKxhfdt4giCc7W75kCddRunKlFqwTKDqZ7KLbiyInMvJQtnrCBoJELUq0Q==' },
+    '咖咖': { iterations: 300000, salt: 'OjM43+mkHVGiv5gheHrsSw==', iv: '9f+cNH86wWcOaFIU', data: 'lkn6/yjoUqYVpetrPEtRwzlkNLsglKpDibl2VRoTITBy7N79uhW2NPi48xSoIL0IKdPQLZaHTUjd3oxvpMXxlbMOEXueDPg+RhhL9tL24RnGXV5RFDzanuDJq59tEgTFUFE9jX04uN2YD8BIiw==' },
+    '笨貓': { iterations: 300000, salt: 'MFV6E7Ihzl4Km6WuCUM5Gw==', iv: 'YXNZfA4cuQNcHOQB', data: 'P/1Qn+I7grrUzSWPD1PVhtJ5ezB/mvzVNIBdBfuugOYNEQc6+hwe0+lOjJATl4WySVv/CqYRB5T0FExOyMRlir+h0/mNkcylRMDS5dQqDQv4XkJ5N+/v9RzxlJFcHkwvK03p7XtMo8QPvUOOaQ==' },
+    'Rose': { iterations: 300000, salt: 'q4BVxzod7GEEQmVqoNLk0A==', iv: 'XA70yKccGtBrO2hu', data: 'mF79nlx3/uJDmVbOO4UauzxMKfEKa96YHkbyXY+6os3k82gk7sH970skI6E++EbM8++aGJFvSXV+gw1k8s9B2OpDMOgZyPOFIRSNANuLJmxv9tfE/ueFbb+ex8GLQQLbn0lsNDkGD7+yffA2OA==' },
+    '11': { iterations: 300000, salt: 'MZG+rltZSVi5sjUTlr5wog==', iv: 'IQdGh4p14NZnQArt', data: '53oFavWurvf3ge1wgNuH4uZDIEKDIfKricGjqzkxkdm3kiBfp9rVeBfsmF0W6HRbPoll4NXZgcZ4vJO1bvK2PIWTzGFD/8d8cgZ8VF+KD2OeQ9lrp5np04lDy9hXjLF3tRcG90Y2KficYImhqw==' },
+    'Amber': { iterations: 300000, salt: 'Z0O+z6y2z2FOw1aWwC6pjw==', iv: 'jzXhQkw5S95NMXZl', data: 'gs4s9DN2ZPP1o2DY7YL8pp65eYN3FEZc7WyOw61UoRs/iYH2ON7Vgq3K6lofZIHrer+TNZfHTEz4a768/XPSFpUseBOWtRtspjeP3TMalJn9xxXgIW/WvIBylMWjU2qiTOBtHzu3lTSaG1ZVqA==' },
   },
 
   /**
