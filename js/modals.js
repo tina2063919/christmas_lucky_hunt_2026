@@ -71,6 +71,9 @@ export const openBeeEgg = () => openNotice('bee-egg-modal');
 /** 彩蛋：玩家 11 我的任務中，隨機一張咖底電子任務卡的皇冠圖示 */
 export const openEmperorEgg = () => openNotice('emperor-egg-modal');
 
+/** 彩蛋：玩家 Amber 電子任務標題分隔線上的小破洞 */
+export const openAmberEgg = () => openNotice('amber-egg-modal');
+
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);
 }
