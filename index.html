@@ -14,7 +14,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261221-6"></script>
+  <script src="js/tailwind.config.js?v=20261221-7"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,40 +25,40 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261221-6 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261221-7 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261221-6" />
+  <link rel="stylesheet" href="css/style.css?v=20261221-7" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261221-6",
-      "./js/catalog.js": "./js/catalog.js?v=20261221-6",
-      "./js/components.js": "./js/components.js?v=20261221-6",
-      "./js/config.js": "./js/config.js?v=20261221-6",
-      "./js/crypto.js": "./js/crypto.js?v=20261221-6",
-      "./js/data.js": "./js/data.js?v=20261221-6",
-      "./js/github.js": "./js/github.js?v=20261221-6",
-      "./js/modals.js": "./js/modals.js?v=20261221-6",
-      "./js/notify.js": "./js/notify.js?v=20261221-6",
-      "./js/player.js": "./js/player.js?v=20261221-6",
-      "./js/secret.js": "./js/secret.js?v=20261221-6",
-      "./js/report.js": "./js/report.js?v=20261221-6",
-      "./js/state.js": "./js/state.js?v=20261221-6",
-      "./js/tools.js": "./js/tools.js?v=20261221-6",
-      "./js/utils.js": "./js/utils.js?v=20261221-6",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261221-6",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261221-6",
-      "./js/views/adjust.js": "./js/views/adjust.js?v=20261221-6",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261221-6",
-      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261221-6",
-      "./js/views/props.js": "./js/views/props.js?v=20261221-6",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261221-6",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261221-6",
-      "./js/views/kuji.js": "./js/views/kuji.js?v=20261221-6",
-      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261221-6",
-      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261221-6"
+      "./js/app.js": "./js/app.js?v=20261221-7",
+      "./js/catalog.js": "./js/catalog.js?v=20261221-7",
+      "./js/components.js": "./js/components.js?v=20261221-7",
+      "./js/config.js": "./js/config.js?v=20261221-7",
+      "./js/crypto.js": "./js/crypto.js?v=20261221-7",
+      "./js/data.js": "./js/data.js?v=20261221-7",
+      "./js/github.js": "./js/github.js?v=20261221-7",
+      "./js/modals.js": "./js/modals.js?v=20261221-7",
+      "./js/notify.js": "./js/notify.js?v=20261221-7",
+      "./js/player.js": "./js/player.js?v=20261221-7",
+      "./js/secret.js": "./js/secret.js?v=20261221-7",
+      "./js/report.js": "./js/report.js?v=20261221-7",
+      "./js/state.js": "./js/state.js?v=20261221-7",
+      "./js/tools.js": "./js/tools.js?v=20261221-7",
+      "./js/utils.js": "./js/utils.js?v=20261221-7",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261221-7",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261221-7",
+      "./js/views/adjust.js": "./js/views/adjust.js?v=20261221-7",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261221-7",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261221-7",
+      "./js/views/props.js": "./js/views/props.js?v=20261221-7",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261221-7",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261221-7",
+      "./js/views/kuji.js": "./js/views/kuji.js?v=20261221-7",
+      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261221-7",
+      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261221-7"
     }
   }
   </script>
@@ -84,9 +84,14 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-display tracking-widest uppercase px-2 py-0.5 rounded bg-berry-700 text-cream-50 font-semibold">
+              <span id="hunt-badge" class="text-[11px] font-display tracking-widest uppercase px-2 py-0.5 rounded bg-berry-700 text-cream-50 font-semibold">
                 CHRISTMAS LUCKY HUNT 2026
               </span>
+              <!-- 彩蛋：玩家「Rose」的紅標換成蘋果（Font Awesome 圖示，Android / iOS 顯示相同） -->
+              <button type="button" id="rose-egg" data-action="rose-egg" aria-label="蘋果"
+                class="hidden px-2.5 py-0.5 rounded bg-berry-700 hover:bg-berry-600 text-cream-50 text-[13px] leading-[1.15rem] transition active:scale-95 select-none">
+                <i class="fa-solid fa-apple-whole"></i>
+              </button>
               <span class="text-xs text-cream-300 hidden sm:inline">2026/12/24 – 12/26 阿里山</span>
             </div>
             <h1 class="font-serifTC text-lg sm:text-2xl font-bold tracking-wide text-cream-50 mt-0.5">
@@ -812,6 +817,18 @@
   <div id="yue-egg-modal" class="modal-backdrop hidden">
     <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
       <p class="font-serifTC font-bold text-lg text-forest-800 mb-5">給親愛的彩蛋提示：登入</p>
+      <button type="button" data-close class="w-full py-2.5 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
+        確認
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：彩蛋（玩家 Rose 的蘋果）
+       ========================================== -->
+  <div id="rose-egg-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <p class="font-serifTC font-bold text-lg text-forest-800 mb-5">羅曼死，人第一次哭的時候，是什麼時候？</p>
       <button type="button" data-close class="w-full py-2.5 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
         確認
       </button>
