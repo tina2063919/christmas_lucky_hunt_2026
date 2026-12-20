@@ -409,7 +409,7 @@ function saveKujiDraw(prizeId, drawer) {
   const prize = kujiPrize(prizeId);
   return save(
     () => dataOps.drawKuji(prizeId, drawer),
-    `已記錄：${drawer} 抽中 ${prize?.tier ?? ''} 賞，記得到「獎品分發管理」分發`,
+    `已記錄：${drawer} 抽中 ${prize?.tier ?? ''} 賞，記得到「獎品分發」分發`,
   );
 }
 

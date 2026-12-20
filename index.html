@@ -14,7 +14,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261220-2"></script>
+  <script src="js/tailwind.config.js?v=20261220-3"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,39 +25,39 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261220-2 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261220-3 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261220-2" />
+  <link rel="stylesheet" href="css/style.css?v=20261220-3" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261220-2",
-      "./js/catalog.js": "./js/catalog.js?v=20261220-2",
-      "./js/components.js": "./js/components.js?v=20261220-2",
-      "./js/config.js": "./js/config.js?v=20261220-2",
-      "./js/crypto.js": "./js/crypto.js?v=20261220-2",
-      "./js/data.js": "./js/data.js?v=20261220-2",
-      "./js/github.js": "./js/github.js?v=20261220-2",
-      "./js/modals.js": "./js/modals.js?v=20261220-2",
-      "./js/notify.js": "./js/notify.js?v=20261220-2",
-      "./js/player.js": "./js/player.js?v=20261220-2",
-      "./js/secret.js": "./js/secret.js?v=20261220-2",
-      "./js/report.js": "./js/report.js?v=20261220-2",
-      "./js/state.js": "./js/state.js?v=20261220-2",
-      "./js/tools.js": "./js/tools.js?v=20261220-2",
-      "./js/utils.js": "./js/utils.js?v=20261220-2",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261220-2",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261220-2",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261220-2",
-      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261220-2",
-      "./js/views/props.js": "./js/views/props.js?v=20261220-2",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261220-2",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261220-2",
-      "./js/views/kuji.js": "./js/views/kuji.js?v=20261220-2",
-      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261220-2",
-      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261220-2"
+      "./js/app.js": "./js/app.js?v=20261220-3",
+      "./js/catalog.js": "./js/catalog.js?v=20261220-3",
+      "./js/components.js": "./js/components.js?v=20261220-3",
+      "./js/config.js": "./js/config.js?v=20261220-3",
+      "./js/crypto.js": "./js/crypto.js?v=20261220-3",
+      "./js/data.js": "./js/data.js?v=20261220-3",
+      "./js/github.js": "./js/github.js?v=20261220-3",
+      "./js/modals.js": "./js/modals.js?v=20261220-3",
+      "./js/notify.js": "./js/notify.js?v=20261220-3",
+      "./js/player.js": "./js/player.js?v=20261220-3",
+      "./js/secret.js": "./js/secret.js?v=20261220-3",
+      "./js/report.js": "./js/report.js?v=20261220-3",
+      "./js/state.js": "./js/state.js?v=20261220-3",
+      "./js/tools.js": "./js/tools.js?v=20261220-3",
+      "./js/utils.js": "./js/utils.js?v=20261220-3",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261220-3",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261220-3",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261220-3",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261220-3",
+      "./js/views/props.js": "./js/views/props.js?v=20261220-3",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261220-3",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261220-3",
+      "./js/views/kuji.js": "./js/views/kuji.js?v=20261220-3",
+      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261220-3",
+      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261220-3"
     }
   }
   </script>
@@ -145,10 +145,9 @@
 
   <main class="max-w-6xl mx-auto px-4 pt-6">
 
-    <!-- 分頁導覽列 -->
-    <nav class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 mb-6" role="tablist">
-      <!-- 玩家模式專用 -->
-      <button data-player-only data-action="switch-tab" data-tab="mytasks" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+    <!-- 分頁導覽列：玩家（我的任務、我的獎品、積分排行榜） -->
+    <nav data-player-only class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 mb-6" role="tablist">
+      <button data-action="switch-tab" data-tab="mytasks" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-75">MY MISSIONS</span>
           <span data-badge="mytasks" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0 分</span>
@@ -158,7 +157,7 @@
         </div>
       </button>
 
-      <button data-player-only data-action="switch-tab" data-tab="myprizes" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+      <button data-action="switch-tab" data-tab="myprizes" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-display uppercase tracking-wider opacity-75">MY PRIZES</span>
           <span data-badge="myprizes" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0 份</span>
@@ -168,77 +167,61 @@
         </div>
       </button>
 
-      <button data-player-hide data-action="switch-tab" data-tab="props" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
+      <button data-action="switch-tab" data-tab="scoreboard" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-display uppercase tracking-wider opacity-80">PART 01</span>
-          <span data-badge="props" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
-        </div>
-        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
-          <i class="fa-solid fa-suitcase-rolling"></i> 道具採購與攜帶清單
-        </div>
-      </button>
-
-      <button data-player-hide data-action="switch-tab" data-tab="electronic" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 02</span>
-          <span data-badge="electronic" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
-        </div>
-        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
-          <i class="fa-solid fa-camera-retro text-hinoki-600"></i> <span>Electronic Hunt <span data-count="electronic"></span> 關</span>
-        </div>
-      </button>
-
-      <button data-player-hide data-action="switch-tab" data-tab="challenges" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 03</span>
-          <span data-badge="challenges" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
-        </div>
-        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
-          <i class="fa-solid fa-stopwatch text-berry-700"></i> <span>30 秒挑戰題庫 (<span data-count="challenges"></span>題)</span>
-        </div>
-      </button>
-
-      <button data-player-hide data-action="switch-tab" data-tab="secrets" class="tab-btn journal-frame rounded-xl p-3 text-left transition" role="tab">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 04</span>
-          <span data-badge="secrets" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
-        </div>
-        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
-          <i class="fa-solid fa-envelope-open-text text-hinoki-600"></i> 秘密任務 &amp; 骰子總覽
-        </div>
-      </button>
-
-      <button data-action="switch-tab" data-tab="scoreboard" class="tab-btn journal-frame rounded-xl p-3 text-left transition col-span-2 lg:col-span-1" role="tab">
-        <div class="flex items-center justify-between">
-          <span data-player-hide class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 05</span>
-          <span data-player-only class="text-[11px] font-display uppercase tracking-wider opacity-75">LEADERBOARD</span>
+          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">LEADERBOARD</span>
           <span data-badge="scoreboard" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0 分</span>
         </div>
         <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
           <i class="fa-solid fa-trophy text-berry-700"></i> 積分排行榜
         </div>
       </button>
+    </nav>
 
-      <!-- 主辦人：一番賞抽獎與獎品分發管理 -->
-      <button data-player-hide data-action="switch-tab" data-tab="kuji" class="tab-btn journal-frame rounded-xl p-3 text-left transition lg:col-span-3" role="tab">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 06</span>
-          <span data-badge="kuji" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0/0</span>
+    <!-- 分頁導覽列：主辦人（依用途分兩組，按鈕精簡為一行標題＋進度） -->
+    <nav data-player-hide class="grid grid-cols-1 lg:grid-cols-7 gap-x-2.5 gap-y-3 mb-6" role="tablist">
+      <div class="lg:col-span-4">
+        <div class="text-[11px] font-display font-bold uppercase tracking-wider text-hinoki-700 mb-1.5 flex items-center gap-1.5">
+          <i class="fa-solid fa-compass"></i> MISSIONS ｜ 活動任務
         </div>
-        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
-          <i class="fa-solid fa-ticket text-berry-700"></i> 一番賞抽獎
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button data-action="switch-tab" data-tab="props" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-suitcase-rolling"></i> 道具清單</span>
+            <span data-badge="props" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0/0</span>
+          </button>
+          <button data-action="switch-tab" data-tab="electronic" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-camera-retro text-hinoki-600"></i> 電子狩獵</span>
+            <span data-badge="electronic" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0/0</span>
+          </button>
+          <button data-action="switch-tab" data-tab="challenges" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-stopwatch text-berry-700"></i> 30 秒挑戰</span>
+            <span data-badge="challenges" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0/0</span>
+          </button>
+          <button data-action="switch-tab" data-tab="secrets" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-envelope-open-text text-hinoki-600"></i> 秘密・骰子</span>
+            <span data-badge="secrets" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0/0</span>
+          </button>
         </div>
-      </button>
-
-      <button data-player-hide data-action="switch-tab" data-tab="kujiadmin" class="tab-btn journal-frame rounded-xl p-3 text-left transition lg:col-span-2" role="tab">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-display uppercase tracking-wider opacity-75">PART 07</span>
-          <span data-badge="kujiadmin" class="tab-badge text-xs px-2 py-0.5 rounded-full font-medium">0</span>
+      </div>
+      <div class="lg:col-span-3">
+        <div class="text-[11px] font-display font-bold uppercase tracking-wider text-hinoki-700 mb-1.5 flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy"></i> RESULTS ｜ 成績與獎品
         </div>
-        <div class="font-serifTC font-bold text-sm sm:text-base mt-1 flex items-center gap-1.5">
-          <i class="fa-solid fa-gift text-hinoki-600"></i> 獎品分發管理
+        <div class="grid grid-cols-3 gap-2">
+          <button data-action="switch-tab" data-tab="scoreboard" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-trophy text-berry-700"></i> 排行榜</span>
+            <span data-badge="scoreboard" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0 分</span>
+          </button>
+          <button data-action="switch-tab" data-tab="kuji" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-ticket text-berry-700"></i> 一番賞</span>
+            <span data-badge="kuji" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0/0</span>
+          </button>
+          <button data-action="switch-tab" data-tab="kujiadmin" class="tab-btn journal-frame rounded-xl px-3 py-2 text-left transition" role="tab">
+            <span class="font-serifTC font-bold text-sm flex items-center gap-1.5 whitespace-nowrap"><i class="fa-solid fa-gift text-hinoki-600"></i> 獎品分發</span>
+            <span data-badge="kujiadmin" class="tab-badge inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full font-medium">0</span>
+          </button>
         </div>
-      </button>
+      </div>
     </nav>
 
     <!-- ==========================================
@@ -283,7 +266,7 @@
           <div>
             <span class="text-xs font-display font-bold tracking-widest text-berry-700 uppercase">DAY 1–2 ｜ CROSS-DAY PHOTO MISSION</span>
             <h2 class="font-serifTC text-xl sm:text-2xl font-bold text-forest-800 mt-0.5">
-              Electronic Hunt 電子任務卡題庫（4 大主題 × 3 關）
+              電子狩獵任務卡（4 主題 × 3 關）
             </h2>
             <p class="text-xs sm:text-sm text-forest-700 mt-1">
               每主題需逐關經主辦人核可解鎖。每張卡除關卡基本分（1 / 3 / 5 分）外，另計<strong>有效回報順位加分</strong>：<span class="text-berry-700 font-bold" data-rank-bonus></span>。
@@ -573,7 +556,7 @@
               撕開屬於你的 <span class="text-hinoki-400">2026 聖誕幸運籤</span>！
             </h2>
             <p class="text-xs sm:text-sm text-cream-200 leading-relaxed">
-              選好輪到誰抽，點選密封籤紙放大，沿虛線往右滑或按「一鍵撕開」揭曉。抽數依積分排行榜名次決定；開出的獎品到「獎品分發管理」分發給玩家。
+              選好輪到誰抽，點選密封籤紙放大，沿虛線往右滑或按「一鍵撕開」揭曉。抽數依積分排行榜名次決定；開出的獎品到「獎品分發」分發給玩家。
             </p>
             <div class="grid grid-cols-3 gap-2 text-center">
               <div class="bg-forest-900/90 rounded-xl p-2.5 border border-hinoki-500/40">

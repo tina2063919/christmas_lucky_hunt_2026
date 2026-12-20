@@ -132,8 +132,10 @@ export function renderScoreboard() {
   const maxTotal = players[0]?.total ?? 0;
 
   document.getElementById('scoreboard-task-count').textContent = scoredCount;
-  document.querySelector('[data-badge="scoreboard"]').textContent =
-    maxTotal > 0 ? `最高 ${maxTotal} 分` : '0 分';
+  // 玩家與主辦人各有一個排行榜分頁按鈕
+  document.querySelectorAll('[data-badge="scoreboard"]').forEach(el => {
+    el.textContent = maxTotal > 0 ? `最高 ${maxTotal} 分` : '0 分';
+  });
 
   // 保留已展開的任務明細，避免每分鐘自動重新整理時收合
   const list = document.getElementById('scoreboard-list');

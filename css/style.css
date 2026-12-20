@@ -202,9 +202,8 @@ body.is-locked > main { display: none !important; }
 /* ---------- 玩家模式（只可預覽） ---------- */
 body.is-player [data-player-hide] { display: none !important; }
 body:not(.is-player) [data-player-only] { display: none !important; }
-/* 玩家模式只有兩個分頁，平均分成兩欄 */
+/* 玩家模式只有三個分頁：兩欄（我的任務獨占一列，見下方一番賞區塊） */
 body.is-player nav[role="tablist"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-body.is-player .tab-btn { grid-column: auto; }
 
 /* 儲存中停用按鈕 */
 button:disabled { opacity: 0.6; cursor: wait; }

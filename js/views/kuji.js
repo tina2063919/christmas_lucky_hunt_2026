@@ -2,7 +2,7 @@
  * 分頁六：一番賞抽獎（主辦人）
  * ------------------------------------------------------------
  * 主辦人先選「輪到誰抽」，再點一張密封籤紙放大，沿虛線往右滑或按「一鍵撕開」揭曉獎品。
- * 開獎結果存回 data/db.json；抽出的獎品由主辦人在「獎品分發管理」分發給玩家帳號。
+ * 開獎結果存回 data/db.json；抽出的獎品由主辦人在「獎品分發」分發給玩家帳號。
  */
 
 import { PLAYERS, KUJI_TIERS, kujiBaseDraws } from '../catalog.js';
@@ -93,7 +93,7 @@ function renderConsole(prizes) {
   const totalQuota = quotas.reduce((sum, q) => sum + q.total, 0);
   const note = document.getElementById('kuji-quota-note');
   note.textContent = totalQuota === prizes.length ? ''
-    : `全員共 ${totalQuota} 抽，籤池共 ${prizes.length} 份獎品（${totalQuota > prizes.length ? `多 ${totalQuota - prizes.length} 抽` : `還有 ${prizes.length - totalQuota} 份沒人能抽`}），可到「獎品分發管理」調整額外抽數。`;
+    : `全員共 ${totalQuota} 抽，籤池共 ${prizes.length} 份獎品（${totalQuota > prizes.length ? `多 ${totalQuota - prizes.length} 抽` : `還有 ${prizes.length - totalQuota} 份沒人能抽`}），可到「獎品分發」調整額外抽數。`;
 }
 
 function renderTurn() {
@@ -151,7 +151,7 @@ function renderBoard({ prizes, tickets }) {
   if (prizes.length === 0) {
     board.innerHTML = `
       <div class="col-span-full text-center text-sm text-hinoki-700 py-10 rounded-xl border-2 border-dashed border-hinoki-500/40 bg-cream-50">
-        <i class="fa-regular fa-folder-open text-xl mb-1 block"></i>籤池還沒有獎品，請到「獎品分發管理」新增。
+        <i class="fa-regular fa-folder-open text-xl mb-1 block"></i>籤池還沒有獎品，請到「獎品分發」新增。
       </div>`;
     return;
   }
