@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 14:12:10",
+  "updatedAt": "2026/12/20 14:12:18",
   "collections": {
     "props": [
       {
@@ -547,6 +547,12 @@
         "points": 5,
         "reason": "",
         "timestamp": "2026/12/20 14:12:09"
+      },
+      {
+        "id": "adj-f16c322e",
+        "points": -1,
+        "reason": "",
+        "timestamp": "2026/12/20 14:12:17"
       }
     ]
   }
