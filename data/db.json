@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 14:13:54",
+  "updatedAt": "2026/12/20 14:14:22",
   "collections": {
     "props": [
       {
@@ -507,37 +507,23 @@
       }
     ],
     "tickets": [
+      "kuji-fcc69308",
+      "kuji-e94427c3",
       "kuji-9f6a8142",
       "kuji-7014c1e1",
-      "kuji-7f5b809f",
-      "kuji-e94427c3",
-      "kuji-c3f4780f",
-      "kuji-87335acd",
-      "kuji-62463414",
-      "kuji-3cba0c78",
-      "kuji-614da01c",
       "kuji-d5527069",
-      "kuji-fcc69308",
-      "kuji-d34de8c5",
+      "kuji-87335acd",
+      "kuji-7f5b809f",
+      "kuji-62463414",
+      "kuji-e5a8a069",
+      "kuji-614da01c",
       "kuji-69e3bb42",
-      "kuji-e5a8a069"
+      "kuji-3cba0c78",
+      "kuji-d34de8c5",
+      "kuji-c3f4780f"
     ],
-    "draws": {
-      "kuji-62463414": {
-        "timestamp": "2026/12/20 14:04:42",
-        "by": "岳"
-      },
-      "kuji-e5a8a069": {
-        "timestamp": "2026/12/20 14:13:54",
-        "by": "岳"
-      }
-    },
-    "awards": {
-      "kuji-62463414": {
-        "timestamp": "2026/12/20 14:05:01",
-        "to": "岳"
-      }
-    },
+    "draws": {},
+    "awards": {},
     "quota": {
       "慷": 1,
       "岳": 2,
