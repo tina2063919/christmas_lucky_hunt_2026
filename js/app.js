@@ -20,7 +20,7 @@ import { getToken, clearToken, getPlayerToken, setPlayerToken, clearPlayerToken,
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint, openKangEgg, openYueEgg, openRoseEgg, openCatEgg } from './modals.js';
+import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint, openKangEgg, openYueEgg, openRoseEgg, openCatEgg, openBeeEgg } from './modals.js';
 import { initNotifications, takeNewMissions, takeNewPrizes, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
@@ -714,6 +714,7 @@ const ACTIONS = {
   'yue-egg': openYueEgg,
   'rose-egg': openRoseEgg,
   'cat-egg': openCatEgg,
+  'bee-egg': openBeeEgg,
   'enable-notify': enableNotifications,
 };
 

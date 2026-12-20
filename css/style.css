@@ -384,3 +384,12 @@ body.is-player .tab-btn[data-tab="mytasks"] { grid-column: 1 / -1; }
   pointer-events: none;
   animation: kuji-confetti-fall var(--dur, 2.8s) linear forwards;
 }
+
+/* 彩蛋：玩家咖咖名字旁的小蜜蜂（輕輕上下飄） */
+.bee-egg { animation: bee-hover 2.4s ease-in-out infinite; }
+.bee-egg:hover { animation-play-state: paused; }
+@keyframes bee-hover {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-3px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) { .bee-egg { animation: none; } }

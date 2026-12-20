@@ -45,6 +45,26 @@ function notifyPanel() {
   }
 }
 
+// 彩蛋：玩家咖咖名字旁的小蜜蜂（自己畫的 SVG，Android / iOS 顯示相同）
+const BEE_PLAYER = '咖咖';
+const BEE_ICON = `
+  <button type="button" data-action="bee-egg" aria-label="蜜蜂" class="bee-egg inline-flex align-middle ml-1.5 -my-1 p-1">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <defs><clipPath id="bee-body"><ellipse cx="12.5" cy="15" rx="7" ry="5"/></clipPath></defs>
+      <ellipse cx="10" cy="8.5" rx="3.2" ry="4.6" transform="rotate(-28 10 8.5)" fill="#FCFBF8" fill-opacity=".85" stroke="#C9A27E" stroke-width=".6"/>
+      <ellipse cx="14.5" cy="8" rx="3.2" ry="4.6" transform="rotate(24 14.5 8)" fill="#FCFBF8" fill-opacity=".85" stroke="#C9A27E" stroke-width=".6"/>
+      <ellipse cx="12.5" cy="15" rx="7" ry="5" fill="#F2C14E"/>
+      <g clip-path="url(#bee-body)" fill="#142820">
+        <rect x="10.2" y="9" width="2" height="12"/>
+        <rect x="14.4" y="9" width="2" height="12"/>
+      </g>
+      <polygon points="19.3,14.3 22.5,15 19.3,15.7" fill="#142820"/>
+      <circle cx="5.6" cy="14.4" r="2.9" fill="#142820"/>
+      <circle cx="4.7" cy="13.7" r=".75" fill="#FCFBF8"/>
+      <path d="M5 11.8 Q4 9.5 2.6 9.2 M6.4 11.6 Q6.6 9.2 5.6 8.3" stroke="#142820" stroke-width=".7" fill="none" stroke-linecap="round"/>
+    </svg>
+  </button>`;
+
 function renderSummary(player) {
   const me = computeScores().players.find(p => p.name === player);
   const total = me?.total ?? 0;
@@ -53,7 +73,7 @@ function renderSummary(player) {
     <div class="flex items-center justify-between gap-4">
       <div>
         <div class="text-xs font-display tracking-widest text-hinoki-400 uppercase">EXPLORER</div>
-        <div class="font-serifTC font-bold text-2xl text-cream-50 mt-0.5">${escapeHtml(player)}</div>
+        <div class="font-serifTC font-bold text-2xl text-cream-50 mt-0.5">${escapeHtml(player)}${player === BEE_PLAYER ? BEE_ICON : ''}</div>
         <div class="text-xs text-cream-300 mt-1">目前排名：第 <strong class="text-cream-50">${me?.rank ?? '—'}</strong> 名</div>
       </div>
       <div class="text-right">
