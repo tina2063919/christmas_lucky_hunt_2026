@@ -53,6 +53,9 @@ export const openLogoEgg = () => openNotice('logo-egg-modal');
 /** 點擊頁尾小字 */
 export const openFooterHint = () => openNotice('footer-hint-modal');
 
+/** 彩蛋：玩家慷頁面右上角的「01」 */
+export const openKangEgg = () => openNotice('kang-egg-modal');
+
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);
 }
