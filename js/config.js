@@ -48,7 +48,15 @@ export const SITE_CONFIG = {
    * ⚠️ 玩家密碼只有 4 碼生日，有心人可以試出密碼拿到倉庫寫入權限：請另外建立一組只授權此倉庫的 Token，
    *    並把到期日設在活動結束後，活動結束後到 GitHub 刪除這組 Token。
    */
-  playerTokens: {},
+  playerTokens: {
+    '岳': { iterations: 300000, salt: '2U+6VTvHihXWRb0auTQjsw==', iv: 'DT2y+gY+mKKTHGHF', data: 'Z54yYJeHtx4AIMCREKModNNjUkcGRR4c7yIBCnRLLce4LyLRRE1tkZQeET6n4idumqRJRdPoqC6MuGNw/MWrqYY8BhIVi55GQZmWixRjvDMykbz11xE8M7HkGt7LIcX7KTs5p5wBOAf0wbLriQ==' },
+    '慷': { iterations: 300000, salt: '2QwVEFO4YSqjHV+ptnvBLg==', iv: 'Me2gYI3f1KZV1NuW', data: 'EvaoHeQhXU5zDteW4FumT31dnV7PdJki2oL0SPyaFBMvnLpL95Tqcvx0++jGl2Bl4pEl94Msun4q+roVsv/pX/8vyzoc6j4sGi4fsGngL8EnKmEEN8xxAf318b0cb5eMAUuD7AMECt4lnWifbg==' },
+    '咖咖': { iterations: 300000, salt: 'P95/m6zAsPsC5JRS78J+Ew==', iv: 'b1nsq5TcSeq+hx5Q', data: '1Z1t7V+m5b6Ftp646dIH6BWWv5iV3FbgmYWuxOmuSVjHrkLoSIyzRQkgVmk6I3OEEffqlWKC+hxFtvESXOm81aM0YmJdnhSO15KZ3wmRSKcjiEZYteKdDg+eHIkkA/bNnhs5xM1AQhF79OwMYg==' },
+    '笨貓': { iterations: 300000, salt: 'CaMSdTxv4tbEbLaOI7LAUA==', iv: 'uyflgSIf7CbYN1f1', data: 'rS61YiDt4TTs4Bp0gLwq6aIXeGaXuQvJvJGq7W6+/4h5UeoeZebJPY1BcYqBf0IelGn1mvlB2+ee0pBdEQtABguXRFQbXUmW/X5qLkx2QSSOCo+d1Xuhf9H0aBepbtgP8LIdT5z8yXC58pYbiw==' },
+    'Rose': { iterations: 300000, salt: 'dO3WqkVBC49d5tgP3K/dBg==', iv: 'YhZsv4AfXw9wLdCv', data: 'rBDscBSuV9TKx+YExHELnEfGxTcrP8YNZoFlJ9gQey6kS8k9KmwItXbNaK04Fu8YezY1HfmHr2jteGh0FHlsP6Ftn0YLJjFZPk9lOz2IpeYky8Zs9MCxgOswPTiF0E5EURXfhOyYC5tf04UCqA==' },
+    '11': { iterations: 300000, salt: 'JBygXPaQLZTSfWv9LAOgaw==', iv: 'KabMUc7JbGn1Y59e', data: 'O7D7ZoyDDpq2a/6s2DpB9RLOrNtsQvipjfu+gUvw9PYGNvejC0tV0zlr3CbQoTWMOr1Ih8MiLGGouSlmpn3/KHVonsjE0d6ZjYnnW6SBu48x1Nbr6rgXFkDROAlfFnvCS06PN53bX8AuDfcvjg==' },
+    'Amber': { iterations: 300000, salt: 'rP1MQimLqZlL2O5TrTQsrg==', iv: 'VTqyXgDsgYsQ40Qa', data: '81amqQcP3VvflJ4c+yiIrXR1Ratm9Cky/Do03WTV4jCOyl91TJZKra6IM4Kf0YDz5errKrcL3uEn2ksKrpVykqshYYGIuPvp8QFgk7oVeJwNmOl0HGWxI/dHkaXya3t9Mw/2ZI0l/FZUqFR6cA==' },
+  },
 
   /**
    * 特殊帳號（秘密頁面）：不顯示任務與排行榜，只顯示一段像素風的打字機訊息
