@@ -105,11 +105,15 @@ function renderSecretCard(item, player) {
     </div>`;
 }
 
-// 彩蛋：玩家 Rose 的電子任務卡中，隨機一張的主題圖示換成蘋果（記在這台裝置，重新整理也不會換位置）
+// 彩蛋：玩家 Rose 的紅底電子任務卡中，隨機一張的主題圖示換成蘋果（記在這台裝置，重新整理也不會換位置）
 const EGG_PLAYER = 'Rose';
 const EGG_STORAGE_KEY = 'xmas_lucky_hunt_2026_rose_apple';
 
-function appleCardId(player, cards) {
+// 只放在紅底（berry）的任務卡上
+const isRedCard = card => THEMES[card.theme]?.accentClass === 'bg-berry-700';
+
+function appleCardId(player, allCards) {
+  const cards = allCards.filter(isRedCard);
   if (player !== EGG_PLAYER || !cards.length) return null;
   let id = null;
   try { id = localStorage.getItem(EGG_STORAGE_KEY); } catch { /* 無痕模式 */ }
