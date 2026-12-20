@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 14:14:33",
+  "updatedAt": "2026/12/20 14:14:45",
   "collections": {
     "props": [
       {
@@ -528,12 +528,6 @@
   },
   "adjustments": {
     "岳": [
-      {
-        "id": "adj-baef2efb",
-        "points": 5,
-        "reason": "",
-        "timestamp": "2026/12/20 14:12:09"
-      },
       {
         "id": "adj-f16c322e",
         "points": -1,
