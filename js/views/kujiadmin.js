@@ -1,7 +1,8 @@
 /**
- * 分頁七：一番賞獎品分發管理（主辦人）
+ * 主辦人：一番賞（開獎狀況、獎品分發、抽數設定、獎品清單、開獎紀錄）
+ * - 玩家用自己的帳號在「我的獎品」撕籤，這裡即時看到誰抽到什麼
  * - 分發：把抽出的獎品分發給玩家帳號，玩家會在「我的獎品」看到
- * - 抽獎資格：依名次的基本抽數＋額外抽數
+ * - 抽獎資格：用下拉選單設定每位玩家的抽數（預設 0）
  * - 獎品清單：新增／編輯／刪除獎品、洗牌、重置
  */
 
@@ -9,7 +10,7 @@ import { KUJI_TIERS, KUJI_MAX_DRAWS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, kuji, kujiDrawOf, kujiAwardOf, kujiTicketNo } from '../state.js';
 import { emptyState } from '../components.js';
-import { tierBadge, kujiQuotas } from './kuji.js';
+import { tierBadge, tierChips, kujiQuotas } from './kuji.js';
 
 const TIER_ORDER = Object.keys(KUJI_TIERS);
 const RANK_STYLES = ['bg-berry-700 text-cream-50', 'bg-forest-800 text-cream-50', 'bg-hinoki-600 text-cream-50'];
@@ -71,14 +72,15 @@ function renderDelivery(prizes) {
   const awarded = drawn.filter(p => kujiAwardOf(p.id)).length;
   const pending = drawn.length - awarded;
 
-  document.querySelector('[data-badge="kujiadmin"]').textContent = pending > 0 ? `待分發 ${pending}` : `${awarded} 已分發`;
+  const sealed = prizes.length - drawn.length;
+  document.querySelector('[data-badge="kuji"]').textContent = pending > 0 ? `待分發 ${pending}` : `剩 ${sealed}/${prizes.length}`;
   document.getElementById('kujiadmin-summary').innerHTML = `
     <span class="px-3 py-1 rounded-full bg-forest-800 text-cream-50 text-xs font-medium">已開出 ${drawn.length}</span>
     <span class="px-3 py-1 rounded-full bg-hinoki-600 text-cream-50 text-xs font-medium">已分發 ${awarded}</span>
     <span class="px-3 py-1 rounded-full ${pending > 0 ? 'bg-berry-700 text-cream-50' : 'bg-cream-200 text-forest-800'} text-xs font-medium">待分發 ${pending}</span>`;
   document.getElementById('kujiadmin-delivery').innerHTML = drawn.length
     ? drawn.map(deliveryRow).join('')
-    : emptyState('還沒有抽出的獎品。到「一番賞抽獎」撕開籤紙後，獎品會出現在這裡等你分發。');
+    : emptyState('還沒有抽出的獎品。玩家撕開籤紙後，獎品會出現在這裡等你分發。');
 }
 
 function renderQuota(prizes) {
@@ -126,10 +128,54 @@ function renderPrizes(prizes) {
     })).join('') : emptyState('籤池還沒有獎品。');
 }
 
+function renderConsole(prizes) {
+  const opened = prizes.filter(p => kujiDrawOf(p.id)).length;
+  const prizeA = prizes.filter(p => p.tier === 'A');
+  const aLeft = prizeA.filter(p => !kujiDrawOf(p.id)).length;
+  const aWinner = prizeA.map(p => kujiDrawOf(p.id)?.by).filter(Boolean);
+
+  document.getElementById('kuji-stat-left').textContent = prizes.length - opened;
+  document.getElementById('kuji-stat-total').textContent = prizes.length;
+  document.getElementById('kuji-stat-opened').textContent = opened;
+  document.getElementById('kuji-stat-a').textContent = prizeA.length === 0
+    ? '—'
+    : aLeft > 0 ? '還在籤池！' : `${aWinner.join('、')} 抱走`;
+  document.getElementById('kuji-tier-left').innerHTML = tierChips(prizes, { dark: true });
+
+  const totalQuota = kujiQuotas().reduce((sum, q) => sum + q.total, 0);
+  document.getElementById('kuji-quota-note').textContent = totalQuota === prizes.length ? ''
+    : `全員共 ${totalQuota} 抽，籤池共 ${prizes.length} 份獎品（${totalQuota > prizes.length ? `多 ${totalQuota - prizes.length} 抽` : `還有 ${prizes.length - totalQuota} 份沒人能抽`}），請在下方「抽獎資格」設定每位玩家的抽數。`;
+}
+
+function renderHistory(prizes) {
+  const rows = prizes
+    .map(prize => ({ prize, draw: kuji().draws[prize.id] }))
+    .filter(r => r.draw)
+    .sort((a, b) => b.draw.timestamp.localeCompare(a.draw.timestamp));
+
+  document.getElementById('kuji-history').innerHTML = rows.length ? rows.map(({ prize, draw }) => {
+    const award = kujiAwardOf(prize.id);
+    return `
+      <tr class="hover:bg-cream-100 transition">
+        <td class="py-2.5 px-3 font-display font-bold text-hinoki-700">#${kujiTicketNo(prize.id)}</td>
+        <td class="py-2.5 px-3 font-bold text-forest-900">${escapeHtml(draw.by)}</td>
+        <td class="py-2.5 px-3">${tierBadge(prize.tier)}</td>
+        <td class="py-2.5 px-3 font-bold text-forest-900">${escapeHtml(prize.name)}</td>
+        <td class="py-2.5 px-3 text-xs">${award
+          ? `<span class="text-forest-700 font-bold"><i class="fa-solid fa-gift text-hinoki-600"></i> ${escapeHtml(award.to)}</span>`
+          : '<span class="text-hinoki-700">待分發</span>'}</td>
+        <td class="py-2.5 px-3 text-right text-[11px] text-hinoki-700 font-mono">${escapeHtml(draw.timestamp)}</td>
+      </tr>`;
+  }).join('') : `
+    <tr><td colspan="6" class="py-8 text-center text-sm text-hinoki-700">尚無開獎紀錄。玩家登入自己的帳號後，在「我的獎品」撕籤。</td></tr>`;
+}
+
 export function renderKujiAdmin() {
   if (!state.isEditor) return;
   const { prizes } = kuji();
+  renderConsole(prizes);
   renderDelivery(prizes);
   renderQuota(prizes);
   renderPrizes(prizes);
+  renderHistory(prizes);
 }

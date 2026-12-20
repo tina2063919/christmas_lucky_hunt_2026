@@ -16,7 +16,7 @@ import {
   describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue,
 } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
-import { getToken, clearToken, login, loadPublicData, loadRepoData } from './github.js';
+import { getToken, clearToken, getPlayerToken, setPlayerToken, clearPlayerToken, login, loadPublicData, loadRepoData } from './github.js';
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from './state.js';
 import { copyText, showToast } from './utils.js';
@@ -34,13 +34,13 @@ import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.j
 import { renderScoreboard } from './views/scoreboard.js';
 import { renderMyTasks } from './views/mytasks.js';
 import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
-import { renderKuji, openKujiTicket, initKujiTear } from './views/kuji.js';
+import { openKujiTicket, initKujiTear } from './views/kuji.js';
 import { renderKujiAdmin } from './views/kujiadmin.js';
 import { renderMyPrizes, prizesOf } from './views/myprizes.js';
 
 /** 有打勾清單的分頁（計入總進度） */
 const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
-const TAB_IDS = [...CHECKLIST_TABS, 'dice', 'scoreboard', 'kuji', 'kujiadmin', 'mytasks', 'myprizes'];
+const TAB_IDS = [...CHECKLIST_TABS, 'dice', 'scoreboard', 'kuji', 'mytasks', 'myprizes'];
 /** 玩家模式（只可預覽）可看的分頁 */
 const PLAYER_TABS = ['mytasks', 'myprizes', 'scoreboard'];
 /** 只有玩家看得到的分頁（主辦人不顯示） */
@@ -104,7 +104,6 @@ function renderAll() {
   renderDiceScores();
   renderScoreboard();
   renderMyTasks();
-  renderKuji();
   renderKujiAdmin();
   renderMyPrizes();
   renderProgress();
@@ -112,6 +111,7 @@ function renderAll() {
 
 /** 切換登入前／主辦人／玩家模式的顯示（[data-edit-only]、[data-player-*] 由 CSS 控制） */
 function renderMode() {
+  state.canWrite = Boolean(state.player && getPlayerToken());
   document.body.classList.toggle('is-locked', !state.isEditor && !state.player && !state.secret);
   document.body.classList.toggle('is-secret', state.secret);
   document.body.classList.toggle('is-editor', state.isEditor);
@@ -131,7 +131,9 @@ function setSaving(saving) {
 // ==========================================
 
 async function loadData() {
-  state.shared = state.isEditor ? (await loadRepoData()).data : await loadPublicData();
+  // 能寫入的人（主辦人、可撕籤的玩家）直接讀倉庫最新內容；其他人讀網站上發布的版本（約有 1 分鐘延遲）
+  const fresh = state.isEditor || state.canWrite;
+  state.shared = fresh ? (await loadRepoData()).data : await loadPublicData();
   renderAll();
   checkNewMissions();
   checkNewPrizes();
@@ -140,10 +142,12 @@ async function loadData() {
 /**
  * 玩家模式下定期重新讀取，主辦人修改後玩家不用手動重新整理。
  * 切到背景也繼續讀取，才能在收到新的秘密任務時跳出通知（瀏覽器可能放慢或暫停背景分頁）。
+ * 主辦人停在「一番賞」分頁時也定期重新讀取，即時看到玩家撕出的籤。
  */
 function startPlayerRefresh() {
   setInterval(() => {
-    if (state.player) loadData().catch(() => {});
+    const editorOnKuji = state.isEditor && state.ui.activeTab === 'kuji' && !document.hidden;
+    if (state.player || editorOnKuji) loadData().catch(() => {});
   }, SITE_CONFIG.viewerRefreshMs);
 }
 
@@ -409,7 +413,7 @@ function saveKujiDraw(prizeId, drawer) {
   const prize = kujiPrize(prizeId);
   return save(
     () => dataOps.drawKuji(prizeId, drawer),
-    `已記錄：${drawer} 抽中 ${prize?.tier ?? ''} 賞，記得到「獎品分發」分發`,
+    `已記錄：你抽中 ${prize?.tier ?? ''} 賞！主辦人分發後會出現在「我的獎品」`,
   );
 }
 
@@ -532,6 +536,11 @@ function resetKuji() {
 async function submitLogin(password) {
   const name = await loginPlayer(password);
   if (name) {
+    // 玩家的寫入 Token（撕一番賞的籤用）：以同一組密碼解開，沒有設定或解不開時只能瀏覽
+    const encrypted = SITE_CONFIG.playerTokens?.[name];
+    const token = encrypted ? await decryptToken(encrypted, password) : null;
+    if (token) setPlayerToken(token);
+    else clearPlayerToken();
     state.player = name;
     renderMode();
     await loadData();
@@ -563,6 +572,7 @@ function showLogin() {
 
 function logout() {
   clearToken();
+  clearPlayerToken();
   logoutPlayer();
   stopSecret();
   state.isEditor = false;
@@ -646,10 +656,6 @@ const ACTIONS = {
     await copyText(report);
     showToast('已下載報告，並複製完整 Check List 與時間紀錄至剪貼簿！', 'success');
   },
-  'kuji-drawer': ({ player }) => {
-    state.ui.kujiDrawer = state.ui.kujiDrawer === player ? null : player;
-    renderKuji();
-  },
   'kuji-open': ({ id }) => openKujiTicket(id),
   'kuji-award': ({ id, to }) => awardKuji(id, to),
   'kuji-award-pick': ({ id }) => pickKujiRecipient(id),
@@ -695,7 +701,7 @@ async function init() {
   initModals();
   initDrawSelect();
   initNotifications();
-  initKujiTear(saveKujiDraw);
+  initKujiTear(saveKujiDraw, renderAll);
 
   // 之前登入過的主辦人或玩家：沿用這台裝置保存的登入狀態，否則先登入
   state.isEditor = Boolean(getToken());

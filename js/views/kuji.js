@@ -1,13 +1,14 @@
 /**
- * 分頁六：一番賞抽獎（主辦人）
+ * 一番賞：玩家的籤紙抽獎區與撕籤視窗，以及主辦人與玩家共用的抽數計算
  * ------------------------------------------------------------
- * 主辦人先選「輪到誰抽」，再點一張密封籤紙放大，沿虛線往右滑或按「一鍵撕開」揭曉獎品。
- * 開獎結果存回 data/db.json；抽出的獎品由主辦人在「獎品分發」分發給玩家帳號。
+ * 玩家登入自己的帳號後，在「我的獎品」點一張密封籤紙放大，沿虛線往右滑或按「一鍵撕開」揭曉。
+ * 開獎結果存回 data/db.json（需要玩家帳號的寫入 Token）；
+ * 抽出的獎品由主辦人在「一番賞」分頁分發後，才會出現在玩家的「我的獎品」。
  */
 
 import { PLAYERS, KUJI_TIERS } from '../catalog.js';
 import { escapeHtml, showToast } from '../utils.js';
-import { state, kuji, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from '../state.js';
+import { state, kuji, kujiPrize, kujiDrawOf, kujiTicketNo } from '../state.js';
 import { openModal, closeModal } from '../modals.js';
 import { computeScores } from './scoreboard.js';
 
@@ -51,63 +52,27 @@ export function quotaOf(player) {
 }
 
 // ==========================================
-// 畫面
+// 共用：各賞剩餘
 // ==========================================
 
-function renderConsole(prizes) {
-  const opened = prizes.filter(p => kujiDrawOf(p.id)).length;
-  const prizeA = prizes.filter(p => p.tier === 'A');
-  const aLeft = prizeA.filter(p => !kujiDrawOf(p.id)).length;
-  const aWinner = prizeA.map(p => kujiDrawOf(p.id)?.by).filter(Boolean);
-
-  document.getElementById('kuji-stat-left').textContent = prizes.length - opened;
-  document.getElementById('kuji-stat-total').textContent = prizes.length;
-  document.getElementById('kuji-stat-opened').textContent = opened;
-  document.getElementById('kuji-stat-a').textContent = prizeA.length === 0
-    ? '—'
-    : aLeft > 0 ? '還在籤池！' : `${aWinner.join('、')} 抱走`;
-
-  document.getElementById('kuji-tier-left').innerHTML = TIER_ORDER.map(tier => {
+/** 各賞剩餘數量徽章（dark：放在深綠底上） */
+export function tierChips(prizes, { dark = false } = {}) {
+  const doneClass = dark ? 'bg-cream-100/10 text-cream-300 line-through' : 'bg-cream-200 text-hinoki-700/60 line-through';
+  return TIER_ORDER.map(tier => {
     const group = prizes.filter(p => p.tier === tier);
     if (group.length === 0) return '';
     const left = group.filter(p => !kujiDrawOf(p.id)).length;
     return `
-      <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${left > 0 ? KUJI_TIERS[tier].badgeClass : 'bg-cream-100/10 text-cream-300 line-through'}">
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full ${left > 0 ? KUJI_TIERS[tier].badgeClass : doneClass}">
         <span class="font-display">${tier} 賞</span>
         <span class="bg-forest-900/25 px-1.5 rounded-full">剩 ${left}</span>
       </span>`;
   }).join('');
-
-  // 輪到誰抽
-  const quotas = kujiQuotas();
-  if (state.ui.kujiDrawer && !PLAYERS.includes(state.ui.kujiDrawer)) state.ui.kujiDrawer = null;
-  document.getElementById('kuji-drawers').innerHTML = quotas.map(q => `
-    <button type="button" data-action="kuji-drawer" data-player="${escapeHtml(q.name)}"
-      aria-pressed="${state.ui.kujiDrawer === q.name}" class="completer-option kuji-drawer flex-col !gap-0 ${q.left === 0 ? 'is-done' : ''}">
-      <span>${escapeHtml(q.name)}</span>
-      <span class="text-[10px] font-medium opacity-80">${q.total === 0 ? '未分配抽數' : `第 ${q.rank} 名・剩 ${q.left}/${q.total} 抽`}</span>
-    </button>`).join('');
-
-  const totalQuota = quotas.reduce((sum, q) => sum + q.total, 0);
-  const note = document.getElementById('kuji-quota-note');
-  note.textContent = totalQuota === prizes.length ? ''
-    : `全員共 ${totalQuota} 抽，籤池共 ${prizes.length} 份獎品（${totalQuota > prizes.length ? `多 ${totalQuota - prizes.length} 抽` : `還有 ${prizes.length - totalQuota} 份沒人能抽`}），可到「獎品分發」設定每位玩家的抽數。`;
 }
 
-function renderTurn() {
-  const el = document.getElementById('kuji-turn');
-  const q = state.ui.kujiDrawer ? quotaOf(state.ui.kujiDrawer) : null;
-  if (!q) {
-    el.className = 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-cream-200 text-hinoki-700 border border-dashed border-hinoki-500/50';
-    el.textContent = '請先在上方選擇輪到誰抽';
-    return;
-  }
-  el.className = q.left > 0
-    ? 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-berry-700 text-cream-50 shadow'
-    : 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-cream-200 text-hinoki-700 border border-hinoki-500/40';
-  el.textContent = q.left > 0 ? `輪到 ${q.name}・還可抽 ${q.left} 次`
-    : q.total === 0 ? `${q.name} 還沒有分配抽數` : `${q.name} 的抽數已用完`;
-}
+// ==========================================
+// 玩家：籤紙抽獎區
+// ==========================================
 
 function sealedTicket(prize, index) {
   return `
@@ -128,8 +93,9 @@ function sealedTicket(prize, index) {
 
 function openedTicket(prize, index) {
   const draw = kujiDrawOf(prize.id);
+  const mine = draw.by === state.player;
   return `
-    <div class="kuji-ticket is-opened">
+    <div class="kuji-ticket is-opened ${mine ? 'ring-2 ring-berry-700/50' : ''}">
       <div class="flex items-center justify-between w-full">
         <span class="font-display font-bold text-xs text-hinoki-700">#${String(index + 1).padStart(2, '0')}</span>
         ${tierBadge(prize.tier)}
@@ -138,87 +104,44 @@ function openedTicket(prize, index) {
         <div class="font-bold text-xs sm:text-sm text-forest-900 line-clamp-2 leading-snug pr-7">${escapeHtml(prize.name)}</div>
         <span class="postmark-stamp absolute right-0 top-1/2 -translate-y-1/2 font-serifTC font-bold text-xs px-1.5 py-0.5 rounded bg-cream-50/80">済</span>
       </div>
-      <div class="text-[11px] font-bold text-forest-700 flex items-center gap-1 border-t border-dashed border-hinoki-500/40 pt-1">
+      <div class="text-[11px] font-bold ${mine ? 'text-berry-700' : 'text-forest-700'} flex items-center gap-1 border-t border-dashed border-hinoki-500/40 pt-1">
         <i class="fa-solid ${draw.pending ? 'fa-spinner fa-spin' : 'fa-user'} text-[10px] text-hinoki-600"></i>
-        <span class="truncate">${escapeHtml(draw.by)}${draw.pending ? '（記錄中…）' : ''}</span>
+        <span class="truncate">${mine ? '我' : escapeHtml(draw.by)}${draw.pending ? '（記錄中…）' : ''}</span>
       </div>
     </div>`;
 }
 
-function renderBoard({ prizes, tickets }) {
+/** 玩家的抽獎狀態提示 */
+function turnText(q) {
+  if (!state.canWrite) return { text: '這個帳號還不能抽獎，請找主辦人', active: false };
+  if (!q || q.total === 0) return { text: '主辦人還沒有分配你的抽數', active: false };
+  if (q.left > 0) return { text: `你還可以抽 ${q.left} 次！`, active: true };
+  return { text: '你的抽數已用完', active: false };
+}
+
+/** 玩家頁的籤紙抽獎區（在「我的獎品」分頁） */
+export function renderKujiBoard() {
+  if (!state.player) return;
+  const { prizes, tickets } = kuji();
+
+  const { text, active } = turnText(quotaOf(state.player));
+  const turn = document.getElementById('kuji-turn');
+  turn.textContent = text;
+  turn.className = active
+    ? 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-berry-700 text-cream-50 shadow self-start sm:self-center'
+    : 'text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full bg-cream-200 text-hinoki-700 border border-dashed border-hinoki-500/50 self-start sm:self-center';
+
   const board = document.getElementById('kuji-board');
-  if (prizes.length === 0) {
-    board.innerHTML = `
+  board.innerHTML = prizes.length
+    ? tickets.map((id, index) => {
+      const prize = prizes.find(p => p.id === id);
+      if (!prize) return '';
+      return kujiDrawOf(id) ? openedTicket(prize, index) : sealedTicket(prize, index);
+    }).join('')
+    : `
       <div class="col-span-full text-center text-sm text-hinoki-700 py-10 rounded-xl border-2 border-dashed border-hinoki-500/40 bg-cream-50">
-        <i class="fa-regular fa-folder-open text-xl mb-1 block"></i>籤池還沒有獎品，請到「獎品分發」新增。
+        <i class="fa-regular fa-folder-open text-xl mb-1 block"></i>籤池還沒有獎品。
       </div>`;
-    return;
-  }
-  board.innerHTML = tickets.map((id, index) => {
-    const prize = prizes.find(p => p.id === id);
-    if (!prize) return '';
-    return kujiDrawOf(id) ? openedTicket(prize, index) : sealedTicket(prize, index);
-  }).join('');
-}
-
-function renderPoster(prizes) {
-  document.getElementById('kuji-poster').innerHTML = TIER_ORDER.map(tier => {
-    const group = prizes.filter(p => p.tier === tier);
-    if (group.length === 0) return '';
-    const left = group.filter(p => !kujiDrawOf(p.id)).length;
-    return `
-      <div class="rounded-xl border border-hinoki-500/35 bg-cream-100 p-3 space-y-2">
-        <div class="flex items-center justify-between">
-          ${tierBadge(tier, 'text-sm px-2.5 py-0.5')}
-          <span class="text-xs font-bold ${left > 0 ? 'text-forest-800' : 'text-hinoki-700/60 line-through'}">剩 ${left} / ${group.length}</span>
-        </div>
-        <ul class="space-y-1 text-xs sm:text-sm">
-          ${group.map(p => {
-            const out = Boolean(kujiDrawOf(p.id));
-            return `
-              <li class="flex items-start justify-between gap-2 ${out ? 'text-hinoki-700/60 line-through' : 'font-bold text-forest-900'}">
-                <span>• ${escapeHtml(p.name)}</span>
-                ${out ? '<span class="shrink-0 text-[10px] font-bold text-berry-700 no-underline">已出</span>' : ''}
-              </li>`;
-          }).join('')}
-        </ul>
-      </div>`;
-  }).join('');
-}
-
-function renderHistory(prizes) {
-  const rows = prizes
-    .map(prize => ({ prize, draw: kuji().draws[prize.id] }))
-    .filter(r => r.draw)
-    .sort((a, b) => b.draw.timestamp.localeCompare(a.draw.timestamp));
-
-  document.getElementById('kuji-history').innerHTML = rows.length ? rows.map(({ prize, draw }) => {
-    const award = kujiAwardOf(prize.id);
-    return `
-      <tr class="hover:bg-cream-100 transition">
-        <td class="py-2.5 px-3 font-display font-bold text-hinoki-700">#${kujiTicketNo(prize.id)}</td>
-        <td class="py-2.5 px-3 font-bold text-forest-900">${escapeHtml(draw.by)}</td>
-        <td class="py-2.5 px-3">${tierBadge(prize.tier)}</td>
-        <td class="py-2.5 px-3 font-bold text-forest-900">${escapeHtml(prize.name)}</td>
-        <td class="py-2.5 px-3 text-xs">${award
-          ? `<span class="text-forest-700 font-bold"><i class="fa-solid fa-gift text-hinoki-600"></i> ${escapeHtml(award.to)}</span>`
-          : '<span class="text-hinoki-700">待分發</span>'}</td>
-        <td class="py-2.5 px-3 text-right text-[11px] text-hinoki-700 font-mono">${escapeHtml(draw.timestamp)}</td>
-      </tr>`;
-  }).join('') : `
-    <tr><td colspan="6" class="py-8 text-center text-sm text-hinoki-700">尚無開獎紀錄，選好抽獎人後撕開第一張阿里山幸運籤吧！</td></tr>`;
-}
-
-export function renderKuji() {
-  if (!state.isEditor) return;
-  const data = kuji();
-  const left = data.prizes.filter(p => !kujiDrawOf(p.id)).length;
-  document.querySelector('[data-badge="kuji"]').textContent = `剩 ${left}/${data.prizes.length}`;
-  renderConsole(data.prizes);
-  renderTurn();
-  renderBoard(data);
-  renderPoster(data.prizes);
-  renderHistory(data.prizes);
 }
 
 // ==========================================
@@ -229,27 +152,28 @@ let activePrizeId = null;
 let activeDrawer = null;
 let torn = false;
 let onTearCallback = null;
+let onChange = () => {};
 
 const $ = id => document.getElementById(id);
 
-/** 點選密封籤紙：檢查抽獎人與剩餘抽數，再放大籤紙 */
+/** 點選密封籤紙：檢查寫入權限與剩餘抽數，再放大籤紙 */
 export function openKujiTicket(prizeId) {
   const prize = kujiPrize(prizeId);
   if (!prize || kujiDrawOf(prizeId)) return;
 
-  const drawer = state.ui.kujiDrawer;
-  if (!drawer) {
-    showToast('請先在上方選擇輪到誰抽！', 'error');
-    $('kuji-drawers').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const drawer = state.player;
+  if (!drawer) return;
+  if (!state.canWrite) {
+    showToast('這個帳號還不能抽獎，請找主辦人開通', 'error');
     return;
   }
   const quota = quotaOf(drawer);
   if (!quota || quota.total === 0) {
-    showToast(`${drawer} 還沒有分配抽數，請先到「獎品分發」設定`, 'error');
+    showToast('主辦人還沒有分配你的抽數喔！', 'error');
     return;
   }
   if (quota.left <= 0) {
-    showToast(`${drawer} 的抽數已經用完囉！`, 'error');
+    showToast('你的抽數已經用完囉！', 'error');
     return;
   }
 
@@ -314,7 +238,7 @@ function performTear() {
 
   $('kuji-cover').classList.add('is-torn');
   state.ui.kujiPending.set(prizeId, drawer);
-  renderKuji();
+  onChange();
 
   onTearCallback(prizeId, drawer)
     .catch(err => {
@@ -323,7 +247,7 @@ function performTear() {
     })
     .finally(() => {
       state.ui.kujiPending.delete(prizeId);
-      renderKuji();
+      onChange();
     });
 
   setTimeout(() => {
@@ -339,9 +263,11 @@ function performTear() {
 /**
  * 綁定撕籤視窗的拖曳與按鈕
  * @param {(prizeId: string, drawer: string) => Promise<void>} onTear  存檔失敗時應丟出錯誤
+ * @param {() => void} onPendingChange  記錄中的籤有變化時重新渲染
  */
-export function initKujiTear(onTear) {
+export function initKujiTear(onTear, onPendingChange) {
   onTearCallback = onTear;
+  onChange = onPendingChange;
   const cover = $('kuji-cover');
   let dragging = false;
   let startX = 0;

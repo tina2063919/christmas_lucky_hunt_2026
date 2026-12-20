@@ -4,12 +4,15 @@
  * - loadPublicData：訪客讀取網站上的 data/db.json（不需登入）
  * - 以 Token 登入後，透過 GitHub Contents API 讀取最新內容並提交修改
  *
- * Token 只存在主辦人自己的瀏覽器（localStorage），不會上傳到其他地方。
+ * - 玩家帳號若有設定 playerTokens（config.js），登入時解開的寫入 Token 另存一份，只用來撕一番賞的籤
+ *
+ * Token 只存在登入者自己的瀏覽器（localStorage），不會上傳到其他地方。
  */
 
 import { SITE_CONFIG } from './config.js';
 
 const TOKEN_STORAGE_KEY = 'xmas_lucky_hunt_2026_github_token';
+const PLAYER_TOKEN_STORAGE_KEY = 'xmas_lucky_hunt_2026_player_token';
 const API_ROOT = 'https://api.github.com';
 const { owner, repo, branch, dataPath } = SITE_CONFIG;
 
@@ -30,7 +33,23 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_STORAGE_KEY);
 }
 
-async function githubRequest(path, { method = 'GET', body, token = getToken() } = {}) {
+/** 玩家的寫入 Token（只用來撕一番賞的籤；不會讓玩家進入主辦人模式） */
+export function getPlayerToken() {
+  return localStorage.getItem(PLAYER_TOKEN_STORAGE_KEY) || '';
+}
+
+export function setPlayerToken(token) {
+  localStorage.setItem(PLAYER_TOKEN_STORAGE_KEY, token);
+}
+
+export function clearPlayerToken() {
+  localStorage.removeItem(PLAYER_TOKEN_STORAGE_KEY);
+}
+
+/** 目前可用來寫入的 Token：主辦人優先，其次玩家 */
+const writeToken = () => getToken() || getPlayerToken();
+
+async function githubRequest(path, { method = 'GET', body, token = writeToken() } = {}) {
   let res;
   try {
     res = await fetch(`${API_ROOT}${path}`, {

@@ -16,7 +16,7 @@
     h1 { font-family: 'Noto Serif TC', serif; font-size: 1.5rem; margin: 0.5rem 0 0.25rem; }
     p { font-size: 0.875rem; color: #2D4F3E; line-height: 1.7; margin: 0; }
     code { color: #8B2635; }
-    form, #result { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    form, #result, #player-result { display: grid; gap: 0.75rem; margin-top: 1rem; }
     .postmark-stamp { display: inline-block; padding: 0.125rem 0.625rem; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
     .add-btn { justify-self: start; cursor: pointer; border: 0; }
     .mono { font-family: ui-monospace, monospace; font-size: 0.75rem; }
@@ -50,6 +50,81 @@
       <button type="button" id="copy" class="add-btn">複製</button>
     </div>
   </main>
+
+  <main class="journal-frame">
+    <span class="postmark-stamp">PLAYER DRAW TOKENS</span>
+    <h1>玩家抽獎 Token</h1>
+    <p>
+      讓玩家用自己的帳號撕一番賞的籤。輸入一組<strong>另外建立</strong>的 GitHub Token（只授權此倉庫的 Contents: Read and write，
+      到期日設在活動結束後），再輸入每位玩家的登入密碼，會以各自的密碼加密。把產生的內容貼到 <code>js/config.js</code>，
+      取代原本的 <code>playerTokens: {},</code>。沒填密碼的玩家不會產生（只能看籤紙板）。
+    </p>
+    <form id="player-form">
+      <div>
+        <label for="player-token" class="field-label">玩家用 GitHub Token</label>
+        <input id="player-token" type="password" required autocomplete="off" placeholder="github_pat_…" class="field-input mono" />
+      </div>
+      <div id="player-passwords" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem"></div>
+      <p id="player-error" class="mono" style="color:#8B2635" hidden></p>
+      <button type="submit" class="add-btn">產生玩家抽獎 Token</button>
+    </form>
+    <div id="player-result" hidden>
+      <label for="player-output" class="field-label">貼到 js/config.js，取代原本的 playerTokens：</label>
+      <textarea id="player-output" readonly rows="10" class="field-input mono"></textarea>
+      <button type="button" id="player-copy" class="add-btn">複製</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { encryptToken as encryptPlayerToken } from '../js/crypto.js';
+    import { SITE_CONFIG } from '../js/config.js';
+
+    const sha256 = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
+      .map(b => b.toString(16).padStart(2, '0')).join('');
+    const accounts = SITE_CONFIG.playerAccounts;
+    document.getElementById('player-passwords').innerHTML = accounts.map((a, i) => `
+      <div>
+        <label for="pp-${i}" class="field-label">${a.name} 的登入密碼</label>
+        <input id="pp-${i}" type="password" autocomplete="off" inputmode="numeric" class="field-input" />
+      </div>`).join('');
+
+    const playerForm = document.getElementById('player-form');
+    const errorEl = document.getElementById('player-error');
+    playerForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const button = playerForm.querySelector('button');
+      errorEl.hidden = true;
+      button.disabled = true;
+      button.textContent = '加密中…';
+      try {
+        const token = document.getElementById('player-token').value.trim();
+        const lines = ['playerTokens: {'];
+        const wrong = [];
+        for (const [i, a] of accounts.entries()) {
+          const password = document.getElementById(`pp-${i}`).value;
+          if (!password) continue;
+          // 密碼必須和登入密碼一致，否則玩家登入時解不開
+          if (await sha256(password) !== a.passwordHash) { wrong.push(a.name); continue; }
+          const enc = await encryptPlayerToken(token, password, 300000);
+          lines.push(`  '${a.name}': { iterations: ${enc.iterations}, salt: '${enc.salt}', iv: '${enc.iv}', data: '${enc.data}' },`);
+        }
+        lines.push('},');
+        if (wrong.length) {
+          errorEl.textContent = `這些玩家的密碼和登入密碼不符，沒有產生：${wrong.join('、')}`;
+          errorEl.hidden = false;
+        }
+        document.getElementById('player-output').value = lines.join('\n');
+        document.getElementById('player-result').hidden = false;
+      } finally {
+        button.disabled = false;
+        button.textContent = '產生玩家抽獎 Token';
+      }
+    });
+    document.getElementById('player-copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('player-output').value);
+      document.getElementById('player-copy').textContent = '已複製！';
+    });
+  </script>
 
   <script type="module">
     import { encryptToken } from '../js/crypto.js';

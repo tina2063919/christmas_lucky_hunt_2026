@@ -75,11 +75,19 @@ let queue = Promise.resolve();
  */
 function commit(apply) {
   const task = queue.then(async () => {
-    const { data, sha } = await loadRepoData();
-    const message = apply(data);
-    data.updatedAt = formatTimestamp();
-    await saveRepoData(data, sha, message);
-    return data;
+    // 其他裝置（例如同時撕籤的玩家）剛好也在存檔時，GitHub 回 409：重新讀取最新資料再套用一次
+    for (let attempt = 1; ; attempt++) {
+      const { data, sha } = await loadRepoData();
+      const message = apply(data);
+      data.updatedAt = formatTimestamp();
+      try {
+        await saveRepoData(data, sha, message);
+        return data;
+      } catch (err) {
+        if (err.status !== 409 || attempt >= 4) throw err;
+        await new Promise(resolve => setTimeout(resolve, 300 + Math.random() * 700));
+      }
+    }
   });
   queue = task.catch(() => {}); // 失敗不影響後續排隊的修改
   return task;
@@ -278,7 +286,11 @@ export function drawKuji(prizeId, by) {
     const k = ensureKuji(data);
     const prize = findPrize(k, prizeId);
     if (!k.tickets.includes(prizeId)) throw new ValidationError('這張籤不在籤池中');
-    if (k.draws[prizeId]) throw new ValidationError(`這張籤已經被 ${k.draws[prizeId].by} 撕開了`);
+    if (k.draws[prizeId]) throw new ValidationError(`這張籤已經被 ${k.draws[prizeId].by} 撕開了，換一張吧`);
+    const quota = Number(k.quota[by]) || 0;
+    const used = Object.values(k.draws).filter(d => d.by === by).length;
+    if (quota === 0) throw new ValidationError(`主辦人還沒有分配 ${by} 的抽數`);
+    if (used >= quota) throw new ValidationError(`${by} 的抽數已經用完了`);
     k.draws[prizeId] = { timestamp, by };
     return `一番賞開獎：${ticketLabel(k, prizeId)} ${prizeLabel(prize)}（${by}）`;
   });

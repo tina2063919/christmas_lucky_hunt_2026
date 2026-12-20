@@ -290,10 +290,6 @@ body.is-pixel .secret-caret { color: #ffcd75; }
 /* 玩家模式有三個分頁：一大兩小（我的任務獨占一列，我的獎品與排行榜並排） */
 body.is-player .tab-btn[data-tab="mytasks"] { grid-column: 1 / -1; }
 
-/* 「輪到誰抽」按鈕（深綠控制台上，選中改用莓果紅） */
-.kuji-drawer[aria-pressed="true"] { background: #8B2635; border-color: #F9F6F0; color: #FCFBF8; }
-.kuji-drawer.is-done { opacity: 0.5; }
-
 /* 籤紙板上的籤 */
 .kuji-ticket {
   position: relative;

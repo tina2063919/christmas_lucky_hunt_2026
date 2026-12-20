@@ -14,6 +14,8 @@ export const state = {
   player: null,
   /** 特殊帳號（秘密頁面）登入中 */
   secret: false,
+  /** 玩家帳號有寫入 Token，可以自己撕一番賞的籤 */
+  canWrite: false,
 
   ui: {
     activeTab: 'props',
@@ -24,8 +26,6 @@ export const state = {
     drawnChallenge: null,
     /** 尚未儲存的骰子點數（玩家 → 3 個點數字串），重新渲染時保留 */
     diceDraft: {},
-    /** 一番賞：目前輪到誰抽（主辦人在抽獎頁選擇） */
-    kujiDrawer: null,
     /** 一番賞：已撕開、正在存到 GitHub 的籤（獎品 id → 抽獎人），存好前也算已開出 */
     kujiPending: new Map(),
   },

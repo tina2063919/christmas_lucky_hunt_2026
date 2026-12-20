@@ -42,6 +42,15 @@ export const SITE_CONFIG = {
   ],
 
   /**
+   * 玩家抽一番賞用的寫入 Token：玩家名稱 → 以該玩家登入密碼加密的 GitHub Token（格式同 encryptedToken）
+   * 有設定的玩家登入後可以自己撕籤；沒有設定的玩家只能看籤紙板。
+   * 用 tools/encrypt-token.html 下方的「玩家抽獎 Token」一次產生全部玩家的內容，貼上取代這一段。
+   * ⚠️ 玩家密碼只有 4 碼生日，有心人可以試出密碼拿到倉庫寫入權限：請另外建立一組只授權此倉庫的 Token，
+   *    並把到期日設在活動結束後，活動結束後到 GitHub 刪除這組 Token。
+   */
+  playerTokens: {},
+
+  /**
    * 特殊帳號（秘密頁面）：不顯示任務與排行榜，只顯示一段像素風的打字機訊息
    * - passwordHash：密碼的 SHA-256
    * - message：以同一組密碼加密的訊息內容（格式同 encryptedToken），明文不出現在程式中
