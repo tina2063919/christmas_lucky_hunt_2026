@@ -16,7 +16,7 @@
     h1 { font-family: 'Noto Serif TC', serif; font-size: 1.5rem; margin: 0.5rem 0 0.25rem; }
     p { font-size: 0.875rem; color: #2D4F3E; line-height: 1.7; margin: 0; }
     code { color: #8B2635; }
-    form, #result, #player-result { display: grid; gap: 0.75rem; margin-top: 1rem; }
+    form, #result, #player-result, #secret-result { display: grid; gap: 0.75rem; margin-top: 1rem; }
     .postmark-stamp { display: inline-block; padding: 0.125rem 0.625rem; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; }
     .add-btn { justify-self: start; cursor: pointer; border: 0; }
     .mono { font-family: ui-monospace, monospace; font-size: 0.75rem; }
@@ -74,6 +74,78 @@
       <button type="button" id="player-copy" class="add-btn">複製</button>
     </div>
   </main>
+
+  <main class="journal-frame">
+    <span class="postmark-stamp">SECRET ROOM</span>
+    <h1>秘密頁面訊息</h1>
+    <p>
+      更換秘密頁面（彩蛋頁面）的打字機訊息。輸入秘密頁面的密碼和新的訊息（可換行），把產生的內容貼到
+      <code>js/config.js</code> 的 <code>secretRoom</code> 裡，取代原本的 <code>message: { … },</code>。
+      訊息會用這組密碼加密，明文不會出現在程式中。
+    </p>
+    <form id="secret-form">
+      <div>
+        <label for="secret-password" class="field-label">秘密頁面的密碼</label>
+        <input id="secret-password" type="password" required autocomplete="off" class="field-input" />
+      </div>
+      <div>
+        <label for="secret-message" class="field-label">訊息內容</label>
+        <textarea id="secret-message" required rows="14" class="field-input"></textarea>
+      </div>
+      <p id="secret-error" class="mono" style="color:#8B2635" hidden>密碼和秘密頁面的密碼不符，請再確認一次。</p>
+      <button type="submit" class="add-btn">產生加密訊息</button>
+    </form>
+    <div id="secret-result" hidden>
+      <label for="secret-output" class="field-label">貼到 js/config.js 的 secretRoom 裡，取代原本的 message：</label>
+      <textarea id="secret-output" readonly rows="7" class="field-input mono"></textarea>
+      <button type="button" id="secret-copy" class="add-btn">複製</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { encryptToken as encryptMessage } from '../js/crypto.js';
+    import { SITE_CONFIG } from '../js/config.js';
+
+    const sha256 = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
+      .map(b => b.toString(16).padStart(2, '0')).join('');
+    const form = document.getElementById('secret-form');
+    const errorEl = document.getElementById('secret-error');
+    document.getElementById('secret-message').value = "哎呀、\n沒想到，居然真的有人來到這裡。\n是看到了提示？還是自己想到後走進來的？\n無論是哪個，都恭喜你。\n\n把這個頁面截圖私訊我(line 或 IG:slime.0419)，下次請你喝一杯手搖。\n或是你買手搖的時候把價錢跟這張圖傳給我，我轉給你那筆飲料錢。\n\n噓——這裡是我們兩個之間的秘密喔。\n別告訴其他人。\n\n離開這裡，回到你的帳號去。\n跟身邊的人好好玩樂吧。";
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const button = form.querySelector('button');
+      const password = document.getElementById('secret-password').value;
+      errorEl.hidden = true;
+      // 密碼必須和秘密頁面的登入密碼一致，否則登入後解不開
+      if (await sha256(password) !== SITE_CONFIG.secretRoom?.passwordHash) {
+        errorEl.hidden = false;
+        return;
+      }
+      button.disabled = true;
+      button.textContent = '加密中…';
+      try {
+        const message = document.getElementById('secret-message').value.replace(/\r\n/g, '\n').trim();
+        const enc = await encryptMessage(message, password, 300000);
+        document.getElementById('secret-output').value = [
+          'message: {',
+          `  iterations: ${enc.iterations},`,
+          `  salt: '${enc.salt}',`,
+          `  iv: '${enc.iv}',`,
+          `  data: '${enc.data}',`,
+          '},',
+        ].join('\n');
+        document.getElementById('secret-result').hidden = false;
+      } finally {
+        button.disabled = false;
+        button.textContent = '產生加密訊息';
+      }
+    });
+    document.getElementById('secret-copy').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('secret-output').value);
+      document.getElementById('secret-copy').textContent = '已複製！';
+    });
+  </script>
 
   <script type="module">
     import { encryptToken as encryptPlayerToken } from '../js/crypto.js';
