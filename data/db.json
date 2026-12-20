@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/20 13:04:46",
+  "updatedAt": "2026/12/20 13:05:09",
   "collections": {
     "props": [
       {
@@ -521,6 +521,8 @@
       }
     },
     "awards": {},
-    "bonus": {}
+    "bonus": {
+      "Rose": -1
+    }
   }
 }
