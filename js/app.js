@@ -20,7 +20,7 @@ import { getToken, clearToken, getPlayerToken, setPlayerToken, clearPlayerToken,
 import * as dataOps from './data.js';
 import { state, items, checkOf, issueOf, findItem, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from './state.js';
 import { copyText, showToast } from './utils.js';
-import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint, openKangEgg } from './modals.js';
+import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint, openKangEgg, openYueEgg } from './modals.js';
 import { initNotifications, takeNewMissions, takeNewPrizes, showSystemNotification, requestNotifyPermission } from './notify.js';
 import { getPlayer, loginPlayer, logoutPlayer } from './player.js';
 import { decryptToken } from './crypto.js';
@@ -119,6 +119,7 @@ function renderMode() {
   document.body.classList.toggle('is-editor', state.isEditor);
   document.body.classList.toggle('is-player', Boolean(state.player));
   document.getElementById('kang-egg').classList.toggle('hidden', state.player !== '慷');
+  document.getElementById('yue-egg').classList.toggle('hidden', state.player !== '岳');
   document.querySelectorAll('[data-player-name]').forEach(el => {
     el.textContent = state.player ?? '';
   });
@@ -708,6 +709,7 @@ const ACTIONS = {
   'tap-logo': tapLogo,
   'footer-hint': openFooterHint,
   'kang-egg': openKangEgg,
+  'yue-egg': openYueEgg,
   'enable-notify': enableNotifications,
 };
 

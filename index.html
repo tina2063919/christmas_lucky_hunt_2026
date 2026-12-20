@@ -14,7 +14,7 @@
 
   <!-- Tailwind CSS（設定檔需緊接在 CDN 之後載入） -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
-  <script src="js/tailwind.config.js?v=20261221-5"></script>
+  <script src="js/tailwind.config.js?v=20261221-6"></script>
 
   <!-- Google Fonts: Noto Serif TC, Noto Sans TC, Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -25,40 +25,40 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 
   <!--
-    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261221-5 換成新的值（例如日期＋序號）。
+    版本號：每次修改 JS / CSS 後，把這個檔案裡所有的 v=20261221-6 換成新的值（例如日期＋序號）。
     GitHub Pages 會讓瀏覽器快取檔案 10 分鐘；版本號確保頁面與程式永遠是同一版，
     不會出現新頁面配舊程式而按鈕失效的情況。新增 JS 檔案時，也要加進下面的 importmap。
   -->
-  <link rel="stylesheet" href="css/style.css?v=20261221-5" />
+  <link rel="stylesheet" href="css/style.css?v=20261221-6" />
   <script type="importmap">
   {
     "imports": {
-      "./js/app.js": "./js/app.js?v=20261221-5",
-      "./js/catalog.js": "./js/catalog.js?v=20261221-5",
-      "./js/components.js": "./js/components.js?v=20261221-5",
-      "./js/config.js": "./js/config.js?v=20261221-5",
-      "./js/crypto.js": "./js/crypto.js?v=20261221-5",
-      "./js/data.js": "./js/data.js?v=20261221-5",
-      "./js/github.js": "./js/github.js?v=20261221-5",
-      "./js/modals.js": "./js/modals.js?v=20261221-5",
-      "./js/notify.js": "./js/notify.js?v=20261221-5",
-      "./js/player.js": "./js/player.js?v=20261221-5",
-      "./js/secret.js": "./js/secret.js?v=20261221-5",
-      "./js/report.js": "./js/report.js?v=20261221-5",
-      "./js/state.js": "./js/state.js?v=20261221-5",
-      "./js/tools.js": "./js/tools.js?v=20261221-5",
-      "./js/utils.js": "./js/utils.js?v=20261221-5",
-      "./js/views/challenges.js": "./js/views/challenges.js?v=20261221-5",
-      "./js/views/dice.js": "./js/views/dice.js?v=20261221-5",
-      "./js/views/adjust.js": "./js/views/adjust.js?v=20261221-5",
-      "./js/views/electronic.js": "./js/views/electronic.js?v=20261221-5",
-      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261221-5",
-      "./js/views/props.js": "./js/views/props.js?v=20261221-5",
-      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261221-5",
-      "./js/views/secrets.js": "./js/views/secrets.js?v=20261221-5",
-      "./js/views/kuji.js": "./js/views/kuji.js?v=20261221-5",
-      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261221-5",
-      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261221-5"
+      "./js/app.js": "./js/app.js?v=20261221-6",
+      "./js/catalog.js": "./js/catalog.js?v=20261221-6",
+      "./js/components.js": "./js/components.js?v=20261221-6",
+      "./js/config.js": "./js/config.js?v=20261221-6",
+      "./js/crypto.js": "./js/crypto.js?v=20261221-6",
+      "./js/data.js": "./js/data.js?v=20261221-6",
+      "./js/github.js": "./js/github.js?v=20261221-6",
+      "./js/modals.js": "./js/modals.js?v=20261221-6",
+      "./js/notify.js": "./js/notify.js?v=20261221-6",
+      "./js/player.js": "./js/player.js?v=20261221-6",
+      "./js/secret.js": "./js/secret.js?v=20261221-6",
+      "./js/report.js": "./js/report.js?v=20261221-6",
+      "./js/state.js": "./js/state.js?v=20261221-6",
+      "./js/tools.js": "./js/tools.js?v=20261221-6",
+      "./js/utils.js": "./js/utils.js?v=20261221-6",
+      "./js/views/challenges.js": "./js/views/challenges.js?v=20261221-6",
+      "./js/views/dice.js": "./js/views/dice.js?v=20261221-6",
+      "./js/views/adjust.js": "./js/views/adjust.js?v=20261221-6",
+      "./js/views/electronic.js": "./js/views/electronic.js?v=20261221-6",
+      "./js/views/mytasks.js": "./js/views/mytasks.js?v=20261221-6",
+      "./js/views/props.js": "./js/views/props.js?v=20261221-6",
+      "./js/views/scoreboard.js": "./js/views/scoreboard.js?v=20261221-6",
+      "./js/views/secrets.js": "./js/views/secrets.js?v=20261221-6",
+      "./js/views/kuji.js": "./js/views/kuji.js?v=20261221-6",
+      "./js/views/kujiadmin.js": "./js/views/kujiadmin.js?v=20261221-6",
+      "./js/views/myprizes.js": "./js/views/myprizes.js?v=20261221-6"
     }
   }
   </script>
@@ -461,7 +461,12 @@
     <section id="tab-mytasks" class="tab-panel hidden space-y-5">
       <div id="mytasks-summary" class="journal-frame bg-forest-800 text-cream-100 rounded-2xl p-5 sm:p-6"></div>
 
-      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6">
+      <div class="journal-frame bg-cream-50 rounded-2xl p-5 sm:p-6 relative">
+        <!-- 彩蛋：只有玩家「岳」看得到的小鑽石（Font Awesome 圖示，Android / iOS 顯示相同） -->
+        <button type="button" id="yue-egg" data-action="yue-egg" aria-label="鑽石"
+          class="hidden absolute top-3 right-3 sm:top-4 sm:right-4 w-7 h-7 flex items-center justify-center text-xs text-hinoki-500/70 hover:text-berry-700 transition select-none">
+          <i class="fa-solid fa-gem"></i>
+        </button>
         <div class="border-b border-hinoki-500/30 pb-3 mb-4">
           <div class="inline-block postmark-stamp px-2.5 py-0.5 text-[11px] font-display font-bold tracking-widest uppercase mb-1">
             TOP SECRET
@@ -795,6 +800,18 @@
   <div id="kang-egg-modal" class="modal-backdrop hidden">
     <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
       <p class="font-serifTC font-bold text-lg text-forest-800 mb-5">不要說老大對你不好，給小牙的彩蛋提示：起點</p>
+      <button type="button" data-close class="w-full py-2.5 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
+        確認
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       Modal：彩蛋（玩家岳的小鑽石）
+       ========================================== -->
+  <div id="yue-egg-modal" class="modal-backdrop hidden">
+    <div class="modal-card journal-frame bg-cream-100 rounded-2xl max-w-sm w-full p-6 shadow-2xl text-center">
+      <p class="font-serifTC font-bold text-lg text-forest-800 mb-5">給親愛的彩蛋提示：登入</p>
       <button type="button" data-close class="w-full py-2.5 rounded-xl bg-berry-700 hover:bg-berry-600 text-cream-50 font-bold text-xs sm:text-sm transition shadow">
         確認
       </button>

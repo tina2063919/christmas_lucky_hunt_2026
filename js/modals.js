@@ -56,6 +56,9 @@ export const openFooterHint = () => openNotice('footer-hint-modal');
 /** 彩蛋：玩家慷頁面右上角的「01」 */
 export const openKangEgg = () => openNotice('kang-egg-modal');
 
+/** 彩蛋：玩家岳「我的秘密任務」右上角的小鑽石 */
+export const openYueEgg = () => openNotice('yue-egg-modal');
+
 function field(modal, name) {
   return modal.querySelector(`[data-field="${name}"]`);
 }
