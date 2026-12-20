@@ -72,6 +72,9 @@ function renderEditorRow(player) {
 export function renderDiceScores() {
   const render = state.isEditor ? renderEditorRow : renderViewerRow;
   document.getElementById('dice-scores').innerHTML = PLAYERS.map(render).join('');
+  // 分頁按鈕：已登記成績的玩家數
+  document.querySelector('[data-badge="dice"]').textContent =
+    `${PLAYERS.filter(player => diceOf(player)).length}/${PLAYERS.length}`;
 }
 
 /** 下拉選單變更：更新草稿 */

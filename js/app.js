@@ -40,7 +40,7 @@ import { renderMyPrizes, prizesOf } from './views/myprizes.js';
 
 /** 有打勾清單的分頁（計入總進度） */
 const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
-const TAB_IDS = [...CHECKLIST_TABS, 'scoreboard', 'kuji', 'kujiadmin', 'mytasks', 'myprizes'];
+const TAB_IDS = [...CHECKLIST_TABS, 'dice', 'scoreboard', 'kuji', 'kujiadmin', 'mytasks', 'myprizes'];
 /** 玩家模式（只可預覽）可看的分頁 */
 const PLAYER_TABS = ['mytasks', 'myprizes', 'scoreboard'];
 /** 只有玩家看得到的分頁（主辦人不顯示） */
