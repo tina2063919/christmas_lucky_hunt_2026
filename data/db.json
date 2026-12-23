@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/23 12:00:11",
+  "updatedAt": "2026/12/23 12:02:06",
   "collections": {
     "props": [
       {
@@ -105,7 +105,7 @@
       },
       {
         "id": "elec-xmas-3",
-        "theme": "Christmas Hunt",
+        "theme": "Creature Hunt",
         "level": 2,
         "points": 3,
         "title": "搞怪照片！",
