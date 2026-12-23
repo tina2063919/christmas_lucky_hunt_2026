@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/23 10:01:19",
+  "updatedAt": "2026/12/23 10:03:50",
   "collections": {
     "props": [
       {
@@ -135,9 +135,9 @@
         "theme": "Creature Hunt",
         "level": 1,
         "points": 1,
-        "title": "林間微距小精靈",
-        "task": "在枯木或石階旁，發現並拍下「地衣、苔蘚、蕨類或野生菇類」的微距生態照（需能看清紋理）。",
-        "hint": "只用眼睛與鏡頭觀察，不可觸摸或採摘野生菇類。"
+        "title": "You're Under Arrest",
+        "task": "在嘉義監獄拍攝入監（？）照。",
+        "hint": "傳到群組相簿即可。"
       },
       {
         "id": "elec-creature-2",
