@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 05:20:28",
+  "updatedAt": "2026/12/25 05:20:58",
   "collections": {
     "props": [
       {
@@ -815,6 +815,12 @@
         "points": 8,
         "reason": "骰子D1",
         "timestamp": "2026/12/24 22:17:40"
+      },
+      {
+        "id": "adj-fd8c59aa",
+        "points": 1,
+        "reason": "猜出咖咖秘密任務",
+        "timestamp": "2026/12/25 05:20:57"
       }
     ]
   }
