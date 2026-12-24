@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/24 22:17:33",
+  "updatedAt": "2026/12/24 22:17:41",
   "collections": {
     "props": [
       {
@@ -700,6 +700,14 @@
         "points": 11,
         "reason": "骰子D1",
         "timestamp": "2026/12/24 22:17:32"
+      }
+    ],
+    "Amber": [
+      {
+        "id": "adj-10eafdb5",
+        "points": 8,
+        "reason": "骰子D1",
+        "timestamp": "2026/12/24 22:17:40"
       }
     ]
   }
