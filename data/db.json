@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/24 13:42:55",
+  "updatedAt": "2026/12/24 13:43:19",
   "collections": {
     "props": [
       {
@@ -561,6 +561,14 @@
     "quota": {}
   },
   "adjustments": {
+    "11": [
+      {
+        "id": "adj-507d00b2",
+        "points": 3,
+        "reason": "數字挑戰湊齊彩虹",
+        "timestamp": "2026/12/24 13:43:19"
+      }
+    ],
     "笨貓": [
       {
         "id": "adj-f60495b6",
