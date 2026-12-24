@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/24 22:16:39",
+  "updatedAt": "2026/12/24 22:17:16",
   "collections": {
     "props": [
       {
@@ -678,6 +678,14 @@
         "points": 11,
         "reason": "骰子D1",
         "timestamp": "2026/12/24 22:16:39"
+      }
+    ],
+    "慷": [
+      {
+        "id": "adj-dd4c383e",
+        "points": 8,
+        "reason": "骰子D1",
+        "timestamp": "2026/12/24 22:17:15"
       }
     ]
   }
