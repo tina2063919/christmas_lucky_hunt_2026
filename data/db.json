@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/24 23:27:48",
+  "updatedAt": "2026/12/24 23:29:58",
   "collections": {
     "props": [
       {
@@ -751,6 +751,12 @@
         "points": 3,
         "reason": "數字挑戰湊齊彩虹",
         "timestamp": "2026/12/24 22:48:05"
+      },
+      {
+        "id": "adj-3ce4f638",
+        "points": 5,
+        "reason": "遊戲關主",
+        "timestamp": "2026/12/24 23:29:57"
       }
     ],
     "Rose": [
