@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/24 22:39:40",
+  "updatedAt": "2026/12/24 22:40:06",
   "collections": {
     "props": [
       {
@@ -658,6 +658,12 @@
         "points": 9,
         "reason": "骰子D1",
         "timestamp": "2026/12/24 22:15:49"
+      },
+      {
+        "id": "adj-95d4d28f",
+        "points": 3,
+        "reason": "協助Rose填答",
+        "timestamp": "2026/12/24 22:40:05"
       }
     ],
     "岳": [
