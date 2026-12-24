@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/24 13:12:10",
+  "updatedAt": "2026/12/24 13:12:21",
   "collections": {
     "props": [
       {
@@ -565,6 +565,14 @@
         "points": 5,
         "reason": "司機加給",
         "timestamp": "2026/12/24 13:12:09"
+      }
+    ],
+    "岳": [
+      {
+        "id": "adj-ed7ec55e",
+        "points": 5,
+        "reason": "司機加給",
+        "timestamp": "2026/12/24 13:12:20"
       }
     ]
   }
