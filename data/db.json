@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 09:31:25",
+  "updatedAt": "2026/12/25 09:32:55",
   "collections": {
     "props": [
       {
@@ -759,6 +759,12 @@
         "points": 1,
         "reason": "猜歌成功",
         "timestamp": "2026/12/24 23:10:19"
+      },
+      {
+        "id": "adj-e9d965ba",
+        "points": 5,
+        "reason": "司機加給",
+        "timestamp": "2026/12/25 09:32:55"
       }
     ],
     "岳": [
