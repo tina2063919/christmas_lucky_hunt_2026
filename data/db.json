@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/26 00:30:29",
+  "updatedAt": "2026/12/26 00:30:33",
   "collections": {
     "props": [
       {
@@ -1301,6 +1301,10 @@
       "kuji-69e3bb42": {
         "timestamp": "2026/12/26 00:30:29",
         "to": "咖咖"
+      },
+      "kuji-87335acd": {
+        "timestamp": "2026/12/26 00:30:32",
+        "to": "Amber"
       }
     },
     "quota": {
