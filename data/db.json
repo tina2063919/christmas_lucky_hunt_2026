@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 23:07:04",
+  "updatedAt": "2026/12/26 00:15:37",
   "collections": {
     "props": [
       {
@@ -1257,7 +1257,9 @@
     ],
     "draws": {},
     "awards": {},
-    "quota": {}
+    "quota": {
+      "11": 4
+    }
   },
   "adjustments": {
     "11": [
