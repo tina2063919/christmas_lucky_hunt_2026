@@ -53,7 +53,7 @@ export function computeScores() {
   for (const collection of SCORED_COLLECTIONS) {
     for (const item of items(collection)) {
       const record = checkOf(item.id);
-      const awards = awardsOf(collection, item, record);
+      const awards = awardsOf(collection, item, record).filter(a => a.points !== 0); // 不計分的任務不列入
       if (awards.length) scoredCount += 1;
       for (const { name, points, note } of awards) {
         award(name, collection, { collection, label: describeItem(collection, item), note, points, timestamp: record.timestamp });

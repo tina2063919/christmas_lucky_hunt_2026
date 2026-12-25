@@ -2,7 +2,7 @@
 
 import { escapeHtml } from './utils.js';
 import { state, checkOf, issueOf } from './state.js';
-import { SCORED_COLLECTIONS, completersOf, isMultiCompleter, hasIssue, ISSUE_ALL } from './catalog.js';
+import { SCORED_COLLECTIONS, completersOf, isMultiCompleter, hasIssue, ISSUE_ALL, hasRankBonus } from './catalog.js';
 
 const ACTIVE_FILTER = 'bg-forest-800 text-cream-50';
 const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
@@ -18,7 +18,7 @@ const INACTIVE_FILTER = 'bg-cream-200 text-forest-800 hover:bg-cream-300';
 export function checkButton(collection, item, labels) {
   const record = checkOf(item.id);
   const names = completersOf(record);
-  const nameText = isMultiCompleter(collection)
+  const nameText = isMultiCompleter(collection) && hasRankBonus(item)
     ? names.map((name, i) => `${i + 1}.${name}`).join('、')
     : names.join('、');
   // 秘密任務的得分者由「發放」決定，不在這裡顯示或修改；發放給全員時才需要選有誰完成

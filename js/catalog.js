@@ -53,6 +53,14 @@ export const ELECTRONIC_RANK_BONUS = ELECTRONIC_RANK_POINTS
   .map((points, i) => `第 ${i + 1} 位 +${points} 分`)
   .join('、');
 
+/** 順位加分設定（任務卡的 rank 欄位；沒有這個欄位的舊任務卡視為有順位加分） */
+export const RANK_ON = '依回報順序加分';
+export const RANK_OFF = '不分先後，每人同分';
+export const hasRankBonus = card => card.rank !== RANK_OFF;
+
+/** 不分先後的任務卡的計分說明（基本分 0 分代表不計分） */
+export const flatPointsText = card => (Number(card.points) ? `不分先後，每位完成者各得 ${card.points} 分` : '此任務不計分');
+
 /** Lucky Dice：每人擲 3 次，點數累加；三次同點再加分 */
 export const DICE_ROLLS = 3;
 
@@ -127,6 +135,7 @@ export const COLLECTIONS = {
       { key: 'theme', label: '主題', type: 'select', options: Object.keys(THEMES), required: true },
       { key: 'level', label: '關卡等級', type: 'int', min: 1, max: 9, required: true },
       { key: 'points', label: '關卡基本分', type: 'int', min: 0, max: 99, required: true },
+      { key: 'rank', label: '順位加分', type: 'select', options: [RANK_ON, RANK_OFF], required: true },
       { key: 'title', label: '任務題目', type: 'text', required: true, max: 40 },
       { key: 'task', label: '任務內容', type: 'textarea', required: true, max: 300 },
       { key: 'hint', label: '核定提示', type: 'textarea', max: 200 },
@@ -188,14 +197,14 @@ export function completersOf(record) {
 
 /**
  * 一筆打勾紀錄讓誰得到幾分
- * - Electronic Hunt：每位有效回報者得關卡基本分，前 3 位另加順位加分
+ * - Electronic Hunt：每位有效回報者得關卡基本分，前 3 位另加順位加分（任務卡設定不分先後時，每人只得基本分）
  * - 其他題庫：完成者得該題分數
  * @returns {{ name: string, points: number, note: string }[]}
  */
 export function awardsOf(collection, item, record) {
   const base = pointsOf(collection, item);
   return completersOf(record).map((name, i) => {
-    if (!isMultiCompleter(collection)) return { name, points: base, note: '' };
+    if (!isMultiCompleter(collection) || !hasRankBonus(item)) return { name, points: base, note: '' };
     const bonus = ELECTRONIC_RANK_POINTS[i] ?? 0;
     return {
       name,

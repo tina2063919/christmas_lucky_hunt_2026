@@ -1,6 +1,6 @@
 /** 分頁二：Electronic Hunt 電子任務卡 */
 
-import { THEMES, ELECTRONIC_RANK_BONUS } from '../catalog.js';
+import { THEMES, ELECTRONIC_RANK_BONUS, hasRankBonus, flatPointsText } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items, checkOf } from '../state.js';
 import { checkButton, itemTools, filterButtons, emptyState } from '../components.js';
@@ -18,7 +18,9 @@ export function buildLineCopy(card) {
     `任務題目：《${card.title}》`,
     `內容：${card.task}`,
     card.hint ? `提示：${card.hint}` : null,
-    `※ 有效回報順位加分：${ELECTRONIC_RANK_BONUS}！`,
+    hasRankBonus(card)
+      ? `※ 有效回報順位加分：${ELECTRONIC_RANK_BONUS}！`
+      : `※ ${flatPointsText(card)}`,
   ].filter(Boolean).join('\n');
 }
 
@@ -59,6 +61,7 @@ function renderCard(card) {
             ${itemTools(COLLECTION, card)}
           </div>
           <p class="text-sm text-forest-800 mt-2 leading-relaxed">${escapeHtml(card.task)}</p>
+          ${hasRankBonus(card) ? '' : `<p class="text-xs text-berry-700 font-bold mt-1.5">${flatPointsText(card)}</p>`}
           ${card.hint ? `
             <div class="mt-3 p-2.5 rounded-xl bg-cream-200/70 text-xs text-forest-700 border border-hinoki-500/25">
               <i class="fa-solid fa-lightbulb text-hinoki-600 mr-1"></i><strong>核定提示：</strong>${escapeHtml(card.hint)}

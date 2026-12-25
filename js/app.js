@@ -13,7 +13,7 @@
 
 import {
   COLLECTIONS, SCORED_COLLECTIONS, ELECTRONIC_RANK_BONUS,
-  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue, ISSUE_ALL, isIssuedTo,
+  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue, ISSUE_ALL, isIssuedTo, hasRankBonus, flatPointsText,
 } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { getToken, clearToken, getPlayerToken, setPlayerToken, clearPlayerToken, login, loadPublicData, loadRepoData } from './github.js';
@@ -223,6 +223,7 @@ async function saveWithToast(operation, successMessage) {
 /** 完成者選單的計分說明 */
 function pointsText(collection, item) {
   const base = pointsOf(collection, item);
+  if (isMultiCompleter(collection) && !hasRankBonus(item)) return flatPointsText(item);
   return isMultiCompleter(collection)
     ? `每位有效回報者得基本 ${base} 分，另加順位加分：${ELECTRONIC_RANK_BONUS}`
     : `完成者可得 ${base} 分`;
@@ -260,6 +261,7 @@ function toggleCheck(collection, itemId) {
       targetTitle: describeItem(collection, item),
       pointsText: pointsText(collection, item),
       multiple: isMultiCompleter(collection),
+      ordered: hasRankBonus(item),
       confirmLabel: '確認打勾',
       onConfirm: names => save(
         () => dataOps.checkItem(collection, itemId, names),
@@ -365,6 +367,7 @@ function editCompleters(collection, itemId) {
     targetTitle: describeItem(collection, item),
     pointsText: pointsText(collection, item),
     multiple: isMultiCompleter(collection),
+    ordered: hasRankBonus(item),
     selected: completersOf(record),
     confirmLabel: '儲存完成者',
     onConfirm: names => save(

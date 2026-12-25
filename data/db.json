@@ -125,7 +125,8 @@
         "id": "elec-object-1",
         "theme": "Object Hunt",
         "level": 3,
-        "points": 5,
+        "points": 0,
+        "rank": "不分先後，每人同分",
         "title": "日出證明",
         "task": "有爬起來且有看到日出，拍攝下來。",
         "hint": "天氣不好有雲霧沒關係，改拍雲跟山。"
@@ -742,7 +743,16 @@
       "timestamp": "2026/12/25 09:25:25"
     },
     "elec-object-1": {
-      "timestamp": "2026/12/25 09:31:24"
+      "timestamp": "2026/12/25 09:31:24",
+      "by": [
+        "笨貓",
+        "11",
+        "Rose",
+        "慷",
+        "岳",
+        "咖咖",
+        "Amber"
+      ]
     },
     "elec-xmas-2": {
       "timestamp": "2026/12/25 13:54:08",
