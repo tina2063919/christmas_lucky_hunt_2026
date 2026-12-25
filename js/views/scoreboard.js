@@ -91,11 +91,8 @@ export function computeScores() {
   return { players, scoredCount };
 }
 
-/** 玩家模式下，別人的秘密任務只顯示「機密」，避免暴雷 */
-function taskLabel(player, task) {
-  const hidden = state.player && task.collection === 'secrets' && player.name !== state.player;
-  return hidden ? '秘密任務（機密）' : task.label;
-}
+/** 玩家模式下只看得到自己的分類小計與得分明細，其他人只顯示名次和總分；主辦人看得到所有人的 */
+const canSeeDetails = player => !state.player || player.name === state.player;
 
 function renderRow(player, maxTotal, opened) {
   const rankClass = RANK_STYLES[player.rank - 1] ?? 'bg-cream-200 text-forest-800 border border-hinoki-500/40';
@@ -116,7 +113,7 @@ function renderRow(player, maxTotal, opened) {
       <ul class="mt-1.5 space-y-1 text-xs text-forest-700">
         ${player.tasks.map(t => `
           <li class="flex items-center justify-between gap-2 border-b border-dashed border-hinoki-500/25 pb-1">
-            <span>${escapeHtml(taskLabel(player, t))}${t.note ? `<span class="text-hinoki-700 ml-1">${escapeHtml(t.note)}</span>` : ''}</span>
+            <span>${escapeHtml(t.label)}${t.note ? `<span class="text-hinoki-700 ml-1">${escapeHtml(t.note)}</span>` : ''}</span>
             <span class="shrink-0 font-display font-bold ${t.points < 0 ? 'text-berry-700' : 'text-forest-900'}">${signed(t.points)}</span>
           </li>`).join('')}
       </ul>
@@ -138,8 +135,7 @@ function renderRow(player, maxTotal, opened) {
           </div>
         </div>
       </div>
-      <div class="mt-2.5 flex flex-wrap gap-1.5">${breakdown}</div>
-      ${tasks}
+      ${canSeeDetails(player) ? `<div class="mt-2.5 flex flex-wrap gap-1.5">${breakdown}</div>${tasks}` : ''}
     </div>`;
 }
 
