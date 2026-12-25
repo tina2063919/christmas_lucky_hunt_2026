@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/26 00:27:50",
+  "updatedAt": "2026/12/26 00:28:23",
   "collections": {
     "props": [
       {
@@ -1265,7 +1265,12 @@
         "by": "Rose"
       }
     },
-    "awards": {},
+    "awards": {
+      "kuji-7f5b809f": {
+        "timestamp": "2026/12/26 00:28:22",
+        "to": "Rose"
+      }
+    },
     "quota": {
       "11": 4,
       "Rose": 3,
