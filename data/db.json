@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 09:50:55",
+  "updatedAt": "2026/12/25 09:56:19",
   "collections": {
     "props": [
       {
@@ -117,8 +117,8 @@
         "theme": "Object Hunt",
         "level": 1,
         "points": 1,
-        "title": "You're Under Arrest",
-        "task": "在嘉義監獄拍攝入監（？）照。",
+        "title": "老街第一",
+        "task": "找到奮起湖老街的老街第一樓。",
         "hint": "傳到群組相簿即可。\n（如果上傳時間差不多會根據照片時間判定誰先誰後喔！）"
       },
       {
