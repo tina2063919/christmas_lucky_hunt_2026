@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 15:11:11",
+  "updatedAt": "2026/12/25 15:12:01",
   "collections": {
     "props": [
       {
@@ -783,6 +783,10 @@
     "sm-13": {
       "timestamp": "2026/12/25 14:31:54",
       "to": "Amber"
+    },
+    "sm-f82d6ccb": {
+      "timestamp": "2026/12/25 15:12:01",
+      "to": "Rose"
     }
   },
   "kuji": {
