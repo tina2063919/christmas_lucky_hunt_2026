@@ -1,6 +1,6 @@
 /** 分頁四：Secret Mission 秘密任務（預設機密遮罩，防止現場暴雷） */
 
-import { SECRET_LEVELS } from '../catalog.js';
+import { PLAYERS, SECRET_LEVELS } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items, checkOf, issueOf } from '../state.js';
 import { checkButton, itemTools, emptyState } from '../components.js';
@@ -120,9 +120,65 @@ function renderCard(item) {
     </div>`;
 }
 
+/** 目前任務中的一筆：未拆封時只顯示編號與難度 */
+function renderCurrentTask(item) {
+  const level = SECRET_LEVELS[item.diff] ?? { points: 0, stars: '', badgeClass: 'bg-forest-700 text-cream-50' };
+  const revealed = isRevealed(item.id);
+  const content = revealed
+    ? `
+      <span class="block font-serifTC font-bold text-sm text-forest-900">${escapeHtml(item.title)}</span>
+      <span class="block text-xs text-forest-800 mt-0.5 leading-relaxed">${escapeHtml(item.desc)}</span>`
+    : `
+      <span class="block text-xs text-hinoki-700"><i class="fa-solid fa-envelope text-hinoki-600"></i> 已封蠟，點擊拆封查看</span>`;
+
+  return `
+    <button type="button" data-action="toggle-secret" data-id="${escapeHtml(item.id)}"
+      class="w-full text-left rounded-lg border border-dashed border-hinoki-500/50 bg-cream-50 hover:bg-cream-200 px-3 py-2 transition">
+      <span class="flex items-center gap-2 mb-1">
+        <span class="font-display font-bold text-[11px] px-2 py-0.5 rounded bg-forest-900 text-cream-100">${escapeHtml(item.code)}</span>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${level.badgeClass}">${escapeHtml(item.diff)}（${level.points} 分）</span>
+        <i class="fa-solid ${revealed ? 'fa-eye-slash' : 'fa-eye'} text-xs text-berry-700 ml-auto"></i>
+      </span>
+      ${content}
+    </button>`;
+}
+
+/** 當前任務：各玩家已發放、尚未完成的任務 */
+function renderCurrent(pending) {
+  document.getElementById('secrets-current').innerHTML = PLAYERS.map(player => {
+    const tasks = pending.filter(item => issueOf(item.id)?.to === player);
+    return `
+      <div class="rounded-xl p-3 border border-hinoki-500/35 bg-cream-100">
+        <h4 class="font-serifTC font-bold text-base text-forest-900 mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-user text-hinoki-600 text-xs"></i> ${escapeHtml(player)}
+        </h4>
+        <div class="space-y-2">${tasks.length
+          ? tasks.map(renderCurrentTask).join('')
+          : '<p class="text-xs text-hinoki-700">目前沒有進行中的任務</p>'}</div>
+      </div>`;
+  }).join('');
+}
+
+/** 已完成的任務：收合在清單最下方，點擊展開 */
+function renderDone(done, open) {
+  return `
+    <details id="secrets-done" class="col-span-full rounded-xl border border-hinoki-500/35 bg-cream-100 p-4" ${open ? 'open' : ''}>
+      <summary class="text-sm text-forest-800 font-bold cursor-pointer select-none hover:text-berry-700">
+        已完成的任務 ${done.length} 題（點擊展開／收合）
+      </summary>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">${done.map(renderCard).join('')}</div>
+    </details>`;
+}
+
 export function renderSecrets() {
   const all = items(COLLECTION);
+  const pending = all.filter(item => !checkOf(item.id));
+  const done = all.filter(item => checkOf(item.id));
+  // 重新渲染時保留展開狀態
+  const doneOpen = document.getElementById('secrets-done')?.open ?? false;
+
+  renderCurrent(pending);
   document.getElementById('secrets-list').innerHTML = all.length
-    ? all.map(renderCard).join('')
+    ? pending.map(renderCard).join('') + (done.length ? renderDone(done, doneOpen) : '')
     : emptyState('還沒有秘密任務，點擊「新增秘密任務」建立第一份密令。');
 }
