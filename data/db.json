@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 09:43:50",
+  "updatedAt": "2026/12/25 09:43:58",
   "collections": {
     "props": [
       {
@@ -890,6 +890,12 @@
         "points": 1,
         "reason": "爬起來等日出",
         "timestamp": "2026/12/25 09:38:42"
+      },
+      {
+        "id": "adj-6b202501",
+        "points": 3,
+        "reason": "搞怪照片1",
+        "timestamp": "2026/12/25 09:43:57"
       }
     ],
     "Amber": [
