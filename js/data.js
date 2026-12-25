@@ -8,7 +8,7 @@
  * 修改依序排隊執行，連續點擊也不會互相衝突。
  */
 
-import { COLLECTIONS, PLAYERS, DICE_ROLLS, KUJI_MAX_DRAWS, ADJUST_LIMIT, ADJUST_REASON_MAX, describeItem, isMultiCompleter } from './catalog.js';
+import { COLLECTIONS, PLAYERS, ISSUE_ALL, DICE_ROLLS, KUJI_MAX_DRAWS, ADJUST_LIMIT, ADJUST_REASON_MAX, describeItem, isMultiCompleter, completersOf } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { loadRepoData, saveRepoData } from './github.js';
 
@@ -140,16 +140,24 @@ export function setCompleters(collection, itemId, names) {
   });
 }
 
-/** 發放任務給玩家（或改發給別人）；若已完成，分數一併改歸新玩家 */
+/**
+ * 發放任務給玩家或全員（或改發給別人）；若已完成，分數一併改歸新玩家
+ * （全員 → 單一玩家時，只保留該玩家自己的完成紀錄）
+ */
 export function issueItem(collection, itemId, to) {
-  if (!PLAYERS.includes(to)) throw new ValidationError('請選擇要發放的玩家');
+  if (to !== ISSUE_ALL && !PLAYERS.includes(to)) throw new ValidationError('請選擇要發放的玩家');
   const timestamp = formatTimestamp();
   return commit(data => {
     const item = findIn(data, collection, itemId);
     data.issues ??= {};
     const previous = data.issues[itemId];
     data.issues[itemId] = { timestamp: previous?.timestamp ?? timestamp, to };
-    if (data.checks[itemId]) data.checks[itemId].by = to;
+    const record = data.checks[itemId];
+    if (record) {
+      if (to === ISSUE_ALL) record.by = completersOf(record);
+      else if (previous?.to !== ISSUE_ALL || completersOf(record).includes(to)) record.by = to;
+      else delete data.checks[itemId];
+    }
     return `${previous ? '改為發放' : '發放'}：${describeItem(collection, item)}（給 ${to}）`;
   });
 }
@@ -171,8 +179,22 @@ export function completeIssued(collection, itemId) {
     const item = findIn(data, collection, itemId);
     const issue = data.issues?.[itemId];
     if (!issue) throw new ValidationError('請先標記發放給哪位玩家');
+    if (issue.to === ISSUE_ALL) throw new ValidationError('這個任務已在其他裝置改為發放給全員，請重新整理後選擇完成者');
     data.checks[itemId] = { timestamp, by: issue.to };
     return `完成：${describeItem(collection, item)}（${issue.to}）`;
+  });
+}
+
+/** 發放給全員的任務：登記有哪些玩家完成，每位各得該題分數（可重複修改，保留第一次的完成時間） */
+export function setIssuedCompleters(collection, itemId, names) {
+  if (names.length === 0) throw new ValidationError('請至少選擇一位玩家');
+  if (names.some(name => !PLAYERS.includes(name))) throw new ValidationError('完成者不在玩家名單中');
+  const timestamp = formatTimestamp();
+  return commit(data => {
+    const item = findIn(data, collection, itemId);
+    if (data.issues?.[itemId]?.to !== ISSUE_ALL) throw new ValidationError('這個任務已在其他裝置改變發放對象，請重新整理');
+    data.checks[itemId] = { timestamp: data.checks[itemId]?.timestamp ?? timestamp, by: [...new Set(names)] };
+    return `完成：${describeItem(collection, item)}${completerNote(names)}`;
   });
 }
 

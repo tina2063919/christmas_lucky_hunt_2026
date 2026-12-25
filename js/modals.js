@@ -47,7 +47,7 @@ function openNotice(id) {
   open(modal, modal.querySelector('[data-close]'));
 }
 
-/** 彩蛋：玩家連點 Logo 五下 */
+/** 彩蛋：玩家連點 Logo 兩下 */
 export const openLogoEgg = () => openNotice('logo-egg-modal');
 
 /** 點擊頁尾小字 */
@@ -240,10 +240,12 @@ export function openEditor({ collection, item, onSubmit }) {
  * @param {string[]} [opts.selected]  目前的完成者（修改時帶入）
  * @param {string} opts.confirmLabel
  * @param {boolean} [opts.allowNone]  是否提供「無人得分」選項
+ * @param {string} [opts.allOption]   額外提供一個代表所有玩家的選項（例如「全員」），選取後回傳 [allOption]
+ * @param {boolean} [opts.ordered]    多選時先後順序是否影響計分（預設是）
  * @param {'complete'|'issue'|'prize'} [opts.mode]  完成者（預設）、秘密任務發放對象或一番賞分發對象，影響視窗用語
  * @param {(names: string[]) => Promise<void>} opts.onConfirm  空陣列代表無人得分
  */
-export function openCompleter({ heading, targetTitle, pointsText, multiple, selected = [], confirmLabel, allowNone = true, mode = 'complete', onConfirm }) {
+export function openCompleter({ heading, targetTitle, pointsText, multiple, selected = [], confirmLabel, allowNone = true, mode = 'complete', allOption = '', ordered = true, onConfirm }) {
   const modal = document.getElementById('completer-modal');
   const form = modal.querySelector('form');
   const submit = form.querySelector('button[type=submit]');
@@ -263,9 +265,8 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
   field(modal, 'heading').textContent = heading;
   field(modal, 'target-title').textContent = targetTitle;
   field(modal, 'points').textContent = pointsText;
-  field(modal, 'hint').textContent = multiple
-    ? '請依有效回報的先後順序點選玩家，再點一次可取消。'
-    : '';
+  const multiHint = ordered ? '請依有效回報的先後順序點選玩家，再點一次可取消。' : '可選多位玩家，再點一次可取消。';
+  field(modal, 'hint').textContent = multiple ? multiHint : '';
   field(modal, 'confirm-label').textContent = confirmLabel;
   hideError(modal);
 
@@ -275,10 +276,13 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
         const order = picked.indexOf(name);
         return `
           <button type="button" data-player="${escapeHtml(name)}" aria-pressed="${order >= 0}" class="completer-option">
-            ${multiple && order >= 0 ? `<span class="completer-order">${order + 1}</span>` : ''}
+            ${multiple && ordered && order >= 0 ? `<span class="completer-order">${order + 1}</span>` : ''}
             <span>${escapeHtml(name)}</span>
           </button>`;
       }),
+      allOption
+        ? `<button type="button" data-player="${escapeHtml(allOption)}" aria-pressed="${picked.includes(allOption)}" class="completer-option col-span-full"><i class="fa-solid fa-users"></i><span>${escapeHtml(allOption)}</span></button>`
+        : '',
       allowNone
         ? `<button type="button" data-player="" aria-pressed="${noneChosen && picked.length === 0}" class="completer-option col-span-full is-muted">無人得分</button>`
         : '',
@@ -305,7 +309,7 @@ export function openCompleter({ heading, targetTitle, pointsText, multiple, sele
   form.onsubmit = async e => {
     e.preventDefault();
     if (picked.length === 0 && (!allowNone || (!noneChosen && selected.length === 0))) {
-      showError(modal, allowNone ? '請選擇完成者，或選「無人得分」' : '請選擇一位玩家');
+      showError(modal, allowNone ? '請選擇完成者，或選「無人得分」' : multiple ? '請至少選擇一位玩家' : '請選擇一位玩家');
       return;
     }
     submit.disabled = true;

@@ -1,8 +1,8 @@
 /** 分頁四：Secret Mission 秘密任務（預設機密遮罩，防止現場暴雷） */
 
-import { PLAYERS, SECRET_LEVELS } from '../catalog.js';
+import { PLAYERS, SECRET_LEVELS, ISSUE_ALL, isIssuedTo, completersOf } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
-import { state, items, checkOf, issueOf } from '../state.js';
+import { state, items, checkOf, issueOf, isMissionDone, isMissionDoneBy } from '../state.js';
 import { checkButton, itemTools, emptyState } from '../components.js';
 
 const COLLECTION = 'secrets';
@@ -61,7 +61,10 @@ function renderComplete(item) {
         <i class="fa-regular fa-square text-sm"></i> 標記完成（請先發放）
       </span>`;
   }
-  return checkButton(COLLECTION, item, { unchecked: '標記完成', checked: '已完成' });
+  const checked = issueOf(item.id)?.to === ISSUE_ALL
+    ? `已完成 ${completersOf(checkOf(item.id)).length}/${PLAYERS.length} 人`
+    : '已完成';
+  return checkButton(COLLECTION, item, { unchecked: '標記完成', checked });
 }
 
 function statusRow(step, label, control) {
@@ -144,9 +147,9 @@ function renderCurrentTask(item) {
 }
 
 /** 當前任務：各玩家已發放、尚未完成的任務 */
-function renderCurrent(pending) {
+function renderCurrent(all) {
   document.getElementById('secrets-current').innerHTML = PLAYERS.map(player => {
-    const tasks = pending.filter(item => issueOf(item.id)?.to === player);
+    const tasks = all.filter(item => isIssuedTo(issueOf(item.id), player) && !isMissionDoneBy(item.id, player));
     return `
       <div class="rounded-xl p-3 border border-hinoki-500/35 bg-cream-100">
         <h4 class="font-serifTC font-bold text-base text-forest-900 mb-2 flex items-center gap-1.5">
@@ -172,12 +175,12 @@ function renderDone(done, open) {
 
 export function renderSecrets() {
   const all = items(COLLECTION);
-  const pending = all.filter(item => !checkOf(item.id));
-  const done = all.filter(item => checkOf(item.id));
+  const pending = all.filter(item => !isMissionDone(item.id));
+  const done = all.filter(item => isMissionDone(item.id));
   // 重新渲染時保留展開狀態
   const doneOpen = document.getElementById('secrets-done')?.open ?? false;
 
-  renderCurrent(pending);
+  renderCurrent(all);
   document.getElementById('secrets-list').innerHTML = all.length
     ? pending.map(renderCard).join('') + (done.length ? renderDone(done, doneOpen) : '')
     : emptyState('還沒有秘密任務，點擊「新增秘密任務」建立第一份密令。');

@@ -13,7 +13,7 @@
 
 import {
   COLLECTIONS, SCORED_COLLECTIONS, ELECTRONIC_RANK_BONUS,
-  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue,
+  describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue, ISSUE_ALL, isIssuedTo,
 } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { getToken, clearToken, getPlayerToken, setPlayerToken, clearPlayerToken, login, loadPublicData, loadRepoData } from './github.js';
@@ -161,7 +161,7 @@ function startPlayerRefresh() {
 /** 玩家：有新發給自己的秘密任務時，跳出系統通知與畫面提示 */
 function checkNewMissions() {
   if (!state.player) return;
-  const issued = items('secrets').filter(item => issueOf(item.id)?.to === state.player);
+  const issued = items('secrets').filter(item => isIssuedTo(issueOf(item.id), state.player));
   const fresh = takeNewMissions(state.player, issued);
   if (fresh.length === 0) return;
 
@@ -287,13 +287,36 @@ function completeIssued(collection, item) {
     showToast('請先標記發放給哪位玩家', 'error');
     return;
   }
+  if (issue.to === ISSUE_ALL) {
+    chooseIssuedCompleters(collection, item);
+    return;
+  }
   saveWithToast(
     () => dataOps.completeIssued(collection, item.id),
     `已完成：${issue.to} +${pointsOf(collection, item)} 分！`,
   );
 }
 
-/** 秘密任務：發放給玩家，或改發給別人 */
+/** 發放給全員的秘密任務：選擇有哪些玩家完成（之後有人完成可再補選） */
+function chooseIssuedCompleters(collection, item) {
+  const selected = completersOf(checkOf(item.id));
+  openCompleter({
+    heading: selected.length ? '修改完成者' : '有誰完成？',
+    targetTitle: describeItem(collection, item),
+    pointsText: `每位完成者各得 ${pointsOf(collection, item)} 分`,
+    multiple: true,
+    ordered: false,
+    allowNone: false,
+    selected,
+    confirmLabel: selected.length ? '儲存完成者' : '確認完成',
+    onConfirm: names => save(
+      () => dataOps.setIssuedCompleters(collection, item.id, names),
+      awardMessage(selected.length ? '已更新完成者' : '已完成', collection, item, names),
+    ),
+  });
+}
+
+/** 秘密任務：發放給玩家或全員，或改發給別人 */
 function issueItem(collection, itemId) {
   const item = findItem(collection, itemId);
   if (!item) return;
@@ -305,6 +328,7 @@ function issueItem(collection, itemId) {
     multiple: false,
     allowNone: false,
     mode: 'issue',
+    allOption: ISSUE_ALL,
     selected: issue ? [issue.to] : [],
     confirmLabel: issue ? '儲存' : '確認發放',
     onConfirm: ([to]) => save(() => dataOps.issueItem(collection, itemId, to), `已發放給 ${to}`),
@@ -332,6 +356,10 @@ function editCompleters(collection, itemId) {
   const item = findItem(collection, itemId);
   const record = checkOf(itemId);
   if (!item || !record) return;
+  if (hasIssue(collection)) {
+    chooseIssuedCompleters(collection, item);
+    return;
+  }
   openCompleter({
     heading: '修改完成者',
     targetTitle: describeItem(collection, item),
@@ -621,14 +649,14 @@ function logout() {
   showLogin();
 }
 
-// 彩蛋：玩家在 1.5 秒內連點 Logo 五下
+// 彩蛋：玩家在 1.5 秒內連點 Logo 兩下
 let logoTaps = 0;
 let logoTapTimer = null;
 function tapLogo() {
   if (!state.player) return;
   clearTimeout(logoTapTimer);
   logoTaps += 1;
-  if (logoTaps >= 5) {
+  if (logoTaps >= 2) {
     logoTaps = 0;
     openLogoEgg();
     return;

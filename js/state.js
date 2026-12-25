@@ -6,6 +6,8 @@
  * - ui：僅存在本機的畫面狀態（篩選、拆封狀態等）
  */
 
+import { PLAYERS, ISSUE_ALL, completersOf } from './catalog.js';
+
 export const state = {
   /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, number[]>, issues?: Record<string, {timestamp: string, to: string}> } | null} */
   shared: null,
@@ -77,6 +79,20 @@ export function checkOf(itemId) {
 /** 秘密任務的發放紀錄 */
 export function issueOf(itemId) {
   return state.shared?.issues?.[itemId] ?? null;
+}
+
+/** 秘密任務是否已全部完成（發放給全員時，要每位玩家都完成才算） */
+export function isMissionDone(itemId) {
+  const record = checkOf(itemId);
+  if (issueOf(itemId)?.to !== ISSUE_ALL) return Boolean(record);
+  const names = completersOf(record);
+  return PLAYERS.every(player => names.includes(player));
+}
+
+/** 拿到秘密任務的玩家是否已完成（發放給全員時，看玩家自己有沒有完成） */
+export function isMissionDoneBy(itemId, player) {
+  const record = checkOf(itemId);
+  return issueOf(itemId)?.to === ISSUE_ALL ? completersOf(record).includes(player) : Boolean(record);
 }
 
 /** 分數調配紀錄（依時間先後） */

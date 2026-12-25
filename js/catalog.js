@@ -171,6 +171,12 @@ export const SCORED_COLLECTIONS = ['electronic', 'challenges', 'secrets'];
 /** 需要先「發放」給玩家、再標記「完成」的題庫：完成時分數歸給拿到任務的玩家 */
 export const hasIssue = collection => collection === 'secrets';
 
+/** 發放對象為「全員」：每位玩家都拿到任務，各自完成、各自得分 */
+export const ISSUE_ALL = '全員';
+
+/** 這筆發放紀錄是否包含該玩家 */
+export const isIssuedTo = (issue, player) => issue?.to === ISSUE_ALL || issue?.to === player;
+
 /** Electronic Hunt 可依回報順序選擇多位完成者，其他題庫只有一位 */
 export const isMultiCompleter = collection => collection === 'electronic';
 

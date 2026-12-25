@@ -1,8 +1,8 @@
 /** 玩家模式：我的任務（Electronic Hunt 全部任務 + 主辦人發給我的秘密任務） */
 
-import { THEMES, SECRET_LEVELS, awardsOf, completersOf } from '../catalog.js';
+import { THEMES, SECRET_LEVELS, awardsOf, completersOf, isIssuedTo } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
-import { state, items, checkOf, issueOf } from '../state.js';
+import { state, items, checkOf, issueOf, isMissionDoneBy } from '../state.js';
 import { emptyState } from '../components.js';
 import { computeScores } from './scoreboard.js';
 import { notifyStatus } from '../notify.js';
@@ -92,7 +92,7 @@ function renderSummary(player) {
 function renderSecretCard(item, player) {
   const level = SECRET_LEVELS[item.diff] ?? { points: 0, stars: '', badgeClass: 'bg-forest-700 text-cream-50' };
   const revealed = state.ui.allSecretsRevealed || state.ui.revealedSecrets.has(item.id);
-  const done = checkOf(item.id);
+  const done = isMissionDoneBy(item.id, player);
   const id = escapeHtml(item.id);
 
   const body = revealed
@@ -125,7 +125,7 @@ function renderSecretCard(item, player) {
       </div>
       <div class="mt-4 pt-3 border-t border-hinoki-500/25 flex items-center justify-between gap-2">
         <span class="text-[11px] text-hinoki-700">發放時間：${escapeHtml(issueOf(item.id)?.timestamp ?? '')}</span>
-        ${statusBadge(done, done ? `已完成 +${awardsOf('secrets', item, done).find(a => a.name === player)?.points ?? 0} 分` : '進行中')}
+        ${statusBadge(done, done ? `已完成 +${awardsOf('secrets', item, checkOf(item.id)).find(a => a.name === player)?.points ?? 0} 分` : '進行中')}
       </div>
     </div>`;
 }
@@ -195,7 +195,7 @@ export function renderMyTasks() {
 
   renderSummary(player);
 
-  const secrets = items('secrets').filter(item => issueOf(item.id)?.to === player);
+  const secrets = items('secrets').filter(item => isIssuedTo(issueOf(item.id), player));
   document.getElementById('mytasks-secrets').innerHTML = secrets.length
     ? secrets.map(item => renderSecretCard(item, player)).join('')
     : emptyState('目前還沒有收到秘密任務。');
