@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 13:54:00",
+  "updatedAt": "2026/12/25 13:54:09",
   "collections": {
     "props": [
       {
@@ -607,6 +607,12 @@
     },
     "elec-object-1": {
       "timestamp": "2026/12/25 09:31:24"
+    },
+    "elec-xmas-2": {
+      "timestamp": "2026/12/25 13:54:08",
+      "by": [
+        "Amber"
+      ]
     }
   },
   "dice": {},
