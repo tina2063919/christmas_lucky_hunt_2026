@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/26 00:25:51",
+  "updatedAt": "2026/12/26 00:27:16",
   "collections": {
     "props": [
       {
@@ -1255,7 +1255,12 @@
       "kuji-d5527069",
       "kuji-d34de8c5"
     ],
-    "draws": {},
+    "draws": {
+      "kuji-e94427c3": {
+        "timestamp": "2026/12/26 00:27:15",
+        "by": "11"
+      }
+    },
     "awards": {},
     "quota": {
       "11": 4,
