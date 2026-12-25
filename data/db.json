@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 14:31:05",
+  "updatedAt": "2026/12/25 14:31:31",
   "collections": {
     "props": [
       {
@@ -649,6 +649,10 @@
       "by": [
         "Rose"
       ]
+    },
+    "sm-d7ba6c86": {
+      "timestamp": "2026/12/25 14:31:30",
+      "by": "Amber"
     }
   },
   "dice": {},
