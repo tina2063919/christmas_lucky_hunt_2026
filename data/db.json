@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 14:15:58",
+  "updatedAt": "2026/12/25 14:26:22",
   "collections": {
     "props": [
       {
@@ -638,6 +638,12 @@
         "Rose",
         "笨貓",
         "岳"
+      ]
+    },
+    "elec-creature-1": {
+      "timestamp": "2026/12/25 14:26:22",
+      "by": [
+        "Rose"
       ]
     }
   },
