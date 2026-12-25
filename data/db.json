@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/25 09:37:49",
+  "updatedAt": "2026/12/25 09:38:01",
   "collections": {
     "props": [
       {
@@ -736,6 +736,12 @@
         "points": 12,
         "reason": "骰子D1",
         "timestamp": "2026/12/24 22:16:30"
+      },
+      {
+        "id": "adj-5a9ed30a",
+        "points": 1,
+        "reason": "爬起來等日出",
+        "timestamp": "2026/12/25 09:38:01"
       }
     ],
     "笨貓": [
