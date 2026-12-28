@@ -190,21 +190,74 @@ function renderElectronicCard(card, player, egg = null) {
     </article>`;
 }
 
+/** 展開／收合某一區的已完成任務 */
+export function toggleDone(collection) {
+  const { expandedDone } = state.ui;
+  if (!expandedDone.delete(collection)) expandedDone.add(collection);
+}
+
+/** 該玩家在這個項目得到的分數紀錄（未完成為 undefined） */
+function myAward(collection, item, player) {
+  return awardsOf(collection, item, checkOf(item.id)).find(a => a.name === player);
+}
+
+/** 未完成的任務照常顯示，已完成的收合成一列，點擊才展開 */
+function renderTaskList({ collection, list, isDone, renderCard, player, emptyText }) {
+  const container = document.getElementById(`mytasks-${collection}`);
+  if (list.length === 0) {
+    container.innerHTML = emptyState(emptyText);
+    return;
+  }
+
+  const pending = list.filter(item => !isDone(item));
+  const done = list.filter(isDone);
+  const cards = group => group.map(item => renderCard(item)).join('');
+  if (done.length === 0) {
+    container.innerHTML = cards(pending);
+    return;
+  }
+
+  const expanded = state.ui.expandedDone.has(collection);
+  const points = done.reduce((sum, item) => sum + (myAward(collection, item, player)?.points ?? 0), 0);
+  container.innerHTML = `
+    ${cards(pending)}
+    <button type="button" data-action="toggle-done" data-collection="${collection}" aria-expanded="${expanded}"
+      class="col-span-full w-full px-4 py-3 rounded-xl bg-forest-800/10 hover:bg-forest-800/20 border border-forest-700/30 text-forest-800 text-sm font-bold flex items-center justify-between gap-2 transition cursor-pointer">
+      <span class="flex items-center gap-2">
+        <i class="fa-solid fa-square-check text-forest-700"></i> 已完成 ${done.length} 項${points ? `（+${points} 分）` : ''}
+      </span>
+      <span class="text-xs flex items-center gap-1.5 shrink-0">
+        ${expanded ? '收合' : '展開'} <i class="fa-solid ${expanded ? 'fa-chevron-up' : 'fa-chevron-down'}"></i>
+      </span>
+    </button>
+    ${expanded ? cards(done) : ''}`;
+}
+
 export function renderMyTasks() {
   const player = state.player;
   if (!player) return;
 
   renderSummary(player);
 
-  const secrets = items('secrets').filter(item => isIssuedTo(issueOf(item.id), player));
-  document.getElementById('mytasks-secrets').innerHTML = secrets.length
-    ? secrets.map(item => renderSecretCard(item, player)).join('')
-    : emptyState('目前還沒有收到秘密任務。');
+  renderTaskList({
+    collection: 'secrets',
+    list: items('secrets').filter(item => isIssuedTo(issueOf(item.id), player)),
+    isDone: item => isMissionDoneBy(item.id, player),
+    renderCard: item => renderSecretCard(item, player),
+    player,
+    emptyText: '目前還沒有收到秘密任務。',
+  });
 
-  const cards = items('electronic');
+  const electronic = items('electronic');
   const egg = CARD_EGGS[player];
-  const eggId = egg ? eggCardId(egg, cards) : null;
-  document.getElementById('mytasks-electronic').innerHTML = cards.length
-    ? cards.map(card => renderElectronicCard(card, player, card.id === eggId ? egg : null)).join('')
-    : emptyState('目前還沒有電子任務。');
+  const eggId = egg ? eggCardId(egg, electronic) : null;
+  // 電子任務可多人完成：只有自己完成的才收合
+  renderTaskList({
+    collection: 'electronic',
+    list: electronic,
+    isDone: item => Boolean(myAward('electronic', item, player)),
+    renderCard: card => renderElectronicCard(card, player, card.id === eggId ? egg : null),
+    player,
+    emptyText: '目前還沒有電子任務。',
+  });
 }

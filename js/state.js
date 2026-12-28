@@ -24,6 +24,8 @@ export const state = {
     filters: { props: 'ALL', electronic: 'ALL', challenges: 'ALL' },
     revealedSecrets: new Set(),
     allSecretsRevealed: false,
+    /** 「我的任務」中已展開的已完成區塊（collection 名稱），預設收合 */
+    expandedDone: new Set(),
     /** 抽題框目前顯示的 30 秒挑戰題 id */
     drawnChallenge: null,
     /** 尚未儲存的骰子點數（玩家 → 3 個點數字串），重新渲染時保留 */

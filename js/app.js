@@ -32,7 +32,7 @@ import { renderElectronic, buildLineCopy } from './views/electronic.js';
 import { renderChallenges, initDrawSelect, showChallenge, drawRandomChallenge } from './views/challenges.js';
 import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.js';
 import { renderScoreboard } from './views/scoreboard.js';
-import { renderMyTasks } from './views/mytasks.js';
+import { renderMyTasks, toggleDone } from './views/mytasks.js';
 import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
 import { renderAdjust, readAdjustInput, setAdjustInput } from './views/adjust.js';
 import { openKujiTicket, initKujiTear } from './views/kuji.js';
@@ -697,6 +697,12 @@ const ACTIONS = {
     toggleSecret(id);
     renderSecrets();
     renderMyTasks();
+  },
+  'toggle-done': ({ collection }) => {
+    toggleDone(collection);
+    renderMyTasks();
+    // 重新渲染會換掉按鈕，把焦點還給新的按鈕（鍵盤操作）
+    document.querySelector(`[data-action="toggle-done"][data-collection="${collection}"]`)?.focus();
   },
   'toggle-all-secrets': () => {
     toggleAllSecrets();
