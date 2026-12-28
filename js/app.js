@@ -39,7 +39,7 @@ import { openKujiTicket, initKujiTear } from './views/kuji.js';
 import { renderKujiAdmin } from './views/kujiadmin.js';
 import { renderMyPrizes, prizesOf } from './views/myprizes.js';
 
-/** 有打勾清單的分頁（計入總進度） */
+/** 有打勾清單的分頁（分頁按鈕顯示完成數） */
 const CHECKLIST_TABS = ['props', 'electronic', 'challenges', 'secrets'];
 const TAB_IDS = [...CHECKLIST_TABS, 'dice', 'scoreboard', 'adjust', 'kuji', 'mytasks', 'myprizes'];
 /** 玩家模式（只可預覽）可看的分頁 */
@@ -51,24 +51,16 @@ const PLAYER_ONLY_TABS = ['mytasks', 'myprizes'];
 // 渲染
 // ==========================================
 
-function renderProgress() {
-  let totalDone = 0;
-  let totalAll = 0;
-
+/** 分頁按鈕的完成數、題數與資料最後更新時間 */
+function renderCounts() {
   for (const collection of CHECKLIST_TABS) {
     const list = items(collection);
     const done = list.filter(item => checkOf(item.id)).length;
-    totalDone += done;
-    totalAll += list.length;
     document.querySelector(`[data-badge="${collection}"]`).textContent = `${done}/${list.length}`;
     document.querySelectorAll(`[data-count="${collection}"]`).forEach(el => {
       el.textContent = list.length;
     });
   }
-
-  const pct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
-  document.getElementById('global-progress-text').textContent = `${totalDone} / ${totalAll} (${pct}%)`;
-  document.getElementById('global-progress-bar').style.width = `${pct}%`;
   document.getElementById('updated-at').textContent = state.shared?.updatedAt || '—';
 }
 
@@ -108,7 +100,7 @@ function renderAll() {
   renderMyTasks();
   renderKujiAdmin();
   renderMyPrizes();
-  renderProgress();
+  renderCounts();
 }
 
 /** 切換登入前／主辦人／玩家模式的顯示（[data-edit-only]、[data-player-*] 由 CSS 控制） */
