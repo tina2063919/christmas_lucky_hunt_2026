@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026/12/28 14:39:11",
+  "updatedAt": "2026/12/28 14:39:18",
   "collections": {
     "props": [
       {
@@ -175,16 +175,6 @@
         "title": "署名的信箋",
         "task": "拍攝一張可以做成梗圖回應劇本殺台詞或角色的照片　　\n範例（橘PT提供）：拍下海的照片，下面寫「船長，這才是海= =」",
         "hint": ""
-      },
-      {
-        "id": "elec-c588c3bc",
-        "theme": "Color Hunt",
-        "level": 1,
-        "points": 0,
-        "rank": "不分先後，每人同分",
-        "title": "Q",
-        "task": "Q",
-        "hint": "Q"
       }
     ],
     "challenges": [
