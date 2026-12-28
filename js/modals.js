@@ -6,9 +6,9 @@
  * - openLogin  ：登入（玩家或主辦人，開啟網站時直接顯示）
  */
 
-import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS, PLAYERS } from './catalog.js';
+import { COLLECTIONS, ELECTRONIC_LEVEL_POINTS, PLAYERS, DEFAULT_RANK_POINTS, THEME_NAME_MAX, hasRankBonus, rankPointsOf } from './catalog.js';
 import { escapeHtml } from './utils.js';
-import { state } from './state.js';
+import { state, items, themes, themeOf } from './state.js';
 
 // ==========================================
 // 共用開關邏輯
@@ -153,6 +153,39 @@ function renderField(def, value) {
         <select ${common}>
           ${def.options.map(opt => `<option value="${escapeHtml(opt)}" ${opt === value ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
         </select>`;
+    case 'theme':
+      return `${label}
+        <div class="flex items-center gap-2">
+          <select id="${id}" name="${def.key}" class="field-input min-w-0">
+            ${themes().map(({ name }) => `<option value="${escapeHtml(name)}" ${name === value ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('')}
+            <option value="">＋ 新增主題…</option>
+          </select>
+          <button type="button" data-theme-edit class="item-tool shrink-0" title="修改這個主題" aria-label="修改這個主題"><i class="fa-solid fa-pen"></i></button>
+        </div>
+        <fieldset data-theme-panel disabled class="hidden mt-2 p-3 rounded-xl bg-cream-200/70 border border-hinoki-500/25">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label for="editor-themeName" class="field-label">主題名稱 <span class="text-berry-700">*</span></label>
+              <input type="text" id="editor-themeName" name="themeName" class="field-input" required maxlength="${THEME_NAME_MAX}" />
+            </div>
+            <div>
+              <label for="editor-themeZh" class="field-label">主題中文說明</label>
+              <input type="text" id="editor-themeZh" name="themeZh" class="field-input" maxlength="${THEME_NAME_MAX}" />
+            </div>
+          </div>
+          <p data-theme-hint class="text-[11px] text-hinoki-700 mt-2"></p>
+        </fieldset>`;
+    case 'rankPoints':
+      return `
+        <fieldset data-rank-panel>
+          <legend class="field-label">${escapeHtml(def.label)} <span class="text-berry-700">*</span></legend>
+          <div class="grid grid-cols-3 gap-2">
+            ${value.map((points, i) => `
+              <label class="text-xs text-forest-700">第 ${i + 1} 位
+                <input type="number" name="${def.key}" class="field-input mt-1" required min="${def.min}" max="${def.max}" step="1" value="${points}" />
+              </label>`).join('')}
+          </div>
+        </fieldset>`;
     case 'int':
       return `${label}<input type="number" ${common} min="${def.min}" max="${def.max}" step="1" value="${escapeHtml(value)}" />`;
     case 'textarea':
@@ -167,6 +200,8 @@ function defaultsFor(collection) {
   const defaults = {};
   for (const def of COLLECTIONS[collection].fields) {
     if (def.type === 'select') defaults[def.key] = def.options[0];
+    else if (def.type === 'theme') defaults[def.key] = themes()[0]?.name ?? '';
+    else if (def.type === 'rankPoints') defaults[def.key] = DEFAULT_RANK_POINTS;
     else if (def.type === 'int') defaults[def.key] = def.min;
     else defaults[def.key] = '';
   }
@@ -176,6 +211,54 @@ function defaultsFor(collection) {
     defaults.code = `SM-${String(count + 1).padStart(2, '0')}`;
   }
   return defaults;
+}
+
+/** 編輯時帶入的值：任務卡沒有自訂順位加分時，補上目前適用的額度 */
+function valuesOf(collection, item) {
+  if (collection !== 'electronic') return item;
+  return { ...item, rankPoints: hasRankBonus(item) ? rankPointsOf(item) : DEFAULT_RANK_POINTS };
+}
+
+/**
+ * 主題欄位：選「＋ 新增主題…」或按鉛筆時展開輸入欄
+ * @returns {() => { original: string|null, name: string, zh: string } | null}  取得要新增／修改的主題，沒有則為 null
+ */
+function setupThemeField(form) {
+  const select = form.elements.theme;
+  const panel = form.querySelector('[data-theme-panel]');
+  const editBtn = form.querySelector('[data-theme-edit]');
+  const { themeName, themeZh } = form.elements;
+
+  function toggle(show) {
+    const isNew = !select.value;
+    panel.classList.toggle('hidden', !show);
+    panel.disabled = !show; // 收合時不驗證、不送出
+    editBtn.classList.toggle('hidden', isNew);
+    editBtn.setAttribute('aria-expanded', String(show));
+    if (!show) return;
+    themeName.value = select.value;
+    themeZh.value = isNew ? '' : themeOf(select.value).zh;
+    const count = items('electronic').filter(card => card.theme === select.value).length;
+    panel.querySelector('[data-theme-hint]').textContent = isNew
+      ? '儲存任務卡時會一併建立這個主題。'
+      : `儲存後會套用到這個主題的所有任務卡（目前 ${count} 張）。`;
+  }
+
+  select.addEventListener('change', () => {
+    toggle(!select.value);
+    if (!select.value) themeName.focus();
+  });
+  editBtn.addEventListener('click', () => {
+    toggle(panel.disabled);
+    if (!panel.disabled) themeName.focus();
+  });
+  toggle(!select.value);
+
+  return () => (panel.disabled ? null : {
+    original: select.value || null,
+    name: themeName.value.trim(),
+    zh: themeZh.value.trim(),
+  });
 }
 
 /**
@@ -188,7 +271,7 @@ export function openEditor({ collection, item, onSubmit }) {
   const schema = COLLECTIONS[collection];
   const modal = document.getElementById('editor-modal');
   const form = modal.querySelector('form');
-  const values = item ?? defaultsFor(collection);
+  const values = item ? valuesOf(collection, item) : defaultsFor(collection);
 
   field(modal, 'kicker').textContent = item ? 'EDIT ENTRY' : 'NEW ENTRY';
   field(modal, 'heading').textContent = `${item ? '編輯' : '新增'}｜${schema.label}`;
@@ -197,8 +280,21 @@ export function openEditor({ collection, item, onSubmit }) {
     .join('');
   hideError(modal);
 
-  // 電子任務卡：切換關卡等級時自動帶入建議基本分
+  let readThemeChange = () => null;
   if (collection === 'electronic') {
+    readThemeChange = setupThemeField(form);
+
+    // 選「依回報順序加分」時才顯示各順位加分
+    const rankPanel = form.querySelector('[data-rank-panel]');
+    const syncRank = () => {
+      const on = hasRankBonus({ rank: form.elements.rank.value });
+      rankPanel.parentElement.classList.toggle('hidden', !on);
+      rankPanel.disabled = !on;
+    };
+    form.elements.rank.addEventListener('change', syncRank);
+    syncRank();
+
+    // 切換關卡等級時自動帶入建議基本分
     form.elements.level.addEventListener('change', () => {
       const suggested = ELECTRONIC_LEVEL_POINTS[form.elements.level.value];
       if (suggested !== undefined) form.elements.points.value = suggested;
@@ -210,8 +306,17 @@ export function openEditor({ collection, item, onSubmit }) {
     e.preventDefault();
     const data = {};
     for (const def of schema.fields) {
+      if (def.type === 'rankPoints') {
+        data[def.key] = [...form.querySelectorAll(`[name="${def.key}"]`)].map(input => Number(input.value));
+        continue;
+      }
       const raw = form.elements[def.key].value;
       data[def.key] = def.type === 'int' ? Number(raw) : raw.trim();
+    }
+    const themeChange = readThemeChange();
+    if (themeChange) {
+      data.theme = themeChange.name;
+      data.themeChange = themeChange;
     }
     submit.disabled = true;
     try {

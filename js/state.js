@@ -6,10 +6,10 @@
  * - ui：僅存在本機的畫面狀態（篩選、拆封狀態等）
  */
 
-import { PLAYERS, ISSUE_ALL, completersOf } from './catalog.js';
+import { PLAYERS, ISSUE_ALL, THEMES, themeListOf, diceEntries, completersOf } from './catalog.js';
 
 export const state = {
-  /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, number[]>, issues?: Record<string, {timestamp: string, to: string}> } | null} */
+  /** @type {{ updatedAt: string, collections: Record<string, any[]>, checks: Record<string, {timestamp: string, by?: string|string[]}>, dice?: Record<string, {id: string, rolls: number[], note: string, timestamp: string}[]>, issues?: Record<string, {timestamp: string, to: string}> } | null} */
   shared: null,
   isEditor: false,
   /** @type {string|null} */
@@ -23,12 +23,11 @@ export const state = {
     activeTab: 'props',
     filters: { props: 'ALL', electronic: 'ALL', challenges: 'ALL' },
     revealedSecrets: new Set(),
-    allSecretsRevealed: false,
     /** 「我的任務」中已展開的已完成區塊（collection 名稱），預設收合 */
     expandedDone: new Set(),
     /** 抽題框目前顯示的 30 秒挑戰題 id */
     drawnChallenge: null,
-    /** 尚未儲存的骰子點數（玩家 → 3 個點數字串），重新渲染時保留 */
+    /** 尚未記錄的骰子點數與備註（玩家 → { rolls: string[], note: string }），重新渲染時保留 */
     diceDraft: {},
     /** 一番賞：已撕開、正在存到 GitHub 的籤（獎品 id → 抽獎人），存好前也算已開出 */
     kujiPending: new Map(),
@@ -74,6 +73,16 @@ export function items(collection) {
   return state.shared?.collections[collection] ?? [];
 }
 
+/** Electronic Hunt 主題清單 */
+export const themes = () => themeListOf(state.shared);
+
+/** 主題的中文說明與樣式 */
+export function themeOf(name) {
+  const theme = themes().find(t => t.name === name);
+  const style = THEMES[theme?.style] ?? { icon: 'fa-star', accentClass: 'bg-forest-800' };
+  return { zh: theme?.zh ?? '', icon: style.icon, accentClass: style.accentClass };
+}
+
 export function checkOf(itemId) {
   return state.shared?.checks[itemId] ?? null;
 }
@@ -107,8 +116,9 @@ export function adjustmentTotal(player) {
   return adjustmentsOf(player).reduce((sum, e) => sum + e.points, 0);
 }
 
+/** 玩家的擲骰紀錄（依時間先後） */
 export function diceOf(player) {
-  return state.shared?.dice?.[player] ?? null;
+  return diceEntries(state.shared?.dice?.[player]);
 }
 
 export function findItem(collection, itemId) {

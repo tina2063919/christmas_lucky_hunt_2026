@@ -1,13 +1,12 @@
 /** 玩家模式：我的任務（Electronic Hunt 全部任務 + 主辦人發給我的秘密任務） */
 
-import { THEMES, SECRET_LEVELS, awardsOf, completersOf, isIssuedTo, hasRankBonus, flatPointsText } from '../catalog.js';
+import { SECRET_LEVELS, awardsOf, completersOf, isIssuedTo, hasRankBonus, rankBonusText, flatPointsText } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
-import { state, items, checkOf, issueOf, isMissionDoneBy } from '../state.js';
+import { state, items, checkOf, issueOf, isMissionDoneBy, themeOf } from '../state.js';
 import { emptyState } from '../components.js';
 import { computeScores } from './scoreboard.js';
 import { notifyStatus } from '../notify.js';
 
-const FALLBACK_THEME = { zh: '', icon: 'fa-star', accentClass: 'bg-forest-800' };
 
 function statusBadge(done, text) {
   return done
@@ -91,7 +90,7 @@ function renderSummary(player) {
 
 function renderSecretCard(item, player) {
   const level = SECRET_LEVELS[item.diff] ?? { points: 0, stars: '', badgeClass: 'bg-forest-700 text-cream-50' };
-  const revealed = state.ui.allSecretsRevealed || state.ui.revealedSecrets.has(item.id);
+  const revealed = state.ui.revealedSecrets.has(item.id);
   const done = isMissionDoneBy(item.id, player);
   const id = escapeHtml(item.id);
 
@@ -140,7 +139,7 @@ const CARD_EGGS = {
 };
 
 function eggCardId(egg, allCards) {
-  const cards = allCards.filter(card => THEMES[card.theme]?.accentClass === egg.accentClass);
+  const cards = allCards.filter(card => themeOf(card.theme).accentClass === egg.accentClass);
   if (!cards.length) return null;
   let id = null;
   try { id = localStorage.getItem(egg.storageKey); } catch { /* 無痕模式 */ }
@@ -156,7 +155,7 @@ const eggIcon = egg => `<button type="button" data-action="${egg.action}" aria-l
   class="-m-1 p-1 leading-none hover:scale-125 active:scale-95 transition"><i class="fa-solid ${egg.icon}"></i></button>`;
 
 function renderElectronicCard(card, player, egg = null) {
-  const theme = THEMES[card.theme] ?? FALLBACK_THEME;
+  const theme = themeOf(card.theme);
   const record = checkOf(card.id);
   const mine = awardsOf('electronic', card, record).find(a => a.name === player);
   const reporters = completersOf(record).length;
@@ -176,7 +175,7 @@ function renderElectronicCard(card, player, egg = null) {
           <div class="text-[11px] text-hinoki-700 font-bold mb-0.5">${escapeHtml(theme.zh)}</div>
           <h3 class="font-serifTC text-base font-bold text-forest-900">${escapeHtml(card.title)}</h3>
           <p class="text-xs sm:text-sm text-forest-800 mt-1.5 leading-relaxed">${escapeHtml(card.task)}</p>
-          ${hasRankBonus(card) ? '' : `<p class="text-xs text-berry-700 font-bold mt-1.5">${flatPointsText(card)}</p>`}
+          <p class="text-xs text-berry-700 font-bold mt-1.5">${hasRankBonus(card) ? `順位加分：${rankBonusText(card)}` : flatPointsText(card)}</p>
           ${card.hint ? `
             <div class="mt-2.5 p-2.5 rounded-xl bg-cream-200/70 text-xs text-forest-700 border border-hinoki-500/25">
               <i class="fa-solid fa-lightbulb text-hinoki-600 mr-1"></i><strong>核定提示：</strong>${escapeHtml(card.hint)}
@@ -188,6 +187,12 @@ function renderElectronicCard(card, player, egg = null) {
         ${statusBadge(Boolean(mine), mine ? (mine.points ? `已完成 +${mine.points} 分` : '已完成') : '尚未完成')}
       </div>
     </article>`;
+}
+
+/** 拆封／遮罩一張秘密任務（只有玩家頁面有遮罩） */
+export function toggleSecret(id) {
+  const { revealedSecrets } = state.ui;
+  if (!revealedSecrets.delete(id)) revealedSecrets.add(id);
 }
 
 /** 展開／收合某一區的已完成任務 */

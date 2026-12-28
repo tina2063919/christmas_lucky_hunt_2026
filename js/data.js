@@ -8,7 +8,7 @@
  * 修改依序排隊執行，連續點擊也不會互相衝突。
  */
 
-import { COLLECTIONS, PLAYERS, ISSUE_ALL, DICE_ROLLS, KUJI_MAX_DRAWS, ADJUST_LIMIT, ADJUST_REASON_MAX, describeItem, isMultiCompleter, completersOf } from './catalog.js';
+import { COLLECTIONS, PLAYERS, ISSUE_ALL, DICE_ROLLS, KUJI_MAX_DRAWS, ADJUST_LIMIT, ADJUST_REASON_MAX, describeItem, isMultiCompleter, completersOf, hasRankBonus, THEMES, THEME_NAME_MAX, DEFAULT_RANK_POINTS, themeListOf, diceEntries } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { loadRepoData, saveRepoData } from './github.js';
 
@@ -40,6 +40,15 @@ export function validateItem(collection, input) {
         throw new ValidationError(`「${field.label}」需為 ${field.min}～${field.max} 的整數`);
       }
       clean[field.key] = num;
+      continue;
+    }
+
+    if (field.type === 'rankPoints') {
+      if (!hasRankBonus(input)) continue; // 不分先後的任務卡不存順位加分
+      const valid = Array.isArray(raw) && raw.length === DEFAULT_RANK_POINTS.length
+        && raw.every(n => Number.isInteger(n) && n >= field.min && n <= field.max);
+      if (!valid) throw new ValidationError(`「${field.label}」需為 ${field.min}～${field.max} 的整數`);
+      clean[field.key] = [...raw];
       continue;
     }
 
@@ -199,23 +208,35 @@ export function setIssuedCompleters(collection, itemId, names) {
 }
 
 /**
- * 登記玩家的 Lucky Dice 點數
+ * 新增一筆玩家的 Lucky Dice 紀錄
  * @param {string} player
- * @param {number[]|null} rolls  3 個 1～6 的點數；null 代表清除
+ * @param {number[]} rolls  3 個 1～6 的點數
+ * @param {string} [note]  備註（可空白）
  */
-export function setDice(player, rolls) {
+export function addDice(player, rolls, note = '') {
   if (!PLAYERS.includes(player)) throw new ValidationError('玩家不在名單中');
-  if (rolls !== null && (rolls.length !== DICE_ROLLS || !rolls.every(n => Number.isInteger(n) && n >= 1 && n <= 6))) {
+  if (rolls.length !== DICE_ROLLS || !rolls.every(n => Number.isInteger(n) && n >= 1 && n <= 6)) {
     throw new ValidationError(`請選好 ${DICE_ROLLS} 次擲骰的點數（1～6）`);
   }
+  const text = String(note).trim();
+  if (text.length > ADJUST_REASON_MAX) throw new ValidationError(`備註最多 ${ADJUST_REASON_MAX} 字`);
+  const entry = { id: `dice-${crypto.randomUUID().slice(0, 8)}`, rolls, note: text, timestamp: formatTimestamp() };
   return commit(data => {
     data.dice ??= {};
-    if (rolls === null) {
-      delete data.dice[player];
-      return `清除骰子成績：${player}`;
-    }
-    data.dice[player] = rolls;
-    return `骰子成績：${player} ${rolls.join('-')}`;
+    data.dice[player] = [...diceEntries(data.dice[player]), entry];
+    return `骰子成績：${player} ${rolls.join('-')}${text ? `（${text}）` : ''}`;
+  });
+}
+
+/** 刪除一筆擲骰紀錄 */
+export function deleteDice(player, entryId) {
+  return commit(data => {
+    const list = diceEntries(data.dice?.[player]);
+    const entry = list.find(e => e.id === entryId);
+    if (!entry) throw new ValidationError('找不到這筆紀錄，可能已在其他裝置刪除');
+    data.dice[player] = list.filter(e => e.id !== entryId);
+    if (!data.dice[player].length) delete data.dice[player];
+    return `刪除骰子成績：${player} ${entry.rolls.join('-')}`;
   });
 }
 
@@ -260,9 +281,49 @@ export function uncheckItem(collection, itemId) {
   });
 }
 
+/**
+ * 套用編輯表單中的主題新增／修改（與任務卡同一次提交）；修改會套用到同主題的所有任務卡
+ * @param {object} data
+ * @param {{ original: string|null, name: string, zh: string }} [change]  original 為 null 代表新增
+ */
+function applyThemeChange(data, change) {
+  if (!change) return;
+  const { original, name, zh } = change;
+  if (zh.length > THEME_NAME_MAX) throw new ValidationError(`「主題中文說明」最多 ${THEME_NAME_MAX} 字`);
+  const list = themeListOf(data);
+  if (name !== original && list.some(t => t.name === name)) throw new ValidationError(`主題「${name}」已經存在`);
+  if (original === null) {
+    const styles = Object.keys(THEMES);
+    list.push({ name, zh, style: styles[list.length % styles.length] });
+  } else {
+    const theme = list.find(t => t.name === original);
+    if (!theme) throw new ValidationError('找不到這個主題，可能已在其他裝置修改，請重新整理');
+    theme.name = name;
+    theme.zh = zh;
+    for (const card of data.collections.electronic) if (card.theme === original) card.theme = name;
+  }
+  data.themes = list;
+}
+
+/** 任務卡的主題必須在清單中（可能剛在其他裝置改名） */
+function checkTheme(data, collection, item) {
+  if (collection === 'electronic' && !themeListOf(data).some(t => t.name === item.theme)) {
+    throw new ValidationError('找不到這個主題，可能已在其他裝置修改，請重新整理');
+  }
+}
+
+/** 移除已沒有任務卡使用的自訂主題（預設主題保留） */
+function pruneThemes(data) {
+  if (!data.themes) return;
+  const used = new Set(data.collections.electronic.map(card => card.theme));
+  data.themes = data.themes.filter(t => used.has(t.name) || Object.hasOwn(THEMES, t.name));
+}
+
 export function createItem(collection, input) {
   const item = { id: newId(collection), ...validateItem(collection, input) };
   return commit(data => {
+    applyThemeChange(data, input.themeChange);
+    checkTheme(data, collection, item);
     data.collections[collection].push(item);
     return `新增：${describeItem(collection, item)}`;
   });
@@ -273,7 +334,10 @@ export function updateItem(collection, itemId, input) {
   return commit(data => {
     const list = data.collections[collection];
     const index = list.indexOf(findIn(data, collection, itemId));
+    applyThemeChange(data, input.themeChange);
+    checkTheme(data, collection, values);
     list[index] = { id: itemId, ...values };
+    pruneThemes(data);
     return `編輯：${describeItem(collection, list[index])}`;
   });
 }
@@ -283,6 +347,7 @@ export function deleteItem(collection, itemId) {
     const list = data.collections[collection];
     const item = findIn(data, collection, itemId);
     list.splice(list.indexOf(item), 1);
+    pruneThemes(data);
     delete data.checks[itemId];
     if (data.issues) delete data.issues[itemId];
     return `刪除：${describeItem(collection, item)}`;

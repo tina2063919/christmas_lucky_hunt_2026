@@ -12,13 +12,13 @@
  */
 
 import {
-  COLLECTIONS, SCORED_COLLECTIONS, ELECTRONIC_RANK_BONUS,
+  COLLECTIONS, SCORED_COLLECTIONS, rankBonusText, diceScore,
   describeItem, pointsOf, awardsOf, completersOf, isMultiCompleter, hasIssue, ISSUE_ALL, isIssuedTo, hasRankBonus, flatPointsText,
 } from './catalog.js';
 import { SITE_CONFIG } from './config.js';
 import { getToken, clearToken, getPlayerToken, setPlayerToken, clearPlayerToken, login, loadPublicData, loadRepoData } from './github.js';
 import * as dataOps from './data.js';
-import { state, items, checkOf, issueOf, findItem, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from './state.js';
+import { state, items, checkOf, issueOf, diceOf, findItem, kujiPrize, kujiDrawOf, kujiAwardOf, kujiTicketNo } from './state.js';
 import { copyText, showToast } from './utils.js';
 import { initModals, askConfirm, openEditor, openLogin, openCompleter, openLogoEgg, openFooterHint, openKangEgg, openYueEgg, openRoseEgg, openCatEgg, openBeeEgg, openEmperorEgg, openAmberEgg } from './modals.js';
 import { initNotifications, takeNewMissions, takeNewPrizes, showSystemNotification, requestNotifyPermission } from './notify.js';
@@ -30,10 +30,10 @@ import { buildReport, downloadReport } from './report.js';
 import { renderProps } from './views/props.js';
 import { renderElectronic, buildLineCopy } from './views/electronic.js';
 import { renderChallenges, initDrawSelect, showChallenge, drawRandomChallenge } from './views/challenges.js';
-import { renderSecrets, toggleSecret, toggleAllSecrets } from './views/secrets.js';
+import { renderSecrets } from './views/secrets.js';
 import { renderScoreboard } from './views/scoreboard.js';
-import { renderMyTasks, toggleDone } from './views/mytasks.js';
-import { renderDiceScores, updateDiceDraft, readDiceDraft, clearDiceDraft } from './views/dice.js';
+import { renderMyTasks, toggleDone, toggleSecret } from './views/mytasks.js';
+import { renderDiceScores, updateDiceDraft, readDiceDraft, setDiceDraft } from './views/dice.js';
 import { renderAdjust, readAdjustInput, setAdjustInput } from './views/adjust.js';
 import { openKujiTicket, initKujiTear } from './views/kuji.js';
 import { renderKujiAdmin } from './views/kujiadmin.js';
@@ -225,7 +225,7 @@ function pointsText(collection, item) {
   const base = pointsOf(collection, item);
   if (isMultiCompleter(collection) && !hasRankBonus(item)) return flatPointsText(item);
   return isMultiCompleter(collection)
-    ? `每位有效回報者得基本 ${base} 分，另加順位加分：${ELECTRONIC_RANK_BONUS}`
+    ? `每位有效回報者得基本 ${base} 分，另加順位加分：${rankBonusText(item)}`
     : `完成者可得 ${base} 分`;
 }
 
@@ -377,36 +377,39 @@ function editCompleters(collection, itemId) {
   });
 }
 
-function saveDice(player) {
-  const rolls = readDiceDraft(player);
-  if (!rolls) {
+async function addDice(player) {
+  const input = readDiceDraft(player);
+  if (!input) {
     showToast(`請先選好 ${player} 三次擲骰的點數`, 'error');
     return;
   }
-  saveWithToast(async () => {
-    const data = await dataOps.setDice(player, rolls);
-    clearDiceDraft(player);
-    return data;
-  }, `已儲存 ${player} 的骰子成績`);
+  // 先清空輸入欄，避免連點時重複記錄；失敗再還原
+  const draft = state.ui.diceDraft[player];
+  setDiceDraft(player, null);
+  renderDiceScores();
+  try {
+    await save(() => dataOps.addDice(player, input.rolls, input.note), `已記錄 ${player} 的骰子成績 +${diceScore(input.rolls).total} 分`);
+  } catch (err) {
+    setDiceDraft(player, draft);
+    renderDiceScores();
+    showToast(err.message, 'error');
+  }
 }
 
-function clearDice(player) {
+function deleteDice(player, entryId) {
+  const entry = diceOf(player).find(e => e.id === entryId);
+  if (!entry) return;
   askConfirm({
-    heading: '確定要清除骰子成績嗎？',
+    heading: '確定要刪除這筆骰子成績嗎？',
     targetLabel: '玩家：',
-    targetTitle: player,
-    targetMeta: `目前點數：${(state.shared?.dice?.[player] ?? []).join('-')}`,
-    cancelLabel: '保留成績',
-    confirmLabel: '確認清除',
-    onConfirm: () => save(async () => {
-      const data = await dataOps.setDice(player, null);
-      clearDiceDraft(player);
-      return data;
-    }, `已清除 ${player} 的骰子成績`, 'info'),
+    targetTitle: `${player}　${entry.rolls.join('-')}（${diceScore(entry.rolls).total} 分）`,
+    targetMeta: [entry.note && `備註：${entry.note}`, entry.timestamp && `時間：${entry.timestamp}`].filter(Boolean).join('｜'),
+    cancelLabel: '保留',
+    confirmLabel: '確認刪除',
+    onConfirm: () => save(() => dataOps.deleteDice(player, entryId), `已刪除 ${player} 的這筆骰子成績`, 'info'),
   });
 }
 
-/** 分數調配：sign 1 = 加分、-1 = 扣分 */
 async function addAdjustment(player, sign) {
   const input = readAdjustInput(player, sign);
   if (!input) {
@@ -685,8 +688,8 @@ const ACTIONS = {
   'edit-completers': ({ collection, id }) => editCompleters(collection, id),
   'issue-item': ({ collection, id }) => issueItem(collection, id),
   'unissue-item': ({ collection, id }) => unissueItem(collection, id),
-  'save-dice': ({ player }) => saveDice(player),
-  'clear-dice': ({ player }) => clearDice(player),
+  'dice-add': ({ player }) => addDice(player),
+  'dice-delete': ({ player, id }) => deleteDice(player, id),
   'adjust-add': ({ player, sign }) => addAdjustment(player, Number(sign)),
   'adjust-delete': ({ player, id }) => deleteAdjustment(player, id),
   'create-item': ({ collection }) => createItem(collection),
@@ -695,7 +698,6 @@ const ACTIONS = {
 
   'toggle-secret': ({ id }) => {
     toggleSecret(id);
-    renderSecrets();
     renderMyTasks();
   },
   'toggle-done': ({ collection }) => {
@@ -703,10 +705,6 @@ const ACTIONS = {
     renderMyTasks();
     // 重新渲染會換掉按鈕，把焦點還給新的按鈕（鍵盤操作）
     document.querySelector(`[data-action="toggle-done"][data-collection="${collection}"]`)?.focus();
-  },
-  'toggle-all-secrets': () => {
-    toggleAllSecrets();
-    renderSecrets();
   },
 
   'timer-start': startTimer,
@@ -781,10 +779,21 @@ document.addEventListener('keydown', e => {
   addAdjustment(player, Number(points?.value) < 0 ? -1 : 1);
 });
 
-// 骰子點數下拉選單：記下尚未儲存的草稿，重新渲染時保留
+// 骰子備註：輸入時記下草稿（不重新渲染，以免打斷輸入法），按 Enter 直接記錄
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-dice-note]')) updateDiceDraft(e.target.dataset.diceNote, { note: e.target.value });
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing || !e.target.matches?.('[data-dice-note]')) return;
+  e.preventDefault();
+  addDice(e.target.dataset.diceNote);
+});
+
+// 骰子點數下拉選單：記下尚未記錄的草稿，重新渲染時保留
 document.addEventListener('change', e => {
   if (!e.target.matches('[data-dice-player]')) return;
-  updateDiceDraft(e.target);
+  const { dicePlayer, roll } = e.target.dataset;
+  updateDiceDraft(dicePlayer, { roll: Number(roll), value: e.target.value });
   renderDiceScores();
 });
 

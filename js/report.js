@@ -54,13 +54,13 @@ export function buildReport() {
 
   lines.push('【Lucky Dice 擲骰成績】');
   for (const player of PLAYERS) {
-    const rolls = diceOf(player);
-    if (!rolls) {
-      lines.push(`${player}：尚未擲骰`);
-      continue;
+    const entries = diceOf(player);
+    if (!entries.length) lines.push(`${player}：尚未擲骰`);
+    for (const { rolls, note, timestamp } of entries) {
+      const { isTriple, total } = diceScore(rolls);
+      const meta = [note, timestamp].filter(Boolean).map(text => `｜${text}`).join('');
+      lines.push(`${player}：${rolls.join('-')}${isTriple ? '（三同點 +5）' : ''} ＝ ${total} 分${meta}`);
     }
-    const { isTriple, total } = diceScore(rolls);
-    lines.push(`${player}：${rolls.join('-')}${isTriple ? '（三同點 +5）' : ''} ＝ ${total} 分`);
   }
   lines.push('');
 

@@ -14,7 +14,10 @@ export const CARRIERS = {
 /** 玩家名單（打勾時選擇完成者、積分排行榜） */
 export const PLAYERS = ['笨貓', '11', 'Rose', '慷', '岳', '咖咖', 'Amber'];
 
-/** Electronic Hunt 四大主題 */
+/**
+ * Electronic Hunt 預設主題（同時是可用的主題樣式）
+ * 主辦人新增或修改主題後，完整清單存在 data.themes：{ name, zh, style }[]，style 對應這裡的鍵
+ */
 export const THEMES = {
   'Color Hunt': {
     zh: '顏色搜集戰',
@@ -42,14 +45,28 @@ export const THEMES = {
   },
 };
 
+/** 目前的主題清單（還沒改過主題時為預設主題） */
+export function themeListOf(data) {
+  return data?.themes ?? Object.entries(THEMES).map(([name, { zh }]) => ({ name, zh, style: name }));
+}
+
+/** 主題名稱與中文說明的字數上限 */
+export const THEME_NAME_MAX = 30;
+
 /** Electronic Hunt 關卡等級 → 基本分 */
 export const ELECTRONIC_LEVEL_POINTS = { 1: 1, 2: 3, 3: 5 };
 
-/** Electronic Hunt 有效回報順位加分：第 1、2、3 位依序加分，之後不加分 */
-export const ELECTRONIC_RANK_POINTS = [3, 2, 1];
+/** Electronic Hunt 順位加分的預設額度：第 1、2、3 位依序加分，之後不加分（每張任務卡可各自修改） */
+export const DEFAULT_RANK_POINTS = [5, 3, 1];
 
-/** 順位加分說明文字（顯示用） */
-export const ELECTRONIC_RANK_BONUS = ELECTRONIC_RANK_POINTS
+/** 開放自訂額度之前建立的任務卡（沒有 rankPoints 欄位）沿用當時的額度，已計的分數才不會改變 */
+const LEGACY_RANK_POINTS = [3, 2, 1];
+
+/** 任務卡各順位的加分 */
+export const rankPointsOf = card => card.rankPoints ?? LEGACY_RANK_POINTS;
+
+/** 任務卡的順位加分說明文字（顯示用） */
+export const rankBonusText = card => rankPointsOf(card)
   .map((points, i) => `第 ${i + 1} 位 +${points} 分`)
   .join('、');
 
@@ -61,7 +78,7 @@ export const hasRankBonus = card => card.rank !== RANK_OFF;
 /** 不分先後的任務卡的計分說明（基本分 0 分代表不計分） */
 export const flatPointsText = card => (Number(card.points) ? `不分先後，每位完成者各得 ${card.points} 分` : '此任務不計分');
 
-/** Lucky Dice：每人擲 3 次，點數累加；三次同點再加分 */
+/** Lucky Dice：每輪擲 3 次，點數累加；三次同點再加分（每位玩家可記錄多輪） */
 export const DICE_ROLLS = 3;
 
 /** 分數調配：單筆加分／扣分的上限（絕對值） */
@@ -76,6 +93,12 @@ export function diceScore(rolls) {
   const sum = rolls.reduce((a, b) => a + b, 0);
   const isTriple = rolls.every(n => n === rolls[0]);
   return { sum, isTriple, total: sum + (isTriple ? DICE_TRIPLE_BONUS : 0) };
+}
+
+/** 玩家的擲骰紀錄；只存一組點數的舊資料（例如 [6, 6, 5]）視為一筆沒有時間的紀錄 */
+export function diceEntries(saved) {
+  if (!saved?.length) return [];
+  return typeof saved[0] === 'number' ? [{ id: 'dice-legacy', rolls: saved, note: '', timestamp: '' }] : saved;
 }
 
 /** 30 秒挑戰難度 */
@@ -112,6 +135,7 @@ export const KUJI_MAX_DRAWS = 5;
 /**
  * 四大題庫的欄位定義
  * type: text（單行）| textarea（多行）| select（固定選項）| int（整數）
+ *       | theme（電子任務主題，可在表單中新增／修改）| rankPoints（各順位加分，選「依回報順序加分」時才有）
  */
 export const COLLECTIONS = {
   props: {
@@ -132,10 +156,11 @@ export const COLLECTIONS = {
     idPrefix: 'elec',
     titleField: 'title',
     fields: [
-      { key: 'theme', label: '主題', type: 'select', options: Object.keys(THEMES), required: true },
+      { key: 'theme', label: '主題', type: 'theme', required: true, max: THEME_NAME_MAX },
       { key: 'level', label: '關卡等級', type: 'int', min: 1, max: 9, required: true },
       { key: 'points', label: '關卡基本分', type: 'int', min: 0, max: 99, required: true },
       { key: 'rank', label: '順位加分', type: 'select', options: [RANK_ON, RANK_OFF], required: true },
+      { key: 'rankPoints', label: '各順位加分', type: 'rankPoints', min: 0, max: 99, required: true },
       { key: 'title', label: '任務題目', type: 'text', required: true, max: 40 },
       { key: 'task', label: '任務內容', type: 'textarea', required: true, max: 300 },
       { key: 'hint', label: '核定提示', type: 'textarea', max: 200 },
@@ -205,7 +230,7 @@ export function awardsOf(collection, item, record) {
   const base = pointsOf(collection, item);
   return completersOf(record).map((name, i) => {
     if (!isMultiCompleter(collection) || !hasRankBonus(item)) return { name, points: base, note: '' };
-    const bonus = ELECTRONIC_RANK_POINTS[i] ?? 0;
+    const bonus = rankPointsOf(item)[i] ?? 0;
     return {
       name,
       points: base + bonus,

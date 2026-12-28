@@ -1,6 +1,6 @@
 /** 分頁五：積分排行榜（依打勾時選擇的完成者累計分數） */
 
-import { PLAYERS, SCORED_COLLECTIONS, awardsOf, describeItem, diceScore } from '../catalog.js';
+import { PLAYERS, SCORED_COLLECTIONS, awardsOf, describeItem, diceEntries, diceScore } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, items, checkOf } from '../state.js';
 
@@ -61,14 +61,16 @@ export function computeScores() {
     }
   }
 
-  for (const [name, rolls] of Object.entries(state.shared?.dice ?? {})) {
-    const { isTriple, total } = diceScore(rolls);
-    award(name, 'dice', {
-      label: 'Lucky Dice 幸運骰子',
-      note: `${rolls.join('-')}${isTriple ? '（三同點）' : ''}`,
-      points: total,
-      timestamp: '', // 排在任務前面
-    });
+  for (const [name, saved] of Object.entries(state.shared?.dice ?? {})) {
+    for (const { rolls, note, timestamp } of diceEntries(saved)) {
+      const { isTriple, total } = diceScore(rolls);
+      award(name, 'dice', {
+        label: 'Lucky Dice 幸運骰子',
+        note: `${rolls.join('-')}${isTriple ? '（三同點）' : ''}${note ? ` ${note}` : ''}`,
+        points: total,
+        timestamp, // 舊紀錄沒有時間，排在任務前面
+      });
+    }
   }
 
   for (const [name, entries] of Object.entries(state.shared?.adjustments ?? {})) {

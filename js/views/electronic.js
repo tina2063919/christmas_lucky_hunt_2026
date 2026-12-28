@@ -1,25 +1,24 @@
 /** 分頁二：Electronic Hunt 電子任務卡 */
 
-import { THEMES, ELECTRONIC_RANK_BONUS, hasRankBonus, flatPointsText } from '../catalog.js';
+import { THEMES, rankBonusText, hasRankBonus, flatPointsText } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
-import { state, items, checkOf } from '../state.js';
+import { state, items, checkOf, themes, themeOf } from '../state.js';
 import { checkButton, itemTools, filterButtons, emptyState } from '../components.js';
 
 const COLLECTION = 'electronic';
-const FALLBACK_THEME = { zh: '', icon: 'fa-star', accentClass: 'bg-forest-800' };
 
 /** 可直接貼到 LINE 群組的任務卡文案 */
 export function buildLineCopy(card) {
-  const theme = THEMES[card.theme] ?? FALLBACK_THEME;
+  const theme = themeOf(card.theme);
   return [
     '【CHRISTMAS LUCKY HUNT 2026｜電子任務卡】',
-    `主題：${card.theme}（${theme.zh}）`,
+    `主題：${card.theme}${theme.zh ? `（${theme.zh}）` : ''}`,
     `關卡：LEVEL ${card.level}（基本 ${card.points} 分）`,
     `任務題目：《${card.title}》`,
     `內容：${card.task}`,
     card.hint ? `提示：${card.hint}` : null,
     hasRankBonus(card)
-      ? `※ 有效回報順位加分：${ELECTRONIC_RANK_BONUS}！`
+      ? `※ 有效回報順位加分：${rankBonusText(card)}！`
       : `※ ${flatPointsText(card)}`,
   ].filter(Boolean).join('\n');
 }
@@ -28,7 +27,7 @@ function renderFilters() {
   const all = items(COLLECTION);
   const options = [
     { value: 'ALL', label: `全部 (${all.length})` },
-    ...Object.entries(THEMES).map(([name, theme]) => ({ value: name, label: theme.short })),
+    ...themes().map(({ name }) => ({ value: name, label: THEMES[name]?.short ?? name })),
   ];
   document.getElementById('electronic-filters').innerHTML =
     filterButtons(COLLECTION, options, state.ui.filters.electronic);
@@ -36,7 +35,7 @@ function renderFilters() {
 
 function renderCard(card) {
   const isChecked = Boolean(checkOf(card.id));
-  const theme = THEMES[card.theme] ?? FALLBACK_THEME;
+  const theme = themeOf(card.theme);
 
   return `
     <article class="journal-frame rounded-2xl bg-cream-50 p-5 flex flex-col justify-between transition ${isChecked ? 'ring-2 ring-forest-700/40' : ''}">
@@ -61,7 +60,7 @@ function renderCard(card) {
             ${itemTools(COLLECTION, card)}
           </div>
           <p class="text-sm text-forest-800 mt-2 leading-relaxed">${escapeHtml(card.task)}</p>
-          ${hasRankBonus(card) ? '' : `<p class="text-xs text-berry-700 font-bold mt-1.5">${flatPointsText(card)}</p>`}
+          <p class="text-xs text-berry-700 font-bold mt-1.5">${hasRankBonus(card) ? `順位加分：${rankBonusText(card)}` : flatPointsText(card)}</p>
           ${card.hint ? `
             <div class="mt-3 p-2.5 rounded-xl bg-cream-200/70 text-xs text-forest-700 border border-hinoki-500/25">
               <i class="fa-solid fa-lightbulb text-hinoki-600 mr-1"></i><strong>核定提示：</strong>${escapeHtml(card.hint)}
@@ -81,8 +80,9 @@ function renderCard(card) {
 }
 
 export function renderElectronic() {
+  // 篩選中的主題被改名或移除時，回到「全部」
+  if (!themes().some(t => t.name === state.ui.filters.electronic)) state.ui.filters.electronic = 'ALL';
   renderFilters();
-  document.querySelectorAll('[data-rank-bonus]').forEach(el => { el.textContent = ELECTRONIC_RANK_BONUS; });
 
   const filter = state.ui.filters.electronic;
   const visible = items(COLLECTION).filter(card => filter === 'ALL' || card.theme === filter);

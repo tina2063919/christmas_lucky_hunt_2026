@@ -111,3 +111,19 @@ export function emptyState(message) {
       <i class="fa-regular fa-folder-open text-xl mb-1 block"></i>${escapeHtml(message)}
     </div>`;
 }
+
+/** 某位玩家的紀錄明細：預設收合，點擊展開（分數調配、骰子成績） */
+export function historyDetails(player, rows, open) {
+  if (!rows.length) return '';
+  return `
+    <details class="mt-2.5" data-player="${escapeHtml(player)}" ${open ? 'open' : ''}>
+      <summary class="text-xs text-hinoki-700 font-bold cursor-pointer select-none hover:text-berry-700">
+        明細 ${rows.length} 筆（點擊展開／收合）
+      </summary>
+      <ul class="mt-1.5 space-y-1 text-xs">${rows.join('')}</ul>
+    </details>`;
+}
+
+/** 目前展開明細的玩家：重新渲染前記下，渲染後保持展開 */
+export const openedPlayers = list =>
+  new Set([...list.querySelectorAll('details[open]')].map(d => d.dataset.player));

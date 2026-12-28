@@ -1,98 +1,85 @@
-/** 分頁四：Lucky Dice 玩家擲骰成績登記（計入積分排行榜） */
+/** 主辦人：Lucky Dice 玩家擲骰成績登記（可記錄多筆，計入積分排行榜） */
 
-import { PLAYERS, DICE_ROLLS, DICE_TRIPLE_BONUS, diceScore } from '../catalog.js';
+import { PLAYERS, DICE_ROLLS, DICE_TRIPLE_BONUS, ADJUST_REASON_MAX, diceScore } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { state, diceOf } from '../state.js';
+import { historyDetails, openedPlayers } from '../components.js';
 
-/** 下拉選單目前的點數（尚未儲存的草稿優先） */
-function draftOf(player) {
-  return state.ui.diceDraft[player] ?? (diceOf(player) ?? []).map(String);
-}
+const emptyDraft = () => ({ rolls: Array(DICE_ROLLS).fill(''), note: '' });
+const draftOf = player => state.ui.diceDraft[player] ?? emptyDraft();
+const isComplete = draft => draft.rolls.every(Boolean);
 
-/** 草稿與已儲存的點數不同時，提示尚未儲存 */
-function isDirty(player) {
-  const saved = (diceOf(player) ?? []).map(String);
-  const draft = state.ui.diceDraft[player];
-  return Boolean(draft) && draft.join() !== saved.join();
-}
-
-function scoreText(rolls) {
-  if (!rolls) return '<span class="text-hinoki-700 text-xs">尚未擲骰</span>';
-  const { sum, isTriple, total } = diceScore(rolls);
+function renderEntry(player, entry) {
+  const { isTriple, total } = diceScore(entry.rolls);
   return `
-    <span class="text-xs text-forest-700">${rolls.join(' + ')}${isTriple ? ` ＝ ${sum} <strong class="text-berry-700">+${DICE_TRIPLE_BONUS} 三同點</strong>` : ''}</span>
-    <span class="font-display font-bold text-lg text-berry-700">${total}<span class="text-[11px] text-hinoki-700 ml-0.5">分</span></span>`;
+    <li class="flex items-center gap-2 border-b border-dashed border-hinoki-500/25 pb-1">
+      <span class="w-10 shrink-0 font-display font-bold text-forest-800">+${total}</span>
+      <span class="flex-1 min-w-0 text-forest-700">${entry.rolls.join('-')}${isTriple ? ` <strong class="text-berry-700">三同點 +${DICE_TRIPLE_BONUS}</strong>` : ''}${entry.note ? `<span class="text-hinoki-700 ml-1.5 break-words">${escapeHtml(entry.note)}</span>` : ''}</span>
+      <span class="shrink-0 text-[10px] text-hinoki-700 font-mono">${escapeHtml(entry.timestamp.slice(5, 16))}</span>
+      <button data-action="dice-delete" data-player="${escapeHtml(player)}" data-id="${escapeHtml(entry.id)}" title="刪除這筆"
+        class="item-tool is-danger shrink-0"><i class="fa-solid fa-trash-can"></i></button>
+    </li>`;
 }
 
-function renderViewerRow(player) {
-  return `
-    <div class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 bg-cream-100 border border-hinoki-500/30">
-      <span class="font-serifTC font-bold text-forest-900">${escapeHtml(player)}</span>
-      <span class="flex items-center gap-2">${scoreText(diceOf(player))}</span>
-    </div>`;
-}
-
-function renderEditorRow(player) {
+function renderCard(player, opened) {
   const draft = draftOf(player);
-  const saved = diceOf(player);
+  const entries = diceOf(player);
+  const total = entries.reduce((sum, e) => sum + diceScore(e.rolls).total, 0);
   const name = escapeHtml(player);
-  const selects = Array.from({ length: DICE_ROLLS }, (_, i) => `
+  const selects = draft.rolls.map((value, i) => `
     <select data-dice-player="${name}" data-roll="${i}" aria-label="${name} 第 ${i + 1} 次"
       class="bg-cream-50 border-2 border-hinoki-500/50 rounded-lg px-1.5 py-1 text-sm font-display font-bold text-forest-900 focus:outline-none focus:border-forest-800">
       <option value="">–</option>
-      ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${draft[i] === String(n) ? 'selected' : ''}>${n}</option>`).join('')}
+      ${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${value === String(n) ? 'selected' : ''}>${n}</option>`).join('')}
     </select>`).join('');
 
-  const preview = draft.length === DICE_ROLLS && draft.every(Boolean)
-    ? diceScore(draft.map(Number)).total
-    : null;
-
   return `
-    <div class="rounded-xl px-3 py-2 border ${isDirty(player) ? 'bg-hinoki-500/10 border-hinoki-600' : 'bg-cream-100 border-hinoki-500/30'}">
+    <div class="rounded-xl p-3.5 border bg-cream-100 border-hinoki-500/30">
       <div class="flex items-center justify-between gap-2">
-        <span class="font-serifTC font-bold text-forest-900">${name}</span>
-        <span class="text-xs text-hinoki-700">
-          ${preview !== null ? `<strong class="font-display text-base text-berry-700">${preview}</strong> 分` : ''}
-          ${isDirty(player) ? '<span class="text-berry-700 font-bold ml-1">未儲存</span>' : ''}
-        </span>
+        <span class="font-serifTC font-bold text-lg text-forest-900">${name}</span>
+        ${entries.length
+          ? `<span class="font-display font-bold text-2xl text-berry-700">${total}<span class="text-xs text-hinoki-700 ml-0.5">分</span></span>`
+          : '<span class="text-hinoki-700 text-xs">尚未擲骰</span>'}
       </div>
-      <div class="flex items-center gap-1.5 mt-1.5">
+      <div class="flex flex-wrap items-center gap-1.5 mt-2">
         ${selects}
-        <button data-action="save-dice" data-player="${name}"
-          class="ml-auto px-2.5 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition active:scale-95">
-          儲存
+        <input type="text" maxlength="${ADJUST_REASON_MAX}" placeholder="備註（可不填）"
+          data-dice-note="${name}" value="${escapeHtml(draft.note)}" aria-label="${name} 備註"
+          class="field-input !py-1 flex-1 min-w-[7rem] !w-auto text-sm">
+        <button data-action="dice-add" data-player="${name}"
+          class="px-2.5 py-1 rounded-lg bg-forest-800 hover:bg-forest-700 text-cream-50 text-xs font-bold transition active:scale-95">
+          <i class="fa-solid fa-plus"></i> 記錄${isComplete(draft) ? ` +${diceScore(draft.rolls.map(Number)).total} 分` : ''}
         </button>
-        ${saved ? `
-          <button data-action="clear-dice" data-player="${name}" title="清除成績"
-            class="item-tool is-danger"><i class="fa-solid fa-eraser"></i></button>` : ''}
       </div>
+      ${historyDetails(player, entries.map(e => renderEntry(player, e)), opened.has(player))}
     </div>`;
 }
 
 export function renderDiceScores() {
-  const render = state.isEditor ? renderEditorRow : renderViewerRow;
-  document.getElementById('dice-scores').innerHTML = PLAYERS.map(render).join('');
+  const list = document.getElementById('dice-scores');
+  const opened = openedPlayers(list);
+  list.innerHTML = PLAYERS.map(player => renderCard(player, opened)).join('');
   // 分頁按鈕：已登記成績的玩家數
   document.querySelector('[data-badge="dice"]').textContent =
-    `${PLAYERS.filter(player => diceOf(player)).length}/${PLAYERS.length}`;
+    `${PLAYERS.filter(player => diceOf(player).length).length}/${PLAYERS.length}`;
 }
 
-/** 下拉選單變更：更新草稿 */
-export function updateDiceDraft(select) {
-  const player = select.dataset.dicePlayer;
-  const draft = [...draftOf(player)];
-  while (draft.length < DICE_ROLLS) draft.push('');
-  draft[Number(select.dataset.roll)] = select.value;
+/** 更新草稿：某一次的點數，或備註 */
+export function updateDiceDraft(player, { roll, value, note }) {
+  const draft = draftOf(player);
+  if (roll !== undefined) draft.rolls[roll] = value;
+  if (note !== undefined) draft.note = note;
   state.ui.diceDraft[player] = draft;
 }
 
-/** 讀取要儲存的點數；未選滿時回傳 null */
+/** 讀取要記錄的點數與備註；點數未選滿時回傳 null */
 export function readDiceDraft(player) {
   const draft = draftOf(player);
-  if (draft.length !== DICE_ROLLS || !draft.every(Boolean)) return null;
-  return draft.map(Number);
+  return isComplete(draft) ? { rolls: draft.rolls.map(Number), note: draft.note } : null;
 }
 
-export function clearDiceDraft(player) {
-  delete state.ui.diceDraft[player];
+/** 還原草稿，null 代表清空 */
+export function setDiceDraft(player, draft) {
+  if (draft) state.ui.diceDraft[player] = draft;
+  else delete state.ui.diceDraft[player];
 }

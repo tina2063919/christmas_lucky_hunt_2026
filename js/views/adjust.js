@@ -3,6 +3,7 @@
 import { PLAYERS, ADJUST_LIMIT, ADJUST_REASON_MAX } from '../catalog.js';
 import { escapeHtml } from '../utils.js';
 import { adjustmentsOf, adjustmentTotal } from '../state.js';
+import { historyDetails, openedPlayers } from '../components.js';
 import { signed } from './scoreboard.js';
 
 /** 目前累計的調整：加分綠、扣分紅、沒調整灰 */
@@ -18,23 +19,19 @@ function totalBadge(total) {
   return '<span class="text-xs text-hinoki-700">尚未調整</span>';
 }
 
-function renderHistory(player, entries) {
-  if (!entries.length) return '';
+function renderHistory(player, entries, open) {
   const name = escapeHtml(player);
-  return `
-    <ul class="mt-2.5 space-y-1 text-xs">
-      ${entries.map(e => `
+  return historyDetails(player, entries.map(e => `
         <li class="flex items-center gap-2 border-b border-dashed border-hinoki-500/25 pb-1">
           <span class="w-12 shrink-0 font-display font-bold ${e.points < 0 ? 'text-berry-700' : 'text-forest-800'}">${signed(e.points)}</span>
           <span class="flex-1 min-w-0 truncate text-forest-700">${e.reason ? escapeHtml(e.reason) : '<span class="text-hinoki-600">（無備註）</span>'}</span>
           <span class="shrink-0 text-[10px] text-hinoki-700 font-mono">${escapeHtml(e.timestamp.slice(5, 16))}</span>
           <button data-action="adjust-delete" data-player="${name}" data-id="${escapeHtml(e.id)}" title="刪除這筆"
             class="item-tool is-danger shrink-0"><i class="fa-solid fa-trash-can"></i></button>
-        </li>`).join('')}
-    </ul>`;
+        </li>`), open);
 }
 
-function renderCard(player, draft) {
+function renderCard(player, draft, open) {
   const entries = adjustmentsOf(player);
   const total = adjustmentTotal(player);
   const name = escapeHtml(player);
@@ -60,7 +57,7 @@ function renderCard(player, draft) {
           <i class="fa-solid fa-minus"></i> 扣分
         </button>
       </div>
-      ${renderHistory(player, entries)}
+      ${renderHistory(player, entries, open)}
     </div>`;
 }
 
@@ -78,7 +75,8 @@ function readDrafts(list) {
 export function renderAdjust() {
   const list = document.getElementById('adjust-list');
   const drafts = readDrafts(list);
-  list.innerHTML = PLAYERS.map(p => renderCard(p, drafts[p] ?? {})).join('');
+  const opened = openedPlayers(list);
+  list.innerHTML = PLAYERS.map(p => renderCard(p, drafts[p] ?? {}, opened.has(p))).join('');
 
   const adjusted = PLAYERS.filter(p => adjustmentTotal(p) !== 0).length;
   document.querySelector('[data-badge="adjust"]').textContent = adjusted ? `${adjusted} 人` : '未調整';
